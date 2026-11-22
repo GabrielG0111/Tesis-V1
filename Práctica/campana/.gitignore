@@ -1,0 +1,7 @@
+# Datos originales sin seudonimizar: quedan solo en el equipo de medición
+locales/
+# Configuración con los destinos y servicios reales
+config.sh
+# Capturas: no se versionan (tamaño y tráfico propio); en el repositorio solo va su SHA-256
+*.pcap
+*.pcapng
