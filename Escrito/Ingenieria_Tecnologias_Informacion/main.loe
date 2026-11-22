@@ -1,2 +1,6 @@
-\contentsline {myeq}{\numberline {1}Cálculo de disponibilidad del servicio}{43}{equation.2.1}%
-\contentsline {myeq}{\numberline {2}Cálculo porcentual de mejora obtenida}{46}{equation.3.2}%
+\contentsline {myeq}{\numberline {1}Variación del retardo estimada sobre el RTT}{55}{equation.2.1}%
+\contentsline {myeq}{\numberline {2}Límite superior de la pérdida sin sondas perdidas}{55}{equation.2.2}%
+\contentsline {myeq}{\numberline {3}Tasa de reintentos de la sesión}{56}{equation.2.3}%
+\contentsline {myeq}{\numberline {4}Ocupación del canal durante la sesión}{56}{equation.2.4}%
+\contentsline {myeq}{\numberline {5}Eficiencia TCP según la RFC 6349}{56}{equation.2.5}%
+\contentsline {myeq}{\numberline {6}Porcentaje de retardo por búfer según la RFC 6349}{56}{equation.2.6}%

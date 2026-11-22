@@ -32,7 +32,7 @@
 
 % Figuras vectoriales (diagramas en Capítulos/fig/*.tex)
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,shapes.geometric}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,shapes.geometric,positioning}
 \definecolor{FigAcento}{HTML}{1F4E79}
 \definecolor{FigSuave}{HTML}{DCE6F2}
 \tikzset{
@@ -41,6 +41,19 @@
   flecha/.style={-{Stealth[length=2mm]}, thick, FigAcento},
   cota/.style={{Bar[width=2mm]}-{Bar[width=2mm]}, gray!80!black},
 }
+
+% Flotantes: más espacio para ellos en las páginas de texto y, en las páginas
+% que solo contienen flotantes, alineación arriba en lugar de centrado vertical
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.7}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\makeatother
+
+% Marcador de datos que se obtienen en la campaña piloto (se retira en la versión final)
+\newcommand{\porcompletar}[1]{\textcolor{red!70!black}{\textbf{[Por completar:} \textit{#1}\textbf{]}}}
 
 \begin{document}
 
