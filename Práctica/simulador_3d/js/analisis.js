@@ -173,7 +173,7 @@ const Analisis = (() => {
   }
   function htmlTema2(e) {
     const s = segmentos(e);
-    return `<p style="margin-top:10px"><b>Aporte de cada segmento</b> (parámetros de entrada para el trabajo complementario de modelado)</p>
+    return `<p style="margin-top:10px"><b>Aporte de cada segmento</b> (ilustración de cómo se calcularán los parámetros para el trabajo complementario: estos valores son sintéticos y no deben entregarse como insumo)</p>
       <table><tr><th>Segmento</th><th>Franja</th><th class="num">Retardo añadido (RTT, ms)</th><th class="num">IPDV añadida (ms)</th><th class="num">Capacidad observada (Mbit/s)</th><th class="num">Pérdida</th><th>Cómo se obtiene</th></tr>
       ${s.map((r) => `<tr><td>${r.seg}</td><td>${NOMBRE_FRANJA[r.fr]}</td><td class="num">${f(r.rtt, 2)}</td><td class="num">${f(r.ipdv, 1)}</td><td class="num">${f(r.cap, 0)}</td><td class="num">${f(r.iplr * 100, 3)} %</td><td>${r.base}</td></tr>`).join('')}</table>
       <p class="nota">Las restas entre medianas acotan cada contribución sin acceder a la infraestructura: el cable de control aísla el tramo inalámbrico y el destino interno aísla la ruta externa. Describen el servicio entregado en el extremo, no el estado interno de los equipos.</p>`;
@@ -294,7 +294,8 @@ tcpdump -i wlp2s0 -p -w sesion.pcapng host 10.20.34.57</pre>
       <p><b>Carga sobre el medio compartido:</b> el flujo TCP ocupa el cuello de botella durante 10 s; con sesiones cada ${ESPACIADO_MIN} min la ocupación media que añade la medición queda por debajo del ${f(10 / (ESPACIADO_MIN * 60) * 100, 1)} %.</p>
       <p><b>Cronograma (PPDIOO, preparación y planificación):</b> semanas 1–2 preparación · 3–4 protocolo, instrumentación y piloto · 5–7 campaña · 8 procesamiento y disección · 9–10 contraste, hallazgos e informe.</p>
       <p><b>Procesamiento:</b> Python con pandas, SciPy y matplotlib, o LibreOffice Calc, sobre el conjunto de datos.</p>
-      <div class="fila-botones"><button id="bajar-datos" ${datos.length ? '' : 'disabled'}>⬇ Conjunto de datos (CSV)</button><button id="bajar-base" ${datos.length ? '' : 'disabled'}>⬇ Línea base (CSV)</button></div>
+      <div class="fila-botones"><button id="bajar-datos" ${datos.length ? '' : 'disabled'}>⬇ Datos sintéticos (CSV)</button><button id="bajar-base" ${datos.length ? '' : 'disabled'}>⬇ Línea base sintética (CSV)</button></div>
+      <p class="nota">Las descargas llevan un encabezado y una columna <code>origen</code> que las identifican como sintéticas. Los datos reales de la campaña se generan con <code>Práctica/campana/scripts/procesar.py</code>.</p>
       ${datos.length ? '' : '<p class="nota">Ejecute la campaña para generar los datos.</p>'}
     </div></div>`;
   }
@@ -303,10 +304,15 @@ tcpdump -i wlp2s0 -p -w sesion.pcapng host 10.20.34.57</pre>
     'rttMin', 'rttMediana', 'rttMedia', 'rttP95', 'ipdv', 'iplr', 'n', 'goodput', 'rwndKiB', 'omitidoS', 'retx', 'fueraOrdenTCP', 'limitacion', 'eficiencia', 'jitter', 'perdidaUDP', 'fueraOrdenUDP',
     'dns', 'dnsSinCache', 'tcpConexion', 'tls', 'primerByte', 'transferencia', 'cargaTotal', 'mtu', 'volumenMB', 'valida', 'motivo'];
   const celdaCSV = (v) => { if (v === null || v === undefined) return ''; if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(4); const s = String(v); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  function csvDatos() { return [COLUMNAS.join(','), ...datos.map((s) => COLUMNAS.map((k) => celdaCSV(s[k])).join(','))].join('\n'); }
+  /* Toda exportación declara su origen sintético: un encabezado comentado y la columna «origen» en cada fila.
+     Con pandas se leen con read_csv(..., comment='#'). */
+  const ENCABEZADO = '# DATOS SINTÉTICOS generados por el simulador 3D (js/red.js). No son mediciones de la institución ni deben usarse como insumo del Tema 2.';
+  function csvDatos() {
+    return [ENCABEZADO, ['origen', ...COLUMNAS].join(','), ...datos.map((s) => ['sintetico', ...COLUMNAS.map((k) => celdaCSV(s[k]))].join(','))].join('\n');
+  }
   function csvLineaBase() {
-    const cols = ['destino', 'punto', 'franja', 'n', 'goodput', 'goodputQ1', 'goodputQ3', 'goodputCV', 'rtt', 'rttQ1', 'rttQ3', 'rttP95', 'ipdv', 'iplr', 'dns', 'carga'];
-    return [cols.join(','), ...estratos().map((r) => [r.destino, r.punto, r.franja, r.n, r.goodput, r.goodputIQR[0], r.goodputIQR[1], r.goodputCV, r.rtt, r.rttIQR[0], r.rttIQR[1], r.rttP95, r.ipdv, r.iplr, r.dns, r.carga].map(celdaCSV).join(','))].join('\n');
+    const cols = ['origen', 'destino', 'punto', 'franja', 'n', 'goodput', 'goodputQ1', 'goodputQ3', 'goodputCV', 'rtt', 'rttQ1', 'rttQ3', 'rttP95', 'ipdv', 'iplr', 'dns', 'carga'];
+    return [ENCABEZADO, cols.join(','), ...estratos().map((r) => ['sintetico', ...[r.destino, r.punto, r.franja, r.n, r.goodput, r.goodputIQR[0], r.goodputIQR[1], r.goodputCV, r.rtt, r.rttIQR[0], r.rttIQR[1], r.rttP95, r.ipdv, r.iplr, r.dns, r.carga].map(celdaCSV)].join(','))].join('\n');
   }
   function descargar(nombre, texto) {
     const a = document.createElement('a');

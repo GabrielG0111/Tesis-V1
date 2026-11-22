@@ -115,10 +115,10 @@ Power save: ${c.psm ? 'on' : 'off'}</pre></div>
     const g = Escena.equipos[id], info = Red.INFO[id] || {};
     const [plano, clase] = Red.PLANO[info.plano] || ['—', ''];
     $('#info-titulo').textContent = g.userData.nombre;
-    $('#info-rol').textContent = info.rol || '';
+    $('#info-rol').textContent = (info.rol || '') + ' Equipo genérico de un escenario hipotético: no representa un equipo concreto de la institución.';
     $('#info-datos').innerHTML = `<table>
       <tr><td>Plano</td><td><span class="insignia ${clase}">${plano}</span></td></tr>
-      <tr><td>Dirección IP</td><td>${info.ip || '—'}</td></tr>
+      <tr><td>Dirección IP (ficticia)</td><td>${info.ip || '—'}</td></tr>
       <tr><td>Capa</td><td>${info.capa || '—'}</td></tr>
       <tr><td>Interfaces</td><td>${info.ifaces || '—'}</td></tr>
       <tr><td>Visible en mtr</td><td>${info.salto ? 'Sí (salto IP)' : 'No'}</td></tr></table>`;
@@ -192,8 +192,8 @@ Power save: ${c.psm ? 'on' : 'off'}</pre></div>
   }
   $('#campana').addEventListener('click', ejecutarCampana);
   $('#tab-prot').addEventListener('click', (e) => {
-    if (e.target.id === 'bajar-datos') Analisis.descargar('campana_sesiones.csv', Analisis.csvDatos());
-    if (e.target.id === 'bajar-base') Analisis.descargar('linea_base.csv', Analisis.csvLineaBase());
+    if (e.target.id === 'bajar-datos') Analisis.descargar('SINTETICO_campana_sesiones.csv', Analisis.csvDatos());
+    if (e.target.id === 'bajar-base') Analisis.descargar('SINTETICO_linea_base.csv', Analisis.csvLineaBase());
   });
   pintarAnalisis();
 

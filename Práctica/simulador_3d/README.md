@@ -2,6 +2,8 @@
 
 Simulador interactivo que muestra cómo se conectan los equipos que intervienen en el proyecto y cómo recorren la red los paquetes de cada prueba. Cubre la medición activa con iperf3, mtr, fping, tracepath, dig y curl, y la disección pasiva con Wireshark y tcpdump, todo desde el equipo del estudiante.
 
+Es **material complementario**: representa un escenario hipotético con datos sintéticos (ver «Importante») y no forma parte de los resultados del trabajo.
+
 ## Cómo abrirlo
 
 Abra `index.html` con doble clic en Firefox, Chrome o Edge. No necesita servidor ni conexión a internet, porque Three.js r147 viene incluido en `lib/` (licencia MIT, `lib/LICENSE-three.txt`).
@@ -129,28 +131,29 @@ Las pestañas que llena la campaña son:
 | Hallazgos | Matriz de hallazgos clasificada por criticidad, con lugar y franja, impacto sobre el usuario, evidencia y recomendación técnica. |
 | Protocolo y datos | El protocolo de medición documentado (plano de observación, diseño muestral, comandos, criterios de descarte, normas, ética, carga sobre el medio y cronograma) y la descarga del conjunto de datos y de la línea base en CSV. |
 
-## Correspondencia con la propuesta del Tema 1
+## Papel del simulador en el trabajo
 
-| Punto de la propuesta | Dónde se cumple en el simulador |
+El simulador **no es un entregable de la propuesta** ni cumple sus objetivos. Los objetivos se cumplen con el protocolo del Capítulo II, la campaña real sobre la red institucional (`Práctica/campana/`), el análisis de sus datos y el informe. El simulador es material complementario, cuyo papel exacto (material didáctico, anexo o herramienta de entrenamiento para el análisis) se define con el docente tutor.
+
+Dentro de ese papel, sirve para ilustrar con datos sintéticos lo que el protocolo hará con los datos reales:
+
+| Parte del trabajo | Qué ilustra el simulador |
 |---|---|
-| Objetivo 1: diseñar el protocolo de medición | Pestaña Protocolo y datos; campaña muestral con puntos, franjas, destinos, repeticiones y criterios de descarte |
-| Objetivo 2: goodput RFC 6349, RTT, IPDV, IPLR y MTU | Escenarios iperf3 TCP, iperf3 UDP + fping, mtr y tracepath |
-| Objetivo 3: disección DNS, TCP, TLS y transferencia, retransmisiones, reordenamiento y ventana de congestión | Escenarios dig + curl y Captura (información experta de tshark y bytes en vuelo) |
-| Objetivo 4: correlación con RSSI, SNR, MCS y reintentos | Pestañas Acceso inalámbrico y Correlación |
-| Objetivo 5: contraste con Y.1541 y tasas nominales 802.11, matriz de hallazgos y recomendaciones | Pestañas Contraste ITU-T Y.1541, Línea base y Hallazgos; goodput frente a la tasa nominal en iperf3 TCP |
-| Línea base por punto y franja con tendencia central y dispersión, tabular y gráfica | Pestaña Línea base |
-| Conjunto de datos tabular con condiciones y validez de cada sesión | Descarga CSV en Protocolo y datos |
-| Destinos institucionales e internos para acotar la ruta externa | Destino interno (laboratorio), resolutor DNS institucional y aporte por segmento |
-| Inyección dimensionada, sesiones acotadas, espaciadas y con volumen registrado | Volumen por sesión y por campaña; espaciado de 10 min |
-| Captura restringida a las interfaces propias | tcpdump `-p` con filtro por la dirección propia; el tráfico de terceros queda fuera |
-| Exclusión del plano de gestión y del diagnóstico del equipamiento activo | Estación de gestión marcada fuera del alcance; las figuras de anatomía de la infraestructura se declaran ilustrativas |
-| Herramientas: iperf3, ping, fping, mtr, tracepath, dig, curl, Wireshark, tshark, tcpdump, iw, wavemon, netsh wlan, Python o LibreOffice | Comandos de cada escenario y del protocolo |
-| Marcos: Y.1540, Y.1541, RFC 6349, RFC 2544, IEEE 802.11 | Escenarios y pestaña Protocolo y datos |
-| Parámetros de entrada para el tema de modelado | Aporte de cada segmento en Línea base y CSV |
+| Protocolo de medición (Capítulo II) | La secuencia de pruebas, los destinos, el diseño muestral y los criterios de descarte |
+| Medición activa y pasiva | Qué mide cada herramienta, por dónde viajan sus paquetes y con qué formato informa |
+| Línea base, correlación y matriz de hallazgos | Cómo se presentan y se leen esos productos, para ensayar el análisis antes de tener los datos reales |
+
+Ninguna cifra, tabla o figura del simulador es un resultado del trabajo.
 
 ## Importante
 
-Los valores son **sintéticos**. Los genera `js/red.js` con distribuciones que reproducen el comportamiento esperado: cola larga en el Wi-Fi, congestión en la franja alta y limitación de ICMP en el proveedor. No son mediciones de la institución. Las direcciones IP públicas pertenecen a los rangos reservados para documentación (RFC 5737).
+El simulador representa un **escenario hipotético**:
+
+- **Topología y equipos:** son genéricos. El switch de núcleo, el cortafuegos, el switch de acceso, los enlaces de fibra, el servidor del laboratorio y el resto de los 17 equipos ilustran una red de campus típica. No describen la red de la institución, que el trabajo no observa ni diagnostica (Capítulo I, Exclusiones).
+- **Direccionamiento:** es ficticio. Las direcciones internas (10.20.0.0/16, incluida la 10.20.34.57 del portátil) se eligieron de los rangos privados de la RFC 1918 sin relación con la red institucional, y las públicas pertenecen a los rangos reservados para documentación de la RFC 5737.
+- **Valores:** son **sintéticos**. Los genera `js/red.js` con distribuciones que reproducen el comportamiento esperado: cola larga en el Wi-Fi, congestión en la franja alta y limitación de ICMP en el proveedor. No son mediciones.
+
+Si el simulador o alguna de sus imágenes se cita en el documento o en un anexo, debe declararse como ilustrativo e hipotético. Sus exportaciones CSV llevan un encabezado y la columna `origen = sintetico`, y no deben entregarse como insumo del Tema 2.
 
 El simulador sirve para:
 
