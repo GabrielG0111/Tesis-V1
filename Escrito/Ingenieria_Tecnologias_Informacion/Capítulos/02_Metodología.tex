@@ -146,7 +146,7 @@ La información se recolecta mediante cuatro técnicas complementarias. La \text
     \hline
     dig y curl & Activa & Tiempo de resolución DNS; tiempos de conexión, negociación TLS, primer byte y transferencia & Texto \\
     \hline
-    tcpdump, tshark y Wireshark & Pasiva & DHCP, DNS, TCP y TLS de la sesión; retransmisiones, reordenamiento, acuses duplicados, ventana llena y bytes en vuelo & pcapng y CSV \\
+    tcpdump, tshark y Wireshark & Pasiva & DHCP, DNS, TCP y TLS de la sesión; retransmisiones, reordenamiento, acuses duplicados, ventana llena y bytes en vuelo & pcap y CSV \\
     \hline
     iw (o netsh wlan) & Registro de capa física y de enlace & RSSI, ruido, SNR, canal, ancho de canal, MCS, tasa nominal, reintentos, ocupación del canal, ahorro de energía & CSV, una fila por segundo \\
     \hline
@@ -345,7 +345,7 @@ La Tabla~\ref{tab:parametros_sesion} fija los comandos y sus parámetros, que se
     \hline
     0 & \texttt{iw dev IF set power\_save off}; \texttt{timedatectl status} & Condiciones previas \\
     \hline
-    0 & \texttt{tcpdump -i IF -p -s 512 -w S.pcapng host IP\_PROPIA} & Captura propia, cabeceras y DNS \\
+    0 & \texttt{tcpdump -i IF -p -s 512 -w S.pcap host IP\_PROPIA} & Captura propia, cabeceras y DNS \\
     \hline
     0 & Consulta de \texttt{iw dev IF link}, \texttt{station dump} y \texttt{survey dump} cada segundo & Indicadores inalámbricos \\
     \hline
@@ -552,7 +552,7 @@ La campaña piloto, en la semana 4, valida el protocolo antes de la campaña. En
 \subsection{Gestión de los datos y entrega al trabajo complementario}
 \label{sec:gestion_datos}
 
-Los datos de la campaña se almacenan en una carpeta propia del repositorio del trabajo, separada de cualquier material sintético, con tres niveles. El primero contiene las salidas crudas de cada sesión ---los JSON de iperf3, el texto de fping, mtr, tracepath, dig y curl, la serie por segundo de los indicadores inalámbricos y la bitácora---, organizadas por fecha y sesión. El segundo contiene el conjunto de datos procesado, con un registro por sesión según la Tabla~\ref{tab:diccionario}, y la línea base por estrato. El tercero contiene los \textit{scripts} de ejecución y de procesamiento. Las capturas en formato pcapng no se versionan, por su tamaño y porque contienen el tráfico propio del estudiante: se conservan en el equipo hasta la aprobación del trabajo, y en el repositorio solo se registran su nombre y su suma de verificación SHA-256. Los identificadores de red, las direcciones internas y los nombres de los equipos se sustituyen por códigos antes de versionar cualquier archivo.
+Los datos de la campaña se almacenan en una carpeta propia del repositorio del trabajo, separada de cualquier material sintético, con tres niveles. El primero contiene las salidas crudas de cada sesión ---los JSON de iperf3, el texto de fping, mtr, tracepath, dig y curl, la serie por segundo de los indicadores inalámbricos y la bitácora---, organizadas por fecha y sesión. El segundo contiene el conjunto de datos procesado, con un registro por sesión según la Tabla~\ref{tab:diccionario}, y la línea base por estrato. El tercero contiene los \textit{scripts} de ejecución y de procesamiento: \texttt{sesion.sh}, que ejecuta la secuencia de la Figura~\ref{fig:secuencia_sesion} y los modos de verificación, estabilidad y ocupación de la campaña piloto, y \texttt{procesar.py}, que produce el registro de cada sesión, evalúa los criterios de validez y genera las copias seudonimizadas de las salidas crudas. Las capturas, en formato pcap, no se versionan, por su tamaño y porque contienen el tráfico propio del estudiante: se conservan en el equipo hasta la aprobación del trabajo, y en el repositorio solo se registran su nombre y su suma de verificación SHA-256. Los identificadores de red, las direcciones internas y los nombres de los equipos se sustituyen por códigos antes de versionar cualquier archivo.
 
 La entrega al trabajo complementario de modelado y evaluación comparada de arquitecturas de red de campus se formaliza en tres términos. Las \textbf{variables} son el conjunto de datos por sesión y, por estrato, el retardo, la variación del retardo, la pérdida y la capacidad observada, junto con el aporte estimado del acceso inalámbrico, del campus y de la ruta externa. El \textbf{formato} es CSV con codificación UTF-8, acompañado del diccionario de la Tabla~\ref{tab:diccionario}. La \textbf{fecha} propuesta es el cierre de la semana 8, el 26 de diciembre de 2026. Estos términos se acuerdan con el docente tutor y con el estudiante a cargo del trabajo complementario: \porcompletar{fecha del acuerdo y términos confirmados}. Ningún dato sintético se entrega como insumo; si antes de esa fecha se requiriera un valor provisional, se tomará de la campaña piloto y se declarará como tal.
 
