@@ -1,0 +1,23 @@
+# Auxiliares de compilación de LaTeX: se regeneran con latexmk (main.pdf sí se versiona)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.loa
+*.loe
+*.loi
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+
+# Archivos temporales y de prueba
+tmp_*
+prism-uploads/
+
+# Metadatos del explorador de archivos
+.directory
