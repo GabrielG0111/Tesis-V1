@@ -17,38 +17,41 @@
 \contentsline {subsection}{\numberline {1.7.6}Metodología de la RFC 6349}{33}{subsection.1.7.6}%
 \contentsline {subsection}{\numberline {1.7.7}Unidad máxima de transmisión y su descubrimiento}{34}{subsection.1.7.7}%
 \contentsline {subsection}{\numberline {1.7.8}Fases del establecimiento de un servicio}{35}{subsection.1.7.8}%
-\contentsline {subsection}{\numberline {1.7.9}Acceso inalámbrico IEEE 802.11}{37}{subsection.1.7.9}%
+\contentsline {subsection}{\numberline {1.7.9}Acceso inalámbrico IEEE 802.11}{36}{subsection.1.7.9}%
 \contentsline {subsection}{\numberline {1.7.10}Línea base y tratamiento estadístico}{38}{subsection.1.7.10}%
-\contentsline {subsection}{\numberline {1.7.11}Ciclo de vida de red PPDIOO}{39}{subsection.1.7.11}%
+\contentsline {subsection}{\numberline {1.7.11}Ciclo de vida de red PPDIOO}{38}{subsection.1.7.11}%
 \contentsline {subsection}{\numberline {1.7.12}Clasificación de hallazgos y análisis de riesgo}{39}{subsection.1.7.12}%
 \contentsline {chapter}{\numberline {II}Metodología}{41}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Diagnóstico de la Situación Actual}{41}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Área de Estudio}{41}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Metodología de Desarrollo o Implementación}{42}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Técnicas e Instrumentos de Recolección de Información}{42}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Requerimientos del Proyecto}{42}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Requerimientos Funcionales}{42}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Requerimientos No Funcionales}{42}{subsection.2.5.2}%
-\contentsline {section}{\numberline {2.6}Diseño de la Solución}{42}{section.2.6}%
-\contentsline {section}{\numberline {2.7}Justificación Técnica}{42}{section.2.7}%
-\contentsline {subsection}{\numberline {2.7.1}Ejemplo de Imagen 1}{43}{subsection.2.7.1}%
-\contentsline {subsection}{\numberline {2.7.2}Ejemplo de Ecuación 1}{43}{subsection.2.7.2}%
-\contentsline {chapter}{\numberline {III}Implementación, Pruebas y Resultados}{44}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Descripción de la Solución}{44}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Proceso de Implementación}{44}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Pruebas y Validación}{44}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Resultados}{44}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Ejemplo de Figura 2}{44}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Ejemplo de Tabla 2}{45}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Ejemplo de Imagen 2}{45}{subsection.3.4.3}%
-\contentsline {subsection}{\numberline {3.4.4}Ejemplo de Ecuación 2}{45}{subsection.3.4.4}%
-\contentsline {subsection}{\numberline {3.4.5}Ejemplos de Referencias Cruzadas}{46}{subsection.3.4.5}%
-\contentsline {section}{\numberline {3.5}Cronograma y Presupuesto}{46}{section.3.5}%
-\contentsline {chapter}{\numberline {IV}Conclusiones y Recomendaciones}{47}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Conclusiones}{47}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Recomendaciones}{47}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Trabajos Futuros}{47}{section.4.3}%
-\contentsline {chapter}{REFERENCIAS}{48}{section*.15}%
-\contentsline {chapter}{GLOSARIO}{54}{chapter*.17}%
+\contentsline {section}{\numberline {2.2}Área de Estudio}{43}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Metodología de Desarrollo o Implementación}{43}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Técnicas e Instrumentos de Recolección de Información}{45}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Verificación de la instrumentación en el equipo de medición}{48}{subsection.2.4.1}%
+\contentsline {section}{\numberline {2.5}Requerimientos del Proyecto}{49}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Requerimientos Funcionales}{49}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Requerimientos No Funcionales}{49}{subsection.2.5.2}%
+\contentsline {section}{\numberline {2.6}Diseño de la Solución}{50}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Diseño muestral}{50}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Destinos y servicios de referencia}{53}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Secuencia y parámetros de una sesión}{53}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}Variables y definición operativa}{54}{subsection.2.6.4}%
+\contentsline {subsection}{\numberline {2.6.5}Criterios de validez y descarte}{56}{subsection.2.6.5}%
+\contentsline {subsection}{\numberline {2.6.6}Procesamiento y análisis}{59}{subsection.2.6.6}%
+\contentsline {subsection}{\numberline {2.6.7}Campaña piloto}{61}{subsection.2.6.7}%
+\contentsline {subsection}{\numberline {2.6.8}Gestión de los datos y entrega al trabajo complementario}{61}{subsection.2.6.8}%
+\contentsline {subsection}{\numberline {2.6.9}Consideraciones éticas y de uso del medio compartido}{62}{subsection.2.6.9}%
+\contentsline {section}{\numberline {2.7}Justificación Técnica}{63}{section.2.7}%
+\contentsline {chapter}{\numberline {III}Implementación, Pruebas y Resultados}{65}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Descripción de la Solución}{65}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Proceso de Implementación}{65}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Pruebas y Validación}{65}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Resultados}{65}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Cronograma y Presupuesto}{65}{section.3.5}%
+\contentsline {chapter}{\numberline {IV}Conclusiones y Recomendaciones}{66}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Conclusiones}{66}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Recomendaciones}{66}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Trabajos Futuros}{66}{section.4.3}%
+\contentsline {chapter}{REFERENCIAS}{67}{section*.22}%
+\contentsline {chapter}{GLOSARIO}{73}{chapter*.24}%
 \renewcommand {\cftchappresnum }{ANEXO~}
-\contentsline {chapter}{\numberline {A}Título del Anexo A}{55}{appendix.Alph1}%
+\contentsline {chapter}{\numberline {A}Título del Anexo A}{74}{appendix.Alph1}%

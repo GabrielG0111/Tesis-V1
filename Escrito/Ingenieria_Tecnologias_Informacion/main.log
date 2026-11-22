@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/Debian) (preloaded format=xelatex 2026.10.13)  9 NOV 2026 10:19
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/Debian) (preloaded format=xelatex 2026.10.13)  22 NOV 2026 10:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1363,7 +1363,11 @@ File: tikzlibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshape
 s.geometric.code.tex
 File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-)) (./main.aux
+))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+) (./main.aux
 LaTeX Info: Redefining \. on input line 11.
 LaTeX Info: Redefining \% on input line 11.
 Package babel Info: 'spanish' activates 'spanish' shorthands.
@@ -1371,47 +1375,47 @@ Package babel Info: 'spanish' activates 'spanish' shorthands.
 )
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 45.
-LaTeX Font Info:    ... okay on input line 45.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 58.
+LaTeX Font Info:    ... okay on input line 58.
 LaTeX Font Info:    Overwriting math alphabet `\mathrm' in version `normal'
 (Font)                  TU/TeXGyreTermesMath(1)/m/n --> TU/CenturyGothic(0)/m/n
- on input line 45.
+ on input line 58.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
 (Font)                  OT1/cmr/m/it --> TU/CenturyGothic(0)/m/it on input line
- 45.
+ 58.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
 (Font)                  OT1/cmr/bx/n --> TU/CenturyGothic(0)/b/n on input line 
-45.
+58.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
 (Font)                  OT1/cmss/m/n --> TU/CenturyGothic(0)/m/n on input line 
-45.
+58.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
 (Font)                  OT1/cmss/bx/n --> TU/CenturyGothic(0)/b/n on input line
- 45.
+ 58.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 45.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 58.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 45.
-LaTeX Info: Redefining \. on input line 45.
-LaTeX Info: Redefining \% on input line 45.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 58.
+LaTeX Info: Redefining \. on input line 58.
+LaTeX Info: Redefining \% on input line 58.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: xetex
@@ -1450,7 +1454,7 @@ LaTeX Info: Redefining \% on input line 45.
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring OFF on input line 45.
+Package hyperref Info: Link coloring OFF on input line 58.
 (./main.out) (./main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
@@ -1458,23 +1462,23 @@ Package hyperref Info: Link coloring OFF on input line 45.
 File: Logos/LOGO-UTI-1.png Graphic file (type bmp)
 <Logos/LOGO-UTI-1.png>
 
-Overfull \hbox (0.72246pt too wide) in paragraph at lines 116--116
+Overfull \hbox (0.72246pt too wide) in paragraph at lines 129--129
 []\TU/TeXGyreTermes(0)/b/n/12 CARACTERIZACIÓN DEL DESEMPEÑO EXTREMO A EXTREMO D
 E LA
  []
 
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 12.00128pt on input line 116.
+(Font)              scaled to size 12.00128pt on input line 129.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 8.88095pt on input line 116.
+(Font)              scaled to size 8.88095pt on input line 129.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
-(Font)              scaled to size 6.60071pt on input line 116.
+(Font)              scaled to size 6.60071pt on input line 129.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 11.99872pt on input line 116.
+(Font)              scaled to size 11.99872pt on input line 129.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 8.87904pt on input line 116.
+(Font)              scaled to size 8.87904pt on input line 129.
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
-(Font)              scaled to size 6.59929pt on input line 116.
+(Font)              scaled to size 6.59929pt on input line 129.
 [1
 
 ] (./Preliminares/01_RepositorioDigital.tex
@@ -1551,6 +1555,12 @@ Package spanish Warning: Replacing `TU/CenturyGothic(0)/m/sc' by
 [9] (./main.lot
 LaTeX Info: Redefining \. on input line 1.
 LaTeX Info: Redefining \% on input line 1.
+
+Overfull \hbox (6.63687pt too wide) in paragraph at lines 10--10
+ [][] [][]\TU/CenturyGothic(0)/m/sc/12 Verificación de los indicadores inalámbr
+icos con el adap- 
+ []
+
 )
 \tf@lot=\write6
 \openout6 = `main.lot'.
@@ -1626,7 +1636,7 @@ UGH
 )
 
 Package spanish Warning: Replacing `TU/CenturyGothic(0)/m/sc' by 
-(spanish)                faked small caps on input line 147.
+(spanish)                faked small caps on input line 160.
 
 [16
 
@@ -1654,39 +1664,32 @@ Underfull \hbox (badness 1496) in paragraph at lines 36--36
 na cada fase: \TU/lmtt/m/n/8 time_namelookup\TU/CenturyGothic(0)/m/n/8 , 
  []
 
-) [35] [36] (./Capítulos/fig/05_canales_24ghz.tex) [37] [38]
-(./Capítulos/fig/06_ppdioo.tex) [39] (./Capítulos/fig/07_matriz_riesgo.tex))
-(./Capítulos/02_Metodología.tex [40]
+) [35] [36] (./Capítulos/fig/05_canales_24ghz.tex) [37]
+(./Capítulos/fig/06_ppdioo.tex) [38] (./Capítulos/fig/07_matriz_riesgo.tex))
+(./Capítulos/02_Metodología.tex [39] [40]
 Capítulo II.
-
-Underfull \hbox (badness 1112) in paragraph at lines 16--17
-[]|\TU/CenturyGothic(0)/m/it/12 [Indique el dominio académico o
- []
-
-
-Underfull \hbox (badness 2229) in paragraph at lines 18--19
-[]|\TU/CenturyGothic(0)/m/sc/12 Redes informáticas de comunica-
- []
-
-
-Underfull \hbox (badness 3701) in paragraph at lines 28--29
-[]|\TU/CenturyGothic(0)/m/it/12 [Indique la organización, sistema,
- []
-
 [41
 
-]
-Overfull \hbox (8.2094pt too wide) in paragraph at lines 52--53
-[]\TU/CenturyGothic(0)/m/it/12 [Argumentar técnicamente la selección de tecnolo
-gías, herramien-
+] [42]
+Underfull \hbox (badness 1990) in paragraph at lines 59--59
+[]|\TU/CenturyGothic(0)/b/n/12 Línea de investiga-
  []
 
-[42]
-File: Capítulos/img/img_ejemplo_1.png Graphic file (type bmp)
-<Capítulos/img/img_ejemplo_1.png>
-Package hyperref Info: bookmark level for unknown imagen defaults to 0 on input
- line 62.
-) (./Capítulos/03_Implementación.tex [43]
+[43] [44] [45] [46] [47] [48] [49] [50] [51]
+(./Capítulos/fig/08_diseno_muestral.tex
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(2)/m/n' will be
+(Font)              scaled to size 17.28183pt on input line 13.
+LaTeX Font Info:    Font shape `TU/TeXGyreTermesMath(3)/m/n' will be
+(Font)              scaled to size 17.27815pt on input line 13.
+) [52] [53]
+(./Capítulos/fig/09_secuencia_sesion.tex) [54]
+Overfull \hbox (1.93289pt too wide) in paragraph at lines 395--396
+[]\TU/CenturyGothic(0)/m/sc/12 Los indicadores que proceden de contadores acumu
+lativos se cal-
+ []
+
+[55] [56] [57] [58] [59] [60] [61] [62] [63])
+(./Capítulos/03_Implementación.tex [64]
 Capítulo III.
 
 Overfull \hbox (2.23283pt too wide) in paragraph at lines 8--9
@@ -1694,22 +1697,17 @@ Overfull \hbox (2.23283pt too wide) in paragraph at lines 8--9
 omponentes y des-
  []
 
-File: Capítulos/fig/fig_ejemplo_2.png Graphic file (type bmp)
-<Capítulos/fig/fig_ejemplo_2.png>
-[44
+) (./Capítulos/04_Conclusiones.tex [65
 
 ]
-File: Capítulos/img/img_ejemplo_2.png Graphic file (type bmp)
-<Capítulos/img/img_ejemplo_2.png>
- [45]) (./Capítulos/04_Conclusiones.tex [46]
 Capítulo IV.
-) (./Capítulos/05_Referencias.tex [47
+) (./Capítulos/05_Referencias.tex [66
 
-] (./main.bbl [48
+] (./main.bbl [67
 
-] [49
+] [68
 
-] [50] [51]
+] [69] [70]
 Underfull \hbox (badness 10000) in paragraph at lines 207--212
 []\TU/CenturyGothic(0)/m/sc/12 IEEE, “IEEE standard for information technology–
 
@@ -1733,12 +1731,12 @@ Underfull \hbox (badness 2753) in paragraph at lines 207--212
 ontrol
  []
 
-[52])) (./Capítulos/06_Glosario.tex [53]) [54
+[71])) (./Capítulos/06_Glosario.tex [72]) [73
 
 
 ] (./Anexos/01_Anexo.tex
 Apéndice A.
-) [55
+) [74
 
 
 ] (./main.aux
@@ -1754,15 +1752,15 @@ L3 programming layer <2026-01-19>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: D38F7B215B7C534F3B9101E7FB20B78E;10096.
+(rerunfilecheck)             Checksum: 86A889640473143066EABED8E1054EA1;11395.
  ) 
 Here is how much of TeX's memory you used:
- 32945 strings out of 468173
- 658398 string characters out of 5435519
- 1203610 words of memory out of 5000000
- 61057 multiletter control sequences out of 15000+600000
- 632335 words of font info for 127 fonts, out of 8000000 for 9000
+ 33091 strings out of 468173
+ 661513 string characters out of 5435519
+ 1225120 words of memory out of 5000000
+ 61187 multiletter control sequences out of 15000+600000
+ 632944 words of font info for 138 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 101i,12n,121p,1232b,1037s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 101i,12n,121p,1549b,1038s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (56 pages, 928004 bytes).
+Output written on main.xdv (75 pages, 1425468 bytes).

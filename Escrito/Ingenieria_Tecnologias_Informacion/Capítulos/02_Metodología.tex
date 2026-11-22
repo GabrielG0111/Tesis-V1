@@ -1,19 +1,60 @@
 \chapter{Metodología}
 \label{chap:metodologia}
 
+El presente capítulo traslada el marco del Capítulo~\ref{chap:introduccion} a un procedimiento ejecutable. Describe la situación de partida y el área de estudio, el diseño de la investigación y su calendario, las técnicas e instrumentos de recolección, los requerimientos que debe satisfacer el procedimiento y, como diseño de la solución, el protocolo de medición instrumentado: el diseño muestral, la secuencia y los parámetros de cada sesión, las variables registradas, los criterios de validez, el tratamiento de los datos y las condiciones éticas de su ejecución. Los datos que se establecen en la campaña piloto (los puntos de asociación y las franjas horarias concretos, el equipo de medición y los destinos seleccionados) se señalan en el texto como pendientes y se consignan, con su evidencia, en el Capítulo~\ref{chap:implementacion}.
+
 \section{Diagnóstico de la Situación Actual}
-\textit{[Analizar el estado inicial del sistema, proceso o infraestructura antes de la implementación del proyecto. Describir cómo funciona actualmente y las principales limitaciones técnicas.]}
+\label{sec:diagnostico}
+
+La institución no dispone de un registro instrumentado del desempeño que su red entrega en el extremo cliente. La información de que se dispone antes del estudio es de dos tipos, y ninguno de ellos sirve como línea base. El primero es la percepción de los usuarios, que enuncia síntomas («la conexión es lenta», «la videollamada se corta») sin precisar el lugar, el momento ni la fase del servicio en que se producen. El segundo procede del plano de gestión ---contadores de interfaz, registros de los controladores inalámbricos, flujos exportados---, que describe el estado de los equipos y la utilización de los enlaces pero no el servicio efectivamente recibido en el punto de consumo y que, además, queda fuera del alcance del presente trabajo. Ninguno permite responder qué desempeño obtiene un usuario en un espacio y una franja determinados, ni atribuir su degradación a un componente de la ruta o de los protocolos.
+
+Desde el extremo, en cambio, es posible establecer antes de la campaña las condiciones de acceso que cualquier usuario autorizado observa al conectarse: las redes ofrecidas en los espacios de uso común y su forma de autenticación, la enmienda IEEE 802.11, la banda y el ancho de canal de la asociación, la configuración que entrega el servidor DHCP ---puerta de enlace, resolutor DNS, duración de la concesión---, la disponibilidad de IPv6 y la existencia de puntos de red cableados accesibles. Estas condiciones no describen la infraestructura, pero fijan el marco en que se ejecuta el protocolo: determinan qué indicadores pueden registrarse, qué resolutor se mide y si la medición cableada de control es viable. Se registran en la fase de preparación según la Tabla~\ref{tab:condiciones_acceso}, con los identificadores de red y las direcciones internas sustituidos por códigos, de modo que el documento no revele datos de la red institucional.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Condiciones de acceso observables desde el extremo antes de la campaña.}
+  \label{tab:condiciones_acceso}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Condición} & \textbf{Cómo se obtiene} & \textbf{Valor observado} \\
+    \hline
+    Redes inalámbricas disponibles para estudiantes y su autenticación & Configuración de red del sistema operativo & \porcompletar{número de redes, código asignado y método (portal cautivo, WPA2/WPA3-Enterprise u otro)} \\
+    \hline
+    Enmienda, banda y ancho de canal de la asociación & \texttt{iw dev} \textit{interfaz} \texttt{link} & \porcompletar{p. ej., 802.11ac, 5~GHz, 80~MHz} \\
+    \hline
+    Resolutor DNS y puerta de enlace entregados por DHCP & \texttt{resolvectl status}, \texttt{ip route} & \porcompletar{códigos asignados; resolutor institucional o externo} \\
+    \hline
+    Duración de la concesión DHCP & Registro del cliente DHCP & \porcompletar{duración} \\
+    \hline
+    Conectividad IPv6 & \texttt{ip -6 addr}, \texttt{ping -6} & \porcompletar{disponible o no disponible} \\
+    \hline
+    Punto de red cableado en un espacio de uso común & Inspección y prueba de enlace & \porcompletar{ubicación codificada y velocidad negociada} \\
+    \hline
+    Equipo de laboratorio autorizado como destino interno & Gestión con el responsable del laboratorio & \porcompletar{autorización obtenida y fecha} \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
+
+El diagnóstico de partida tiene, por construcción, límites que el diseño debe compensar. Desde el extremo no se conocen la ubicación ni el número de puntos de acceso, la capacidad aprovisionada de los enlaces ni la composición del tráfico. Por ello, el protocolo no atribuye la degradación a partir de un conocimiento interno de la red, sino mediante comparaciones controladas: entre el acceso inalámbrico y el cableado, entre un destino interno y uno público, y entre franjas de distinta ocupación. La situación actual queda caracterizada, en síntesis, por la ausencia de una línea base y por un conjunto acotado de condiciones observables que el protocolo convierte en variables de contexto.
 
 \section{Área de Estudio}
+
+La Tabla~\ref{tab:area_estudio} sitúa el trabajo en su campo disciplinar y delimita su objeto y su período.
 
 \begin{table}[htbp]
   \centering
   \caption{Área de estudio.}
   \label{tab:area_estudio}
   \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{|p{0.39\textwidth}|p{0.53\textwidth}|}
+  \begin{tabular}{|p{0.30\textwidth}|p{0.62\textwidth}|}
     \hline
-    \textbf{Dominio:} & \textit{[Indique el dominio académico o científico del proyecto.]} \\
+    \textbf{Dominio:} & Redes y telecomunicaciones (campo específico de la clasificación CINE-UNESCO). \\
     \hline
     \textbf{Línea de investigación:} & \UTILineaInvestigacion \\
     \hline
@@ -21,55 +62,522 @@
     \hline
     \textbf{Campo:} & Tecnologías de la información y la comunicación (TIC) \\
     \hline
-    \textbf{Área:} & \textit{[Defina el área técnica específica del proyecto.]} \\
+    \textbf{Área:} & Evaluación del desempeño y de la calidad de servicio de redes de datos IP. \\
     \hline
-    \textbf{Aspectos:} & \textit{[Describa los procesos, tecnologías o problemas que serán analizados.]} \\
+    \textbf{Aspectos:} & \textit{Goodput} TCP según la RFC 6349; retardo de ida y vuelta, variación del retardo y pérdida según la Recomendación ITU-T Y.1540; MTU efectiva de la ruta; fases del establecimiento de servicios; anomalías del transporte; indicadores de capa física y de enlace del acceso IEEE 802.11. \\
     \hline
-    \textbf{Objeto de estudio:} & \textit{[Indique la organización, sistema, proceso o infraestructura objeto del estudio.]} \\
+    \textbf{Objeto de estudio:} & El desempeño extremo a extremo que entrega la red de datos de una Institución de Educación Superior en el segmento de acceso del cliente, observado desde el equipo del estudiante en espacios de uso común. \\
     \hline
-    \textbf{Periodo de estudio:} & \textit{[Indique las fechas o el intervalo de tiempo que comprende el estudio.]} \\
+    \textbf{Periodo de estudio:} & Del 3 de noviembre de 2026 al 9 de enero de 2027 (diez semanas); campaña de medición del 1 al 19 de diciembre de 2026. \\
     \hline
   \end{tabular}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
 \end{table}
 
 \section{Metodología de Desarrollo o Implementación}
-\textit{[Describir y justificar la metodología empleada según la naturaleza del proyecto, indicando las fases y actividades a ejecutar. Por ejemplo, metodologías ágiles o tradicionales para software, o modelos de diseño, implementación o despliegue para hardware o infraestructura.]}
+\label{sec:metodologia_desarrollo}
+
+El estudio adopta un enfoque cuantitativo con un diseño no experimental: las condiciones de la red no se manipulan, sino que se observan en su operación normal, y la única intervención es el tráfico de prueba, acotado y registrado. Su alcance es descriptivo, porque establece la línea base de desempeño, y correlacional, porque relaciona ese desempeño con los indicadores del acceso inalámbrico. Las mediciones se repiten en días distintos dentro del período, de modo que cada estrato reúne observaciones independientes en el tiempo. La unidad de análisis es la \textbf{sesión de medición}: una ejecución completa de la secuencia de pruebas en un punto de asociación, una franja horaria y hacia un destino determinados. Dentro de cada sesión, las sondas y los flujos constituyen las observaciones elementales a partir de las cuales se calculan los parámetros de la sesión.
+
+El muestreo es no probabilístico y estratificado. Los estratos resultan de cruzar tres factores ---el punto de asociación, la franja horaria y el tipo de destino---, que son las variables con las que el diseño localiza la degradación en el espacio, en el tiempo y en la ruta. La selección de los puntos y de las franjas responde a criterios explícitos, definidos en la Sección~\ref{sec:diseno_solucion} y verificados en la campaña piloto, y no a una elección por conveniencia.
+
+El trabajo se organiza en las fases de preparación y planificación del ciclo PPDIOO (Figura~\ref{fig:ppdioo}), desplegadas en cuatro etapas operativas: la preparación, que delimita los puntos, las franjas y los destinos y verifica la instrumentación; la campaña piloto, que valida el procedimiento y calibra sus umbrales; la campaña de medición; y el procesamiento, la disección y la evaluación. La Tabla~\ref{tab:cronograma_metodologia} asigna a cada semana sus fechas de calendario, a partir del 3 de noviembre de 2026, fecha en que se inició el trabajo con el tema vigente, y los productos verificables de cada etapa. La semana~4 coincide con la campaña piloto, y la semana~7 reserva días para repetir las sesiones descartadas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Calendario del trabajo por semanas, fases y productos.}
+  \label{tab:cronograma_metodologia}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.2\textwidth}|}
+    \hline
+    \textbf{Sem.} & \textbf{Fechas} & \textbf{Fase PPDIOO} & \textbf{Actividades} & \textbf{Productos} \\
+    \hline
+    1--2 & 03/11 -- 14/11/2026 & Preparación & Revisión de la metodología de medición desde el extremo; definición de los parámetros & Capítulo I \\
+    \hline
+    3 & 17/11 -- 21/11/2026 & Preparación & Delimitación de puntos, franjas y destinos candidatos; gestión del destino interno & Condiciones de acceso (Tabla~\ref{tab:condiciones_acceso}) \\
+    \hline
+    4 & 24/11 -- 28/11/2026 & Planificación & Instalación y verificación de la instrumentación; campaña piloto; ajuste del protocolo & Capítulo II; datos del piloto \\
+    \hline
+    5--6 & 01/12 -- 12/12/2026 & Planificación & Campaña de medición: primera y segunda ronda de repeticiones & Datos crudos y bitácoras \\
+    \hline
+    7 & 15/12 -- 19/12/2026 & Planificación & Cierre de la campaña; repetición de sesiones descartadas & Conjunto de datos completo \\
+    \hline
+    8 & 22/12 -- 26/12/2026 & Planificación & Consolidación, línea base, disección de capturas y correlación; entrega de datos al trabajo complementario & Línea base; diccionario de datos \\
+    \hline
+    9--10 & 29/12/2026 -- 09/01/2027 & Planificación & Contraste con Y.1541 y IEEE 802.11; matriz de hallazgos; recomendaciones; informe & Capítulos III y IV \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en la propuesta del trabajo y en el ciclo PPDIOO \cite{oppenheimer2011topdown}}
+\end{table}
+
+El diseño de la investigación queda así determinado por cuatro decisiones: observar sin intervenir, tomar la sesión como unidad de análisis, estratificar por lugar, tiempo y ruta, y ejecutar el trabajo en etapas cuyo producto es verificable y fechado.
 
 \section{Técnicas e Instrumentos de Recolección de Información}
-\textit{[Describir las técnicas utilizadas para obtener información durante el diagnóstico y la validación del proyecto, tales como entrevistas, encuestas u observación directa.]}
+\label{sec:tecnicas}
+
+La información se recolecta mediante cuatro técnicas complementarias. La \textbf{medición activa} inyecta flujos y sondas de prueba y obtiene los parámetros de la ruta: la MTU, el retardo de ida y vuelta, la variación del retardo, la pérdida, el \textit{goodput} y los tiempos por fase de los servicios. La \textbf{medición pasiva} captura las tramas de la interfaz del propio equipo durante cada sesión y permite reconstruir el intercambio DHCP, la resolución DNS, el establecimiento de las sesiones TCP y TLS, y las anomalías del transporte. El \textbf{registro instrumentado de la capa física y de enlace} consulta periódicamente el controlador de la interfaz inalámbrica. La \textbf{bitácora de sesión}, por último, consigna lo que los instrumentos no registran: el lugar exacto, la hora de inicio y de fin, la ocupación aparente del espacio, la conexión del cargador y cualquier incidente. La revisión documental de las recomendaciones y especificaciones aplicables sustenta, además, la definición de los parámetros y de los criterios de evaluación. La Tabla~\ref{tab:instrumentos} relaciona cada instrumento con las variables que produce.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Instrumentos de recolección y variables que producen.}
+  \label{tab:instrumentos}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.16\textwidth}|}
+    \hline
+    \textbf{Instrumento} & \textbf{Técnica} & \textbf{Variables} & \textbf{Formato de salida} \\
+    \hline
+    tracepath y ping con no fragmentación & Activa & MTU efectiva de la ruta; operatividad del PMTUD & Texto \\
+    \hline
+    fping & Activa & RTT de cada sonda; IPTD, IPDV e IPLR estimados sobre el RTT & Texto con marca temporal por sonda \\
+    \hline
+    iperf3 (TCP) y ping concurrente & Activa & \textit{Goodput}; retransmisiones; RTT con carga; métricas de la RFC 6349 & JSON y texto \\
+    \hline
+    iperf3 (UDP) & Activa & Variación suavizada del retardo (RFC 3550); pérdida y datagramas fuera de orden & JSON \\
+    \hline
+    mtr & Activa & Saltos IP de la ruta; retardo y pérdida por salto & Texto (informe) \\
+    \hline
+    dig y curl & Activa & Tiempo de resolución DNS; tiempos de conexión, negociación TLS, primer byte y transferencia & Texto \\
+    \hline
+    tcpdump, tshark y Wireshark & Pasiva & DHCP, DNS, TCP y TLS de la sesión; retransmisiones, reordenamiento, acuses duplicados, ventana llena y bytes en vuelo & pcapng y CSV \\
+    \hline
+    iw (o netsh wlan) & Registro de capa física y de enlace & RSSI, ruido, SNR, canal, ancho de canal, MCS, tasa nominal, reintentos, ocupación del canal, ahorro de energía & CSV, una fila por segundo \\
+    \hline
+    Bitácora de sesión & Observación registrada & Lugar, horario, cargador, ocupación aparente, incidentes & Formulario \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
+
+\subsection{Verificación de la instrumentación en el equipo de medición}
+\label{sec:verificacion_instrumentacion}
+
+Como advierte el Capítulo~\ref{chap:introduccion}, la disponibilidad de los indicadores inalámbricos depende del sistema operativo y del controlador de la interfaz, por lo que el protocolo exige verificarlos en el equipo concreto antes de la campaña. El equipo de medición es \porcompletar{marca y modelo del portátil}, con el adaptador inalámbrico \porcompletar{modelo y controlador, p. ej., iwlwifi} y el adaptador Ethernet \porcompletar{modelo}, bajo \porcompletar{sistema operativo y versión del núcleo}. La verificación consiste en ejecutar, asociado a la red institucional, cada consulta de la Tabla~\ref{tab:verificacion_indicadores} durante dos minutos, una vez por segundo, y comprobar que el campo correspondiente existe, cambia entre lecturas y tiene unidades coherentes.
+
+La resolución temporal de cada indicador no es la misma. La intensidad de la señal y la tasa de transmisión son lecturas instantáneas, de modo que su muestreo cada segundo produce una serie de la que se toma la mediana de la sesión. Los reintentos y la ocupación del canal, en cambio, se obtienen de contadores acumulativos, cuya resolución es la de la diferencia entre dos lecturas; para cada sesión se calculan sobre su duración completa, mediante las Ecuaciones~\ref{eq:reintentos} y~\ref{eq:ocupacion}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Verificación de los indicadores inalámbricos con el adaptador del equipo de medición.}
+  \label{tab:verificacion_indicadores}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Indicador} & \textbf{Fuente en GNU/Linux} & \textbf{Resolución} & \textbf{Disponible con el adaptador} \\
+    \hline
+    RSSI (dBm) & \texttt{iw dev} \textit{if} \texttt{station dump}: \textit{signal} & Instantánea, 1 s & \porcompletar{sí o no} \\
+    \hline
+    Ruido (dBm) & \texttt{iw dev} \textit{if} \texttt{survey dump}: \textit{noise} & Instantánea, 1 s & \porcompletar{sí o no} \\
+    \hline
+    SNR (dB) & RSSI menos ruido & Derivada & \porcompletar{depende del ruido} \\
+    \hline
+    Canal y ancho de canal & \texttt{iw dev} \textit{if} \texttt{info} & Por asociación & \porcompletar{sí o no} \\
+    \hline
+    MCS y tasa nominal & \texttt{station dump}: \textit{tx bitrate} & Instantánea, 1 s & \porcompletar{sí o no} \\
+    \hline
+    Reintentos & \texttt{station dump}: \textit{tx retries}, \textit{tx packets} & Contador; por sesión & \porcompletar{sí o no} \\
+    \hline
+    Ocupación del canal & \texttt{survey dump}: \textit{channel active} y \textit{busy time} & Contador; por sesión & \porcompletar{sí o no} \\
+    \hline
+    Ahorro de energía & \texttt{iw dev} \textit{if} \texttt{get power\_save} & Por sesión & \porcompletar{sí o no} \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en la documentación de \texttt{iw}}
+\end{table}
+
+Dos reglas cubren los casos en que un indicador no esté disponible. Si el controlador no informa el ruido del canal, la SNR no se calcula y el análisis emplea la RSSI y el MCS, que el propio enlace selecciona en función de la SNR; la omisión se declara en los resultados. Si el equipo opera con Windows, \texttt{netsh~wlan show interfaces} solo entrega la calidad de la señal en porcentaje, el canal y las tasas de transmisión y recepción; en ese caso, las sesiones se ejecutan desde un sistema GNU/Linux arrancado desde una unidad externa en el mismo equipo, que conserva el adaptador y expone los indicadores de la Tabla~\ref{tab:verificacion_indicadores}. Las herramientas de medición se instalan desde los repositorios oficiales del sistema y sus versiones se registran en la bitácora del piloto; el reloj del equipo se sincroniza por NTP antes de cada jornada, porque las marcas temporales enlazan las salidas de todos los instrumentos de una misma sesión.
+
+Las técnicas descritas se complementan, en síntesis, de manera que cada variable del estudio tiene un instrumento responsable, un formato de salida definido y, en el caso de los indicadores inalámbricos, una disponibilidad verificada en el equipo antes de medir.
 
 \section{Requerimientos del Proyecto}
+
+El producto central del trabajo es el protocolo de medición. Sus requerimientos funcionales establecen qué debe medir y registrar, y los no funcionales, las condiciones bajo las que debe hacerlo.
+
 \subsection{Requerimientos Funcionales}
-\textit{[Enumerar y describir los requerimientos funcionales que la solución debe cumplir.]}
+
+La Tabla~\ref{tab:req_funcionales} enumera los requerimientos funcionales y el objetivo específico al que responde cada uno.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Requerimientos funcionales del protocolo de medición.}
+  \label{tab:req_funcionales}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|}
+    \hline
+    \textbf{Código} & \textbf{Requerimiento} & \textbf{Objetivo} \\
+    \hline
+    RF-01 & Determinar la MTU efectiva de cada ruta de prueba y la operatividad de su descubrimiento. & 2 \\
+    \hline
+    RF-02 & Medir el RTT de cada sonda con marca temporal individual, en muestras de al menos 1000 sondas por sesión, y estimar IPTD, IPDV e IPLR. & 2 \\
+    \hline
+    RF-03 & Medir el \textit{goodput} TCP en estado de equilibrio, con descarte de la fase de arranque y registro de la ventana de recepción, las retransmisiones y el RTT con carga. & 2 \\
+    \hline
+    RF-04 & Medir la variación suavizada del retardo, la pérdida y el reordenamiento de un flujo UDP de tasa constante. & 2 \\
+    \hline
+    RF-05 & Registrar los tiempos de resolución DNS y por fase (conexión, TLS, primer byte, transferencia) de servicios institucionales y externos. & 3 \\
+    \hline
+    RF-06 & Capturar el tráfico propio de cada sesión e identificar retransmisiones, reordenamiento y limitación por ventana. & 3 \\
+    \hline
+    RF-07 & Registrar cada segundo los indicadores de capa física y de enlace y el estado del ahorro de energía. & 4 \\
+    \hline
+    RF-08 & Asociar a cada sesión su estrato, su fecha y hora, su validez y el motivo de descarte, si lo hubiera. & 1 \\
+    \hline
+    RF-09 & Producir la línea base por estrato, la matriz de correlación, el contraste con Y.1541 e IEEE 802.11 y la matriz de hallazgos. & 5 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en los objetivos específicos}
+\end{table}
+
 \subsection{Requerimientos No Funcionales}
-\textit{[Describir requerimientos relacionados con seguridad, rendimiento, disponibilidad, escalabilidad u otros aplicables.]}
+
+Los requerimientos no funcionales (Tabla~\ref{tab:req_no_funcionales}) traducen en condiciones verificables las fronteras del alcance y las exigencias de reproducibilidad del Capítulo~\ref{chap:introduccion}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Requerimientos no funcionales del protocolo de medición.}
+  \label{tab:req_no_funcionales}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Código} & \textbf{Atributo} & \textbf{Requerimiento} \\
+    \hline
+    RNF-01 & Privilegios & Ejecutable con los privilegios de un usuario de la red; solo la captura y la desactivación del ahorro de energía requieren permisos de administrador sobre el propio equipo. \\
+    \hline
+    RNF-02 & Reproducibilidad & Comandos, parámetros, versiones y orden de ejecución documentados y fijos durante toda la campaña. \\
+    \hline
+    RNF-03 & Trazabilidad & Cada valor del conjunto de datos se puede rastrear hasta la salida cruda de la que procede, mediante el identificador de sesión y la marca temporal. \\
+    \hline
+    RNF-04 & Carga sobre el medio & Flujos acotados en duración, sesiones espaciadas y volumen registrado por sesión. \\
+    \hline
+    RNF-05 & Ética & Captura limitada al tráfico propio, sin modo promiscuo; sin escaneo de \textit{hosts}, puertos o servicios. \\
+    \hline
+    RNF-06 & Confidencialidad & Identificadores de red, direcciones internas y nombres de los equipos sustituidos por códigos en los datos y en el documento. \\
+    \hline
+    RNF-07 & Integridad & Salidas crudas conservadas sin modificación, con su suma de verificación SHA-256. \\
+    \hline
+    RNF-08 & Procedencia & Datos de la campaña almacenados aparte de cualquier dato sintético, con una columna que identifica su origen. \\
+    \hline
+    RNF-09 & Formato abierto & Conjunto de datos en CSV con codificación UTF-8, acompañado de su diccionario de datos. \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
 
 \section{Diseño de la Solución}
 \label{sec:diseno_solucion}
-\textit{[Describir el diseño técnico de la solución propuesta. Puede incluir arquitectura del sistema o infraestructura, diagramas lógicos y físicos, modelos de datos, componentes o configuraciones técnicas.]}
 
-\section{Justificación Técnica}
-\textit{[Argumentar técnicamente la selección de tecnologías, herramientas, plataformas, equipos o servicios utilizados en el proyecto.]}
+La solución que el trabajo diseña y ejecuta es el protocolo de medición instrumentado. Se especifica en nueve componentes: el diseño muestral, los destinos de referencia, la secuencia y los parámetros de cada sesión, las variables y su definición operativa, los criterios de validez, el procesamiento y el análisis, la campaña piloto, la gestión de los datos y las condiciones éticas de su ejecución.
 
-Ejemplo de cita metodológica: la justificación de decisiones técnicas puede apoyarse en literatura de diseño e implementación de sistemas como \cite{hevner2004design,humble2011devops}.
+\subsection{Diseño muestral}
+\label{sec:diseno_muestral}
 
-\subsection{Ejemplo de Imagen 1}
-Ejemplo de referencia en el cuerpo del texto: la Imagen~\ref{img:ejemplo_1} puede usarse para documentar evidencia técnica del entorno, componentes o interfaz.
+El diseño cruza tres factores (Figura~\ref{fig:diseno_muestral}). El primero es el \textbf{punto de asociación}: tres puntos inalámbricos, P1, P2 y P3, y un punto cableado de control. Para que la clasificación de los puntos no dependa de su ubicación sino de las condiciones radioeléctricas que producen, se define por la mediana de la RSSI medida en reposo durante la campaña piloto: P1, de señal alta, con una mediana igual o superior a $-60$~dBm; P2, de señal media, entre $-60$ y $-70$~dBm; y P3, de señal baja, inferior a $-70$~dBm. Los umbrales dividen la escala de sensibilidades mínimas de recepción que IEEE 802.11 fija para cada MCS, que se elevan con el ancho de canal \cite{ieee80211}: con canales de 40 u 80~MHz, por encima de $-60$~dBm el enlace puede sostener los esquemas de orden alto; entre $-60$ y $-70$~dBm, los intermedios; y por debajo de $-70$~dBm, solo los más robustos. Si los espacios accesibles no cubren las tres regiones, los puntos se clasifican por los terciles de la RSSI observada y el cambio se documenta. Los puntos se eligen entre los espacios de uso común accesibles al estudiante, y en cada uno se marca la posición exacta del equipo para repetirla en todas las sesiones. Los puntos seleccionados son P1: \porcompletar{espacio, código y RSSI mediana}; P2: \porcompletar{espacio, código y RSSI mediana}; P3: \porcompletar{espacio, código y RSSI mediana}; y el punto cableado: \porcompletar{espacio y código}.
 
-\begin{imagen}[htbp]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.80\textwidth]{Capítulos/img/img_ejemplo_1.png}
-  \caption{Ejemplo de imagen para documentación visual de infraestructura o evidencias.}
-  \label{img:ejemplo_1}
-\end{imagen}
-\elaboradopor{Estudiante}
-\fuente{Captura referencial del proyecto}
+  \input{Capítulos/fig/08_diseno_muestral}
+  \caption{Factores del diseño muestral y número de estratos.}
+  \label{fig:diseno_muestral}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{figure}
 
-\subsection{Ejemplo de Ecuación 1}
-Otro ejemplo de referencia: la Ecuación~\ref{eq:disponibilidad} muestra un cálculo típico para validación de disponibilidad del servicio.
+El segundo factor es la \textbf{franja horaria}. Se definen dos: una de baja y otra de alta ocupación del medio. Para que su delimitación responda a un criterio medido y no a una suposición sobre el horario académico, se emplea la ocupación del canal que informa el propio adaptador (Ecuación~\ref{eq:ocupacion}): durante la campaña piloto se mide, en el punto P2 y en bloques de diez minutos a lo largo de la jornada, y se adopta como franja baja el intervalo de menor ocupación y como franja alta el de mayor ocupación, siempre que cada uno admita las ocho sesiones de una jornada (unos ochenta minutos). Las franjas adoptadas son la baja: \porcompletar{intervalo horario y ocupación mediana} y la alta: \porcompletar{intervalo horario y ocupación mediana}.
+
+El tercer factor es el \textbf{destino de referencia}, que se trata en la Sección~\ref{sec:destinos}. El cruce de los tres factores produce 16 estratos: 12 inalámbricos (tres puntos, dos franjas y dos destinos) y 4 cableados (dos franjas y dos destinos). Cada estrato se mide en al menos cinco días distintos, uno por cada día hábil de la semana, de modo que ningún día concentre las observaciones de un estrato, y hasta en diez días si el calendario de las semanas 5 a 7 lo permite. Con cinco sesiones por estrato ya se dispone de 5000 sondas por estrato para estimar la pérdida y de una mediana entre días para cada parámetro. En cada jornada y franja, el orden de los puntos rota de un día a otro, para que ningún punto quede asociado sistemáticamente al inicio o al final de la franja, y en cada punto se miden los dos destinos de forma consecutiva, alternando cuál va primero.
+
+\subsection{Destinos y servicios de referencia}
+\label{sec:destinos}
+
+El protocolo emplea dos tipos de destino, cuyos resultados se analizan siempre por separado. El \textbf{destino interno} es un servidor iperf3 instalado en un equipo del laboratorio de la carrera, con la autorización de su responsable, cuya ruta no sale de la red institucional; acota la contribución de la red del campus. El \textbf{destino público} es un servidor de referencia accesible por Internet, cuya ruta atraviesa además la red del proveedor y redes externas. Para que el destino público no introduzca más variabilidad que la de la propia ruta, se selecciona según cuatro criterios, que se verifican en el piloto: atender iperf3 con capacidad igual o superior a 1~Gbit/s, responder a ICMP, mantenerse disponible durante toda la campaña y estar ubicado en la región para que su RTT de referencia sea bajo. Se adopta un servidor principal y uno de reserva: \porcompletar{servidores públicos seleccionados, con código, ubicación y RTT de referencia}.
+
+Los tiempos por fase se miden sobre dos conjuntos de servicios representativos, identificados por código en los datos: servicios institucionales ---el portal académico, la plataforma de aprendizaje, la biblioteca digital y el correo--- y servicios externos de uso frecuente en la actividad académica: \porcompletar{servicios externos seleccionados}. La resolución DNS se mide contra el resolutor que entrega el servidor DHCP, que es el que emplea cualquier usuario de la red.
+
+\subsection{Secuencia y parámetros de una sesión}
+\label{sec:secuencia_sesion}
+
+Cada sesión ejecuta las pruebas en un orden fijo (Figura~\ref{fig:secuencia_sesion}), que reproduce los tres pasos de la RFC 6349 \cite{rfc6349} y separa las pruebas que cargan el medio de las que lo miden en reposo: primero la MTU, luego el RTT sin carga, después el flujo TCP con su RTT con carga, y al final las pruebas de menor volumen. La captura y el registro de los indicadores inalámbricos se mantienen activos durante toda la sesión. Antes de iniciarla se verifican cinco condiciones: el ahorro de energía de la interfaz desactivado, el cargador conectado, el reloj sincronizado, la interfaz asociada a la red y al punto previstos, y ninguna otra aplicación generando tráfico.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Capítulos/fig/09_secuencia_sesion}
+  \caption{Secuencia de una sesión de medición y registros que la acompañan.}
+  \label{fig:secuencia_sesion}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en la RFC 6349 \cite{rfc6349}}
+\end{figure}
+
+La Tabla~\ref{tab:parametros_sesion} fija los comandos y sus parámetros, que se mantienen sin cambios durante toda la campaña. Tres decisiones requieren justificación. La primera es el número de sondas de fping: mil sondas, una cada 60~ms, ocupan un minuto, que es el intervalo de evaluación que sugiere la Recomendación ITU-T Y.1541 y la muestra mínima para estimar el cuantil $1-10^{-3}$ de la variación del retardo \cite{ituy1541}. La segunda es la duración de los flujos TCP: cada repetición transcurre durante 12~s, de los cuales los 2~primeros se descartan para excluir el arranque lento, conforme a la medición en estado de equilibrio de la RFC 6349; se ejecutan tres repeticiones y se adopta la mediana, en sentido de descarga, que es el predominante en el uso académico. La tercera es la tasa del flujo UDP: 5~Mbit/s, del orden de una videollamada, suficiente para observar la pérdida y el reordenamiento sin saturar el acceso.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comandos y parámetros de una sesión de medición.}
+  \label{tab:parametros_sesion}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{0.43\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Paso} & \textbf{Comando (GNU/Linux)} & \textbf{Propósito} \\
+    \hline
+    0 & \texttt{iw dev IF set power\_save off}; \texttt{timedatectl status} & Condiciones previas \\
+    \hline
+    0 & \texttt{tcpdump -i IF -p -s 512 -w S.pcapng host IP\_PROPIA} & Captura propia, cabeceras y DNS \\
+    \hline
+    0 & Consulta de \texttt{iw dev IF link}, \texttt{station dump} y \texttt{survey dump} cada segundo & Indicadores inalámbricos \\
+    \hline
+    1 & \texttt{tracepath -n DEST}; \texttt{ping -M do -s 1472 -c 3 DEST} y, si falla, tamaños decrecientes & MTU y PMTUD \\
+    \hline
+    2 & \texttt{fping -D -c 1000 -p 60 DEST} & RTT por sonda; IPTD, IPDV, IPLR \\
+    \hline
+    3 & \texttt{iperf3 -c DEST -R -t 10 -O 2 -J} (3 veces), con \texttt{ping -i 0.2 DEST} en paralelo & \textit{Goodput}; RFC 6349; RTT con carga \\
+    \hline
+    4 & \texttt{iperf3 -c DEST -u -b 5M -l 1200 -t 60 -R -J} & Variación, pérdida y reordenamiento UDP \\
+    \hline
+    5 & \texttt{dig +stats NOMBRE} (5 veces por servicio) & Resolución DNS \\
+    \hline
+    5 & \texttt{curl -{}-http2 -o /dev/null -s -w} con las variables \texttt{time\_namelookup}, \texttt{time\_connect}, \texttt{time\_appconnect}, \texttt{time\_starttransfer} y \texttt{time\_total} (5 veces por servicio) & Tiempos por fase sobre TCP \\
+    \hline
+    6 & \texttt{mtr -n -r -c 30 DEST} & Saltos IP y retardo por salto \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en la documentación de cada herramienta y en la RFC 6349 \cite{rfc6349}}
+  \noindent\textit{Nota:} IF, interfaz de la sesión; DEST, destino de referencia; IP\_PROPIA, dirección del equipo de medición. El modificador \texttt{-{}-http2} fija la medición sobre TCP; en Windows, el equivalente de \texttt{ping -M do -s} es \texttt{ping -f -l}.
+\end{table}
+
+\subsection{Variables y definición operativa}
+\label{sec:variables}
+
+Cada sesión produce un registro con las variables de la Tabla~\ref{tab:diccionario}, que constituye el diccionario de datos del estudio y la base del formato de entrega al trabajo complementario. Su cálculo sigue las definiciones del Capítulo~\ref{chap:introduccion}, con las precisiones que se exponen a continuación.
+
+La variación del retardo se estima, conforme a la Recomendación ITU-T Y.1541, como la diferencia entre el cuantil $1-10^{-3}$ y el mínimo de los RTT de la sesión (Ecuación~\ref{eq:ipdv}); el valor del estrato es la mediana de las sesiones que lo integran.
 
 \begin{equation}
-\label{eq:disponibilidad}
-Disponibilidad\,(\%) = \frac{T_{operativo}}{T_{total}} \times 100
+\label{eq:ipdv}
+\mathrm{IPDV} = q_{1-10^{-3}}(\mathrm{RTT}) - \min(\mathrm{RTT})
 \end{equation}
-\addeqtolist{Cálculo de disponibilidad del servicio}
+\addeqtolist{Variación del retardo estimada sobre el RTT}
+
+La pérdida de la sesión es la proporción de sondas sin respuesta. Como con mil sondas la menor pérdida distinta de cero es precisamente $10^{-3}$, el objetivo de Y.1541, una sesión aislada no puede demostrar su cumplimiento; por ello, el contraste se realiza por estrato, con todas las sondas de sus sesiones, mediante el límite superior unilateral de Clopper-Pearson al 95~\% \cite{clopper1934use}. Cuando no se pierde ninguna de las $n$ sondas, ese límite se reduce a la Ecuación~\ref{eq:iplr}, aproximadamente $3/n$: con 5000 sondas sin pérdida, el límite es de $6\times10^{-4}$ y el objetivo se cumple con un 95~\% de confianza.
+
+\begin{equation}
+\label{eq:iplr}
+\mathrm{IPLR}_{\mathrm{sup}} = 1 - 0{,}05^{1/n} \approx \frac{3}{n}
+\end{equation}
+\addeqtolist{Límite superior de la pérdida sin sondas perdidas}
+
+Los indicadores que proceden de contadores acumulativos se calculan sobre la duración de la sesión, entre su lectura inicial ($t_0$) y su lectura final ($t_1$): la tasa de reintentos, como el cociente de los reintentos y las tramas transmitidas (Ecuación~\ref{eq:reintentos}), y la ocupación del canal, como la fracción del tiempo activo en que el adaptador percibió el canal ocupado (Ecuación~\ref{eq:ocupacion}).
+
+\begin{equation}
+\label{eq:reintentos}
+R = \frac{\mathit{retries}(t_1) - \mathit{retries}(t_0)}{\mathit{packets}(t_1) - \mathit{packets}(t_0)} \times 100
+\end{equation}
+\addeqtolist{Tasa de reintentos de la sesión}
+
+\begin{equation}
+\label{eq:ocupacion}
+O = \frac{\mathit{busy}(t_1) - \mathit{busy}(t_0)}{\mathit{active}(t_1) - \mathit{active}(t_0)} \times 100
+\end{equation}
+\addeqtolist{Ocupación del canal durante la sesión}
+
+Las métricas de la RFC 6349 se calculan sobre los flujos TCP \cite{rfc6349}: la eficiencia TCP, como la proporción de los bytes transmitidos que no se retransmitieron (Ecuación~\ref{eq:eficiencia}), y el porcentaje de retardo por búfer, como el aumento relativo del RTT medio durante el flujo ($\mathrm{RTT}_c$) respecto del RTT de referencia sin carga ($\mathrm{RTT}_b$, Ecuación~\ref{eq:bufer}). La relación de tiempos de transferencia se informa solo como estimación, porque depende del ancho de banda del cuello de botella, que desde el extremo no se conoce.
+
+\begin{equation}
+\label{eq:eficiencia}
+E_{\mathrm{TCP}} = \frac{B_{\mathrm{tx}} - B_{\mathrm{retx}}}{B_{\mathrm{tx}}} \times 100
+\end{equation}
+\addeqtolist{Eficiencia TCP según la RFC 6349}
+
+\begin{equation}
+\label{eq:bufer}
+D_{\mathrm{b}} = \frac{\mathrm{RTT}_c - \mathrm{RTT}_b}{\mathrm{RTT}_b} \times 100
+\end{equation}
+\addeqtolist{Porcentaje de retardo por búfer según la RFC 6349}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Diccionario de datos del registro de sesión.}
+  \label{tab:diccionario}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.19\textwidth}|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.15\textwidth}|}
+    \hline
+    \textbf{Variable} & \textbf{Unidad} & \textbf{Definición operativa} & \textbf{Fuente} \\
+    \hline
+    \multicolumn{4}{|l|}{\textit{Identificación y contexto}} \\
+    \hline
+    \texttt{id\_sesion} & --- & Identificador único (fecha y número correlativo) & Protocolo \\
+    \hline
+    \texttt{fecha}, \texttt{hora\_inicio} & --- & Fecha y hora local de inicio, ISO 8601 & Reloj sincronizado \\
+    \hline
+    \texttt{punto}, \texttt{franja}, \texttt{destino} & --- & Estrato de la sesión (P1--P3 o cable; baja o alta; interno o público) & Protocolo \\
+    \hline
+    \texttt{origen} & --- & Procedencia del dato; en el estudio, siempre «campaña» & Protocolo \\
+    \hline
+    \texttt{psm} & --- & Estado del ahorro de energía al inicio y al final & iw \\
+    \hline
+    \multicolumn{4}{|l|}{\textit{Capa física y de enlace (solo sesiones inalámbricas)}} \\
+    \hline
+    \texttt{rssi} & dBm & Mediana de las lecturas por segundo & iw \\
+    \hline
+    \texttt{ruido}, \texttt{snr} & dBm, dB & Mediana del ruido; RSSI menos ruido & iw \\
+    \hline
+    \texttt{canal}, \texttt{ancho} & ---, MHz & Canal y ancho de canal de la asociación & iw \\
+    \hline
+    \texttt{mcs}, \texttt{tasa\_nominal} & ---, Mbit/s & Moda del MCS y mediana de la tasa de transmisión & iw \\
+    \hline
+    \texttt{reintentos} & \% & Ecuación~\ref{eq:reintentos} & iw \\
+    \hline
+    \texttt{ocupacion} & \% & Ecuación~\ref{eq:ocupacion} & iw \\
+    \hline
+    \multicolumn{4}{|l|}{\textit{Ruta y transferencia de paquetes}} \\
+    \hline
+    \texttt{mtu}, \texttt{pmtud\_ok} & B, --- & MTU de la ruta; si llegó el aviso ICMP & tracepath, ping \\
+    \hline
+    \texttt{rtt\_min}, \texttt{rtt\_mediana}, \texttt{rtt\_media}, \texttt{rtt\_p95} & ms & Estadísticos de los RTT de la sesión & fping \\
+    \hline
+    \texttt{ipdv} & ms & Ecuación~\ref{eq:ipdv} & fping \\
+    \hline
+    \texttt{sondas}, \texttt{perdidas} & --- & Sondas enviadas y sin respuesta & fping \\
+    \hline
+    \texttt{goodput} & Mbit/s & Mediana de las tres repeticiones TCP, sin la fase de arranque & iperf3 \\
+    \hline
+    \texttt{retx}, \texttt{eficiencia\_tcp} & ---, \% & Segmentos retransmitidos; Ecuación~\ref{eq:eficiencia} & iperf3, captura \\
+    \hline
+    \texttt{rwnd\_max}, \texttt{retardo\_bufer} & KiB, \% & Ventana de recepción máxima; Ecuación~\ref{eq:bufer} & iperf3, ping \\
+    \hline
+    \texttt{jitter\_udp}, \texttt{perdida\_udp}, \texttt{fuera\_orden\_udp} & ms, \%, --- & Variación suavizada, pérdida y datagramas fuera de orden & iperf3 \\
+    \hline
+    \texttt{limitacion} & --- & Ventana de congestión, de recepción o capacidad, según los bytes en vuelo & Captura \\
+    \hline
+    \multicolumn{4}{|l|}{\textit{Fases del servicio (mediana de cinco ejecuciones por servicio)}} \\
+    \hline
+    \texttt{t\_dns}, \texttt{t\_tcp}, \texttt{t\_tls}, \texttt{t\_primer\_byte}, \texttt{t\_transferencia}, \texttt{t\_total} & ms & Diferencias sucesivas entre las variables acumuladas de curl & dig, curl \\
+    \hline
+    \multicolumn{4}{|l|}{\textit{Control de la sesión}} \\
+    \hline
+    \texttt{volumen} & MB & Bytes inyectados por todas las pruebas & iperf3, fping \\
+    \hline
+    \texttt{valida}, \texttt{motivo} & --- & Resultado de los criterios de validez y motivo del descarte & Protocolo \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
+
+\subsection{Criterios de validez y descarte}
+\label{sec:criterios_validez}
+
+Una sesión es válida si se ejecutó en las condiciones que el diseño supone. La Tabla~\ref{tab:criterios_validez} recoge los criterios que se evalúan sobre cada sesión; todo descarte se registra con su motivo, y las sesiones descartadas se conservan en el conjunto de datos para que el lector pueda verificar el efecto de los criterios.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Criterios de validez de una sesión de medición.}
+  \label{tab:criterios_validez}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{0.3\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.17\textwidth}|}
+    \hline
+    \textbf{Código} & \textbf{Criterio} & \textbf{Fundamento} & \textbf{Acción} \\
+    \hline
+    CV-1 & Ahorro de energía activo en algún momento de la sesión & Retiene las respuestas hasta la baliza siguiente e infla el RTT \cite{ieee80211,sui2016wifiseer} & Descarte y repetición \\
+    \hline
+    CV-2 & RSSI de la sesión apartada más de 6~dB de la mediana del punto & La sesión no representa las condiciones radioeléctricas del punto & Descarte y repetición \\
+    \hline
+    CV-3 & Cambio de punto de acceso (BSSID) o renovación DHCP durante la sesión & La ruta o la asociación cambió a mitad de la medición & Descarte y repetición \\
+    \hline
+    CV-4 & iperf3 o fping interrumpidos antes de completar su duración & Muestra incompleta, no comparable con las demás & Descarte y repetición \\
+    \hline
+    CV-5 & Reloj sin sincronizar o incidente anotado en la bitácora & Trazabilidad o condiciones comprometidas & Revisión caso a caso \\
+    \hline
+    CV-6 & \textit{Goodput} o RTT fuera de los límites de Tukey con 3 veces el rango intercuartílico del estrato & Posible artefacto de medición & Revisión; descarte solo con causa documentada \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
+
+El umbral de 6~dB del criterio CV-2 se justifica por tres razones. En potencia, 6~dB equivalen a un factor de cuatro en la señal recibida. En el enlace, las sensibilidades mínimas de recepción que IEEE 802.11 fija para cada MCS se separan entre 1 y 5~dB, de modo que una variación de 6~dB desplaza, en la mayor parte del rango, el enlace dos o más escalones de MCS y altera la tasa nominal disponible \cite{ieee80211}. Y en la práctica, ese margen supera las fluctuaciones de corto plazo que produce el desvanecimiento por trayectos múltiples en un equipo inmóvil, de modo que una desviación mayor indica un cambio de condiciones ---una obstrucción, la reorientación del equipo o la asociación a otro punto de acceso--- y no la variabilidad propia del punto. El umbral no se adopta, sin embargo, a ciegas: en la campaña piloto se registra la RSSI de cada punto durante dos minutos en reposo, y si el percentil 95 de la desviación absoluta respecto de la mediana supera los 3~dB, el umbral se fija en el doble de ese percentil y el ajuste se documenta.
+
+La regla de 3 veces el rango intercuartílico del criterio CV-6 corresponde a los límites exteriores de Tukey, que separan los valores \textit{lejanos} de los simplemente \textit{alejados}, situados más allá de 1,5 veces ese rango \cite{tukey1977exploratory}. Se adopta el límite exterior porque el desempeño de una red de campus presenta distribuciones asimétricas y de cola larga \cite{sui2016wifiseer}: el límite de 1,5 veces el rango descartaría sesiones legítimas de la franja de mayor ocupación, que forman parte del fenómeno que se quiere caracterizar. Por la misma razón, el criterio no descarta de forma automática: una sesión fuera de los límites se revisa contra su bitácora y sus salidas crudas, y solo se descarta si se identifica una causa de medición. Si no la hay, se conserva, y la línea base se informa con y sin esa sesión como análisis de sensibilidad.
+
+\subsection{Procesamiento y análisis}
+\label{sec:procesamiento}
+
+El procesamiento transforma las salidas crudas de cada sesión en un registro del diccionario de datos y se ejecuta con \textit{scripts} versionados, de modo que cualquier cifra del informe pueda regenerarse a partir de los datos crudos. El análisis sigue cuatro pasos, uno por cada producto de la evaluación.
+
+La \textbf{línea base} se construye por estrato con las sesiones válidas. Siguiendo el Capítulo~\ref{chap:introduccion}, se describe con medidas robustas: la mediana como tendencia central, el rango intercuartílico como dispersión y el percentil 95 para la cola, además del coeficiente de variación del \textit{goodput} entre días. Se presenta en tablas por tipo de destino y en gráficos de la mediana con su rango intercuartílico por punto y franja.
+
+El \textbf{contraste con la Recomendación ITU-T Y.1541} se realiza por estrato y por tipo de destino, frente a la clase que corresponde a cada servicio: las clases 0 y 1 para la voz y la videoconferencia, las clases 2 y 3 para los servicios web y transaccionales, y la clase 4 para la transferencia de datos masivos. Como el extremo mide el RTT, el veredicto distingue tres casos. Si el RTT medio no supera el objetivo de IPTD, el retardo en cada sentido tampoco lo supera, y el estrato \textit{cumple}. Si el RTT medio supera el doble del objetivo, al menos uno de los dos sentidos lo excede, y el estrato \textit{no cumple}. Entre ambos valores, el resultado es \textit{no concluyente}. El mismo razonamiento conservador se aplica a la variación del retardo, bajo el supuesto de que el RTT mínimo de mil sondas se obtiene cuando ambos sentidos están próximos a su retardo mínimo, y a la pérdida, porque la pérdida de ida y vuelta acota por exceso la de cada sentido; esta última se evalúa con el límite superior de la Ecuación~\ref{eq:iplr}. El contraste con IEEE 802.11 compara el \textit{goodput} con la tasa nominal del MCS negociado, como fracción de esta.
+
+La \textbf{correlación} entre los indicadores de capa física y de enlace ---RSSI, SNR, MCS, reintentos y ocupación--- y los parámetros de desempeño ---\textit{goodput}, RTT mediano, variación del retardo, pérdida y tiempo total de carga--- se estima con el coeficiente de Spearman \cite{hollander2014nonparametric}, sobre las sesiones inalámbricas válidas y por separado para cada tipo de destino. Como se contrastan veinticinco pares de variables, los valores \textit{p} se ajustan por el procedimiento de Holm \cite{holm1979simple}, para que la probabilidad de declarar al menos una correlación espuria no supere el 5~\%. El aporte de cada segmento de la ruta se aproxima, además, por diferencia de medianas: el del acceso inalámbrico, como la diferencia entre cada punto P1--P3 y el cable de control hacia el destino interno en la misma franja; y el de la ruta externa, como la diferencia entre el destino público y el interno con cable. Estas diferencias son aproximaciones, porque las medianas no se suman como las medias, y se informan con su dispersión.
+
+La \textbf{matriz de hallazgos}, por último, adapta la evaluación de riesgos de la NIST SP 800-30 descrita en el Capítulo~\ref{chap:introduccion} \cite{nist80030}. Cada condición desfavorable observada ---por ejemplo, un estrato cuya variación del retardo excede el objetivo de las clases 0 y 1--- se valora en dos escalas de cinco niveles. La probabilidad corresponde a la proporción de sesiones válidas del estrato en que la condición se presenta: muy baja si es inferior al 5~\%, baja entre el 5 y el 20~\%, moderada entre el 20 y el 50~\%, alta entre el 50 y el 80~\% y muy alta si supera el 80~\%. El impacto corresponde a su efecto sobre la experiencia del usuario: muy bajo si no excede ningún objetivo; bajo si degrada servicios no interactivos sin exceder objetivos; moderado si excede los objetivos de las clases 2 a 4 o prolonga de forma apreciable la carga de los servicios web; alto si excede los objetivos de las clases 0 y 1; y muy alto si impide el uso de un servicio, como ocurre con una sesión que se detiene por el fallo del descubrimiento de la MTU. La combinación de ambas escalas, según la Figura~\ref{fig:matriz_riesgo}, determina la criticidad, y a igual criticidad se antepone el hallazgo que afecta a más estratos. Cada hallazgo se acompaña de la evidencia que lo sustenta y de una recomendación dirigida al área responsable de la infraestructura, cuya aplicación queda fuera del alcance.
+
+\subsection{Campaña piloto}
+\label{sec:piloto}
+
+La campaña piloto, en la semana 4, valida el protocolo antes de la campaña. En ella se verifica la instrumentación y se completa la Tabla~\ref{tab:verificacion_indicadores}; se mide la RSSI en los espacios candidatos para clasificar los puntos P1, P2 y P3, y su estabilidad en reposo para confirmar o ajustar el umbral del criterio CV-2; se mide la ocupación del canal a lo largo de la jornada para delimitar las franjas; se comprueba la disponibilidad de los destinos interno y público; y se ejecutan al menos dos sesiones completas por punto, para medir su duración real y probar el procesamiento de principio a fin. Sus datos se conservan, pero no forman parte de la línea base, porque se obtienen mientras el procedimiento todavía puede cambiar. Si el piloto exige modificar un parámetro de la Tabla~\ref{tab:parametros_sesion}, la modificación se documenta en el Capítulo~\ref{chap:implementacion} y queda fija desde el primer día de la campaña.
+
+\subsection{Gestión de los datos y entrega al trabajo complementario}
+\label{sec:gestion_datos}
+
+Los datos de la campaña se almacenan en una carpeta propia del repositorio del trabajo, separada de cualquier material sintético, con tres niveles. El primero contiene las salidas crudas de cada sesión ---los JSON de iperf3, el texto de fping, mtr, tracepath, dig y curl, la serie por segundo de los indicadores inalámbricos y la bitácora---, organizadas por fecha y sesión. El segundo contiene el conjunto de datos procesado, con un registro por sesión según la Tabla~\ref{tab:diccionario}, y la línea base por estrato. El tercero contiene los \textit{scripts} de ejecución y de procesamiento. Las capturas en formato pcapng no se versionan, por su tamaño y porque contienen el tráfico propio del estudiante: se conservan en el equipo hasta la aprobación del trabajo, y en el repositorio solo se registran su nombre y su suma de verificación SHA-256. Los identificadores de red, las direcciones internas y los nombres de los equipos se sustituyen por códigos antes de versionar cualquier archivo.
+
+La entrega al trabajo complementario de modelado y evaluación comparada de arquitecturas de red de campus se formaliza en tres términos. Las \textbf{variables} son el conjunto de datos por sesión y, por estrato, el retardo, la variación del retardo, la pérdida y la capacidad observada, junto con el aporte estimado del acceso inalámbrico, del campus y de la ruta externa. El \textbf{formato} es CSV con codificación UTF-8, acompañado del diccionario de la Tabla~\ref{tab:diccionario}. La \textbf{fecha} propuesta es el cierre de la semana 8, el 26 de diciembre de 2026. Estos términos se acuerdan con el docente tutor y con el estudiante a cargo del trabajo complementario: \porcompletar{fecha del acuerdo y términos confirmados}. Ningún dato sintético se entrega como insumo; si antes de esa fecha se requiriera un valor provisional, se tomará de la campaña piloto y se declarará como tal.
+
+\subsection{Consideraciones éticas y de uso del medio compartido}
+\label{sec:etica}
+
+La ejecución del protocolo observa cinco condiciones. La primera es el cumplimiento de la normativa institucional sobre el uso de la red: el protocolo se contrasta con \porcompletar{nombre de la política o reglamento de uso aceptable de los recursos tecnológicos}, y sus actividades ---medir el servicio propio, capturar el tráfico propio y generar tráfico de prueba acotado--- se enmarcan en el uso que esa normativa permite a un usuario autorizado.
+
+La segunda es la comunicación del calendario. Aunque el trabajo no requiere autorización del área responsable de la infraestructura, por intermedio del docente tutor se informa a dicha área, antes de la campaña, de las fechas, las franjas, los destinos y el volumen estimado de las mediciones. Así, un aumento de tráfico observado en sus sistemas no se confunde con un incidente.
+
+La tercera es la restricción de la captura. Se capturan únicamente las tramas del propio equipo, con la interfaz fuera del modo promiscuo, un filtro de captura limitado a su dirección y una longitud de captura de 512 bytes, que conserva las cabeceras y los mensajes DNS sin retener el contenido de las aplicaciones.
+
+La cuarta es la carga sobre el medio compartido. Las pruebas que saturan el cuello de botella, que son los tres flujos TCP de 12~s, ocupan unos 36~s cada diez minutos, alrededor del 6~\% del tiempo de cada franja; el resto del tráfico de prueba es de baja tasa. Una sesión se pospone si coincide con un evento en que la red tenga un uso crítico, como una evaluación en línea en el mismo espacio. Con los servidores públicos se respetan, además, sus condiciones de uso.
+
+La quinta es la confidencialidad: el documento y los datos identifican a la institución solo de forma genérica, y los equipos, las redes y los espacios, por códigos.
+
+\section{Justificación Técnica}
+\label{sec:justificacion_tecnica}
+
+La selección de herramientas responde a tres criterios: que sean gratuitas y de código abierto o incluidas en el sistema operativo, de modo que el protocolo pueda repetirse sin licencias; que produzcan salidas estructuradas o fácilmente procesables, para garantizar la trazabilidad; y que midan exactamente las variables que definen las recomendaciones de referencia.
+
+iperf3 es la herramienta de referencia para generar flujos TCP y UDP controlados entre dos extremos. Permite descartar la fase de arranque, invertir el sentido del flujo para medir la descarga sin abrir puertos en el equipo del estudiante y entregar cada prueba en JSON, con los intervalos, las retransmisiones y la ventana de congestión del emisor. fping se prefiere a ping para las mil sondas porque informa el RTT de cada sonda con su marca temporal, que es la condición para calcular el cuantil de la variación del retardo y no un valor resumido. mtr combina el trazado de ruta con estadísticas por salto, pero su pérdida por salto se interpreta con cautela, porque los enrutadores limitan sus respuestas ICMP; la pérdida extremo a extremo se toma de fping. tracepath y ping con la indicación de no fragmentar verifican la MTU sin privilegios, y su comparación revela un fallo del descubrimiento que ninguna de las dos herramientas por separado distingue con certeza. curl desglosa el tiempo de carga en sus fases acumuladas, y su modificador \texttt{-{}-http2} garantiza que las fases correspondan a TCP y TLS y no a QUIC.
+
+Para la disección, tcpdump captura en el equipo de medición con un costo mínimo, tshark procesa las capturas de forma desatendida ---en particular, la información experta de Wireshark sobre retransmisiones, segmentos fuera de orden, acuses duplicados y ventana llena, y la serie de bytes en vuelo que distingue la limitación por ventana de congestión de la limitación por ventana de recepción---, y Wireshark se reserva para el análisis visual de los casos que lo requieran. Para los indicadores inalámbricos, la utilidad \texttt{iw} de GNU/Linux expone, según el controlador, todos los indicadores que exige el objetivo 4, mientras que \texttt{netsh~wlan} en Windows no informa los reintentos ni el ruido; de ahí la preferencia por un entorno GNU/Linux en el equipo de medición. El procesamiento se realiza en Python con las bibliotecas pandas, SciPy y matplotlib, que ofrecen el cálculo de cuantiles, el coeficiente de Spearman con su valor \textit{p} y los gráficos de la línea base.
+
+La RFC 2544 no se emplea como procedimiento, porque sobrecarga deliberadamente los dispositivos y la RFC 6815 desaconseja aplicarla en redes en producción \cite{rfc2544,rfc6815}; se conserva solo su terminología. Los umbrales del protocolo ---las mil sondas, los 2~s de arranque descartados, los 6~dB de desviación de la señal, el límite exterior de Tukey y el nivel de confianza del contraste de la pérdida--- proceden de las recomendaciones citadas o de criterios estadísticos establecidos, y los que dependen del entorno se calibran en la campaña piloto.
+
+Con ello, el protocolo queda especificado: qué se mide, dónde, cuándo, con qué parámetros, bajo qué condiciones se acepta cada sesión y cómo se convierten los datos en la línea base y en la matriz de hallazgos. El Capítulo~\ref{chap:implementacion} documenta su ejecución: la campaña piloto, la campaña de medición y los resultados obtenidos.

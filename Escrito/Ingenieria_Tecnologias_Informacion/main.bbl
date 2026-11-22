@@ -225,12 +225,17 @@ M.~Hollander, D.~A. Wolfe, and E.~Chicken, \emph{Nonparametric Statistical
   assessments,'' National Institute of Standards and Technology, Gaithersburg,
   MD, USA, NIST Special Publication 800-30 Rev. 1, 2012.
 
-\bibitem{hevner2004design}
-A.~R. Hevner, S.~T. March, J.~Park, and S.~Ram, ``Design science in information
-  systems research,'' \emph{MIS Quarterly}, vol.~28, no.~1, pp. 75--105, 2004.
+\bibitem{clopper1934use}
+C.~J. Clopper and E.~S. Pearson, ``The use of confidence or fiducial limits
+  illustrated in the case of the binomial,'' \emph{Biometrika}, vol.~26, no.~4,
+  pp. 404--413, 1934.
 
-\bibitem{humble2011devops}
-J.~Humble and D.~Farley, ``Continuous delivery and devops: A practical
-  approach,'' in \emph{Agile Conference}, 2011.
+\bibitem{tukey1977exploratory}
+J.~W. Tukey, \emph{Exploratory Data Analysis}.\hskip 1em plus 0.5em minus
+  0.4em\relax Reading, MA, USA: Addison-Wesley, 1977.
+
+\bibitem{holm1979simple}
+S.~Holm, ``A simple sequentially rejective multiple test procedure,''
+  \emph{Scandinavian Journal of Statistics}, vol.~6, no.~2, pp. 65--70, 1979.
 
 \end{thebibliography}

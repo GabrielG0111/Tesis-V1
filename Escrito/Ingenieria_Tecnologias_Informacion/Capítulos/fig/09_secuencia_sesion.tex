@@ -1,0 +1,25 @@
+% Secuencia de una sesión de medición y registros que la acompañan
+\begin{tikzpicture}[
+  paso/.style={caja, font=\scriptsize, minimum height=1.5cm, inner xsep=0pt, inner ysep=3pt, anchor=south west},
+  t/.style={font=\tiny, text=gray!60!black},
+  barra/.style={draw=FigAcento, fill=white, rounded corners=2pt, font=\scriptsize, anchor=south west,
+    minimum height=0.48cm, minimum width=12.4cm, inner sep=2pt}]
+  % Pasos en orden temporal: x inicial, ancho, nombre, texto, duración aproximada
+  \foreach \x/\w/\n/\txt/\dur in {
+      0/1.7/v/{Verificación\\previa}/{1 min},
+      1.85/1.7/m/{tracepath y\\ping DF\\(paso 1)}/{0,5 min},
+      3.7/1.6/f/{fping\\1000 sondas\\(paso 2)}/{1 min},
+      5.45/2.0/tc/{iperf3 TCP\\3 × 12 s + ping\\(paso 3)}/{1 min},
+      7.6/1.6/u/{iperf3 UDP\\60 s}/{1 min},
+      9.35/1.45/d/{dig y curl\\5 veces}/{0,5 min},
+      10.95/1.45/r/{mtr\\30 ciclos}/{0,5 min}}{
+    \node[paso, text width=\w cm] (\n) at (\x,0) {\txt};
+    \node[t, anchor=north] at ({\x+\w/2},-0.04) {\dur};
+  }
+  % Registros paralelos durante toda la sesión
+  \node[barra] at (0,1.62) {Captura propia con tcpdump (\texttt{-p}, filtro por la dirección del equipo), de principio a fin};
+  \node[barra] at (0,2.2) {Muestreo de los indicadores inalámbricos con \texttt{iw}, cada segundo};
+  % Línea de tiempo
+  \draw[flecha] (0,-0.42) -- (12.75,-0.42) node[right, font=\scriptsize] {t};
+  \node[font=\scriptsize, anchor=north west, text=FigAcento] at (0,-0.5) {Duración aproximada: 5,5 min. La sesión siguiente se inicia 10 min después de esta.};
+\end{tikzpicture}
