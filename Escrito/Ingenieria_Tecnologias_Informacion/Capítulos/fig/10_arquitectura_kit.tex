@@ -1,0 +1,32 @@
+% Componentes del instrumento de medición y flujo de los datos (diseño mixto)
+\begin{tikzpicture}[
+  comp/.style={caja, font=\scriptsize, text width=3.1cm, minimum height=1.2cm, align=center},
+  dato/.style={caja, font=\scriptsize, text width=3.1cm, minimum height=1.2cm, fill=white, align=center},
+  tit/.style={font=\scriptsize\bfseries, text=FigAcento, anchor=west},
+  etq/.style={font=\tiny\itshape, text=gray!55!black}]
+  % Fila A: equipo fijo
+  \node[tit] at (-1.67,1.0) {Componente A · equipo fijo, cable};
+  \node[comp] (tA) at (0,0) {\textbf{Temporizadores}\\sesión cada hora,\\monitoreo por franja};
+  \node[comp] (sA) at (3.9,0) {\textbf{medir.py} y\\\textbf{monitor.py}\\(pasos 1 a 7 y 1 sonda/s)};
+  \node[dato] (dA) at (7.8,0) {\textbf{Datos del equipo}\\tablas CSV, crudos\\y capturas};
+  % Fila B: portátil
+  \node[tit] at (-1.67,-1.65) {Componente B · portátil, Wi-Fi};
+  \node[comp] (tB) at (0,-2.65) {\textbf{visita\_wifi.sh}\\visita de 30 min\\en P1, P2 o P3};
+  \node[comp] (sB) at (3.9,-2.65) {\textbf{medir.py}, \textbf{monitor.py}\\y \textbf{muestreo\_iw.sh}\\(iw cada segundo)};
+  \node[dato] (dB) at (7.8,-2.65) {\textbf{Datos del portátil}\\mismas tablas\\y lecturas de iw};
+  % Destinos, copia y análisis
+  \node[dato] (dst) at (3.9,-4.35) {\textbf{Destinos (A y B)}\\internos y externos;\\servidores iperf3 públicos};
+  \node[comp] (nube) at (7.8,-5.95) {\textbf{Copia en la nube}\\y memoria USB\\(no versionadas)};
+  \node[comp, fill=white] (ana) at (0,-5.95) {\textbf{Análisis y entrega}\\línea base, Y.1541,\\correlación, Tema 2};
+  % Flechas
+  \draw[flecha] (tA) -- (sA);
+  \draw[flecha] (sA) -- (dA);
+  \draw[flecha] (tB) -- (sB);
+  \draw[flecha] (sB) -- (dB);
+  \draw[flecha, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (sB) -- (dst);
+  \draw[flecha] (dA.east) -- ++(0.3,0) |- (nube.east) node[pos=0.22, right, etq, align=left] {12:30\\y 19:30};
+  \draw[flecha] (dB) -- (nube) node[pos=0.55, right, etq, align=left] {al final\\del día};
+  \draw[flecha] (nube) -- (ana) node[midway, below, etq] {solo lectura};
+  \draw[flecha, dashed, {Stealth[length=2mm]}-{Stealth[length=2mm]}] ([xshift=-0.6cm]dA.south) -- ([xshift=-0.6cm]dB.north)
+    node[midway, left, etq, align=right] {control\\simultáneo};
+\end{tikzpicture}

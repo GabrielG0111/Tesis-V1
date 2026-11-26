@@ -1,26 +1,41 @@
-% Diseño muestral: factores que definen los estratos de la campaña
+% Diseño muestral mixto: componente cableado automático y componente inalámbrico por visitas
 \begin{tikzpicture}[
-  fac/.style={caja, fill=white, font=\scriptsize, text width=3.9cm, minimum height=0.6cm},
-  tit/.style={font=\footnotesize\bfseries, text=FigAcento, align=center},
-  por/.style={font=\Large, text=FigAcento}]
-  % Punto de asociación
-  \node[tit] at (0,2.2) {Punto de asociación\\(medio de acceso)};
-  \node[fac, fill=FigSuave] at (0,1.2) {P1: señal alta (Wi-Fi)};
-  \node[fac, fill=FigSuave] at (0,0.4) {P2: señal media (Wi-Fi)};
-  \node[fac, fill=FigSuave] at (0,-0.4) {P3: señal baja (Wi-Fi)};
-  \node[fac] at (0,-1.2) {Cable de control (Ethernet)};
-  % Franja horaria
-  \node[por] at (2.45,0) {$\times$};
-  \node[tit] at (4.9,2.2) {Franja horaria\\(ocupación del canal)};
-  \node[fac] at (4.9,0.8) {Baja ocupación};
-  \node[fac] at (4.9,-0.8) {Alta ocupación};
-  % Destino
-  \node[por] at (7.35,0) {$\times$};
-  \node[tit] at (9.8,2.2) {Destino de referencia\\(alcance de la ruta)};
-  \node[fac] at (9.8,0.8) {Interno (red institucional)};
-  \node[fac] at (9.8,-0.8) {Público (red externa)};
-  % Resultado
-  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, FigAcento] (-1.95,-1.75) -- (11.75,-1.75);
-  \node[caja, font=\footnotesize, text width=11cm] at (4.9,-2.6)
-    {$4 \times 2 \times 2 = 16$ estratos, con 5 a 10 sesiones por estrato en días distintos};
+  fac/.style={caja, fill=white, font=\scriptsize, minimum height=0.55cm, inner sep=2pt, align=center},
+  res/.style={caja, font=\scriptsize, inner sep=3pt, align=center},
+  tit/.style={font=\footnotesize\bfseries, text=FigAcento, anchor=west},
+  col/.style={font=\scriptsize\itshape, text=gray!55!black, align=center},
+  por/.style={font=\large, text=FigAcento}]
+  % Encabezados de columna
+  \node[col] at (0,3.75) {Punto};
+  \node[col] at (3.2,3.75) {Franja};
+  \node[col] at (6.65,3.75) {Observación};
+  \node[col] at (10.35,3.75) {Muestra};
+  % ---------------- Componente A
+  \node[tit] at (-1.47,3.25) {A · Acceso cableado, automático};
+  \node[fac, fill=FigSuave, text width=2.8cm] at (0,2.0) {C: equipo fijo\\Ethernet, 1~Gbit/s};
+  \node[por] at (1.8,2.0) {$\times$};
+  \node[fac, text width=2.0cm] at (3.2,2.32) {Mañana, 07--12~h};
+  \node[fac, text width=2.0cm] at (3.2,1.68) {Tarde, 14--19~h};
+  \node[fac, text width=3.5cm] (oa) at (6.65,2.0) {12 sesiones por día hábil,\\4 de ellas con iperf3;\\monitoreo continuo, 1~sonda/s};
+  \node[res, text width=2.5cm] (ra) at (10.35,2.0) {2 estratos, 14 días\\$\approx$170 sesiones\\$\approx$140~h de monitoreo};
+  \draw[flecha] (4.35,2.0) -- (oa.west);
+  \draw[flecha] (oa.east) -- (ra.west);
+  % ---------------- Componente B
+  \node[tit] at (-1.47,0.55) {B · Acceso inalámbrico, por visitas};
+  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-0.4) {P1: $\geq -60$~dBm};
+  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-1.0) {P2: $-60$ a $-70$~dBm};
+  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-1.6) {P3: $< -70$~dBm};
+  \node[por] at (1.8,-1.0) {$\times$};
+  \node[fac, text width=2.0cm] at (3.2,-0.68) {Mañana, 07--12~h};
+  \node[fac, text width=2.0cm] at (3.2,-1.32) {Tarde, 14--19~h};
+  \node[fac, text width=3.5cm] (ob) at (6.65,-1.0) {Visita de 30~min:\\monitoreo continuo, 1~sonda/s,\\y una sesión con iperf3};
+  \node[res, text width=2.5cm] (rb) at (10.35,-1.0) {6 estratos\\$\geq 5$ visitas por estrato\\$\geq 30$ visitas};
+  \draw[flecha] (4.35,-1.0) -- (ob.west);
+  \draw[flecha] (ob.east) -- (rb.west);
+  % ---------------- Control simultáneo
+  \draw[flecha, {Stealth[length=2mm]}-{Stealth[length=2mm]}, dashed] (oa.south) -- (ob.north)
+    node[midway, right, font=\tiny, text=FigAcento, align=left] {control simultáneo:\\misma hora, mismos destinos};
+  % ---------------- Destinos
+  \node[caja, fill=white, font=\scriptsize, text width=12.7cm, align=center] at (5.1,-2.85)
+    {Cada sesión mide todos los destinos: internos (puerta de enlace, resolutores DNS, sistema de gestión académica)\\y externos (resolutores públicos, plataforma de aprendizaje, sitio web, servidor iperf3 público)};
 \end{tikzpicture}

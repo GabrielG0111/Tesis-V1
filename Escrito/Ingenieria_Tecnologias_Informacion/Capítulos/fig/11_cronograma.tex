@@ -1,0 +1,41 @@
+% Cronograma de diez semanas con el estado de cada actividad a la fecha de corte
+\begin{tikzpicture}[
+  x=0.9cm, y=0.74cm,
+  act/.style={font=\scriptsize, anchor=east, align=right},
+  sem/.style={font=\tiny, align=center, text=FigAcento},
+  hecha/.style={fill=FigAcento, draw=FigAcento},
+  parcial/.style={fill=FigAcento!45, draw=FigAcento},
+  curso/.style={fill=FigSuave, draw=FigAcento, dashed},
+  pend/.style={fill=white, draw=FigAcento},
+  hito/.style={diamond, fill=FigAcento, inner sep=1.6pt}]
+  % Encabezado: semanas y fecha de inicio
+  \foreach \s/\f in {1/03-11, 2/10-11, 3/17-11, 4/24-11, 5/01-12, 6/08-12, 7/15-12, 8/22-12, 9/29-12, 10/05-01}{
+    \node[sem] at (\s-0.5, 0.75) {S\s\\\f};
+    \draw[gray!30] (\s,0.2) -- (\s,-8.6);
+  }
+  \draw[gray!30] (0,0.2) -- (0,-8.6);
+  % Actividades de la Tabla 5: fila, texto, inicio, fin (en semanas), estilo
+  \foreach \y/\txt/\a/\b/\e in {
+      1/{Revisión metodológica\\y Capítulo I}/0/2/hecha,
+      2/{Destinos, servidores\\y equipo fijo}/2/3/parcial,
+      3/{Medición automática,\\piloto A y ajuste}/3/4/curso,
+      4/{Campaña A; piloto B\\y primeras visitas}/4/6/pend,
+      5/{Cierre de la campaña\\y visitas restantes}/6/7/pend,
+      6/{Línea base, disección\\y correlación}/7/8/pend,
+      7/{Contraste, hallazgos\\e informe}/8/10/pend}{
+    \node[act] at (-0.15,-\y) {\txt};
+    \draw[\e] (\a,-\y+0.27) rectangle (\b,-\y-0.27);
+  }
+  % Hitos, en la posición de su fecha dentro de la semana
+  \node[act] at (-0.15,-8) {Revisiones y entregas};
+  \node[hito] at (0.43,-8) {}; \node[font=\tiny, above=2pt] at (0.43,-8) {06-11};
+  \node[hito] at (2.57,-8) {}; \node[font=\tiny, above=2pt, xshift=-5pt] at (2.57,-8) {21-11};
+  \node[hito, fill=white, draw=FigAcento] at (7.57,-8) {}; \node[font=\tiny, above=2pt] at (7.57,-8) {datos al Tema 2};
+  \node[hito, fill=white, draw=FigAcento] at (9.57,-8) {}; \node[font=\tiny, above=2pt] at (9.57,-8) {informe};
+  % Fecha de corte (26-11-2026, tercer día de la semana 4)
+  \draw[red!70!black, thick] (3.29,0.25) -- (3.29,-8.6) node[below, font=\tiny, text=red!70!black] {corte: 26-11-2026};
+  % Leyenda
+  \foreach \x/\e/\t in {0/hecha/Completada, 2.5/parcial/Parcial, 4.6/curso/En curso, 6.9/pend/Pendiente}{
+    \draw[\e] (\x,-9.55) rectangle (\x+0.45,-9.25); \node[font=\tiny, anchor=west] at (\x+0.5,-9.4) {\t};
+  }
+\end{tikzpicture}

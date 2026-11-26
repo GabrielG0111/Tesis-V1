@@ -10,7 +10,13 @@ Son una implementación distinta del kit de [`../campana/`](../campana/) (`sesio
 | `monitor.py` | Ping continuo, 1 sonda por segundo a 8 destinos, durante cada bloque de 5 h. Calcula percentil 99,9, IPDV y pérdidas (ITU-T Y.1541). `--reanudar` continúa el bloque tras un corte de luz y `--resumir-crudo` cierra un bloque cortado. |
 | `configuracion.ejemplo.toml` | Plantilla de la configuración. La real (`configuracion.toml`) no se versiona. |
 | `LEEME.txt` | Manual completo y notas de la campaña, con las IP internas seudonimizadas. |
+| `visita_wifi.sh` | Componente B (Wi-Fi): visitas de 30 min con un portátil, con los mismos `medir.py` y `monitor.py` y el muestreo de `iw` por segundo del kit de campaña. Paso a paso en [`GUIA_WIFI.md`](GUIA_WIFI.md). |
 | `systemd/` | Temporizadores de usuario (ver abajo). |
+
+## Dos componentes (Capítulo II)
+
+- **Componente A, acceso cableado:** este equipo fijo mide solo, con la programación de abajo.
+- **Componente B, acceso inalámbrico:** un portátil hace visitas de 30 min a los puntos P1, P2 y P3 con `visita_wifi.sh`. Como el equipo fijo mide a la vez, cada visita tiene un control por cable simultáneo.
 
 ## Programación (lunes a viernes)
 

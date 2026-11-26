@@ -1,25 +1,27 @@
 % Secuencia de una sesión de medición y registros que la acompañan
 \begin{tikzpicture}[
-  paso/.style={caja, font=\scriptsize, minimum height=1.5cm, inner xsep=0pt, inner ysep=3pt, anchor=south west},
-  t/.style={font=\tiny, text=gray!60!black},
+  paso/.style={caja, font=\scriptsize, minimum height=1.75cm, inner xsep=1pt, inner ysep=3pt, anchor=south west, align=center},
+  t/.style={font=\tiny, text=gray!60!black, align=center},
   barra/.style={draw=FigAcento, fill=white, rounded corners=2pt, font=\scriptsize, anchor=south west,
-    minimum height=0.48cm, minimum width=12.4cm, inner sep=2pt}]
-  % Pasos en orden temporal: x inicial, ancho, nombre, texto, duración aproximada
+    minimum height=0.46cm, inner sep=2pt}]
+  % Pasos en orden temporal (no a escala): x inicial, ancho, nombre, texto, duración aproximada
   \foreach \x/\w/\n/\txt/\dur in {
-      0/1.7/v/{Verificación\\previa}/{1 min},
-      1.85/1.7/m/{tracepath y\\ping DF\\(paso 1)}/{0,5 min},
-      3.7/1.6/f/{fping\\1000 sondas\\(paso 2)}/{1 min},
-      5.45/2.0/tc/{iperf3 TCP\\3 × 12 s + ping\\(paso 3)}/{1 min},
-      7.6/1.6/u/{iperf3 UDP\\60 s}/{1 min},
-      9.35/1.45/d/{dig y curl\\5 veces}/{0,5 min},
-      10.95/1.45/r/{mtr\\30 ciclos}/{0,5 min}}{
+      0/1.35/c/{1. Contexto\\de la red}/{5 s},
+      1.45/1.45/p/{2. fping\\30 sondas\\por destino}/{30 s},
+      3.0/1.35/r/{3. mtr\\10 ciclos}/{40 s},
+      4.45/1.45/m/{4. tracepath\\y ping DF}/{10 s},
+      6.0/1.35/d/{5. dig\\3 veces}/{20 s},
+      7.45/1.35/w/{6. curl\\3 veces}/{60 s},
+      8.9/3.4/i/{7. iperf3\\RTT base; TCP 30~s:\\bajada, subida, ambas;\\UDP 10~s por sentido}/{7 min\\(A: 07, 10, 14 y 17~h; B: siempre)}}{
     \node[paso, text width=\w cm] (\n) at (\x,0) {\txt};
     \node[t, anchor=north] at ({\x+\w/2},-0.04) {\dur};
   }
-  % Registros paralelos durante toda la sesión
-  \node[barra] at (0,1.62) {Captura propia con tcpdump (\texttt{-p}, filtro por la dirección del equipo), de principio a fin};
-  \node[barra] at (0,2.2) {Muestreo de los indicadores inalámbricos con \texttt{iw}, cada segundo};
+  % Registros paralelos
+  \node[barra, minimum width=2.8cm] at (6.0,1.86) {Captura propia};
+  \node[barra, minimum width=12.3cm] at (0,2.44) {Componente B: indicadores inalámbricos con \texttt{iw}, cada segundo; ahorro de energía desactivado};
+  \node[barra, minimum width=12.3cm, fill=FigSuave] at (0,3.02) {Monitoreo continuo: 1 sonda/s a 8 destinos durante toda la franja (A) o toda la visita (B)};
   % Línea de tiempo
-  \draw[flecha] (0,-0.42) -- (12.75,-0.42) node[right, font=\scriptsize] {t};
-  \node[font=\scriptsize, anchor=north west, text=FigAcento] at (0,-0.5) {Duración aproximada: 5,5 min. La sesión siguiente se inicia 10 min después de esta.};
+  \draw[flecha] (0,-0.8) -- (12.3,-0.8) node[right, font=\scriptsize] {t};
+  \node[font=\scriptsize, anchor=north west, text=FigAcento, align=left, text width=12.2cm] at (0,-0.88)
+    {Duración observada: unos 3~min sin iperf3 y unos 10~min con iperf3. Cada prueba se separa de la siguiente por una pausa.};
 \end{tikzpicture}

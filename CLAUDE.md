@@ -22,11 +22,17 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 | Ruta | Contenido |
 |---|---|
 | `Escrito/Ingenieria_Tecnologias_Informacion/` | Tesis en LaTeX (plantilla `uti_tfm.sty`). Se compila desde esa carpeta con `latexmk -xelatex main.tex` (Century Gothic) o `latexmk -pdf main.tex`. `main.pdf` sí se versiona. |
-| `Práctica/campana/` | Kit de medición del protocolo del Capítulo II (`sesion.sh` y `procesar.py`, pensado para un portátil con WiFi). Lee su README. |
-| `Práctica/medicion_automatica/` | Kit que **está midiendo de verdad** desde el 24/11/2026 (`medir.py` y `monitor.py`, v1.5) en el equipo fijo de la institución, con acceso por cable. Lee su `README.md` y su `LEEME.txt`. |
+| `Práctica/campana/` | Kit del protocolo original para portátil (`sesion.sh`, `procesar.py`). En el diseño mixto solo se usan `muestreo_iw.sh` y los modos `verificar` y `estabilidad` de `procesar.py`, siempre a través de `visita_wifi.sh`. |
+| `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II, con dos componentes. El componente A es el equipo fijo de la institución, por cable, que **mide de verdad** desde el 24/11/2026 con `medir.py` y `monitor.py` (v1.5). El componente B son visitas con un portátil Wi-Fi mediante `visita_wifi.sh`; el paso a paso está en `GUIA_WIFI.md`. Lee también su `README.md` y su `LEEME.txt`. |
 | `Práctica/simulador_3d/` | Simulador 3D con datos **sintéticos**. `simulador.html` se abre con doble clic. No es insumo de resultados. |
 
-**Decisión pendiente con el tutor:** el Capítulo II (sección de gestión de datos) nombra `campana/sesion.sh` y `procesar.py`, y su diccionario de datos es la Tabla 11. Pero los datos reales los produce `medicion_automatica/`, que guarda tablas con otras columnas. Hay que decidir cuál kit es el oficial y que el Capítulo II lo describa.
+**Diseño mixto (Capítulo II, reescrito el 26/11/2026):**
+
+- **Componente A:** el equipo fijo, por cable. Hace 12 sesiones por día hábil (4 con iperf3) y monitoreo continuo a 1 sonda por segundo durante cada franja (07–12 h y 14–19 h).
+- **Componente B:** visitas de 30 min con un portátil Wi-Fi a los puntos P1, P2 y P3, clasificados por la RSSI mediana. Son al menos 5 visitas por punto y franja, unas 30 en total, con los mismos `medir.py` y `monitor.py` más `iw` cada segundo.
+- **Control y unidades:** el equipo fijo es el control simultáneo de cada visita. Las unidades de análisis son la sesión y el intervalo de monitoreo.
+- **Fechas:** piloto A del 24 al 30/11; piloto B al inicio de la semana 5; campaña del 01 al 19/12/2026.
+- **Kit listo para el portátil:** en la computadora de la casa está en `~/TFG-kit-wifi`, fuera del repositorio porque incluye el `configuracion.toml` real.
 
 ## Los datos de la campaña (NO están en el repositorio)
 
@@ -64,7 +70,7 @@ El significado de cada columna está en `LEEME.txt`.
 ## Precauciones para el análisis
 
 - **Pérdidas:** un `rtt_ms` vacío es una sonda perdida. Nunca la rellenes ni la imputes (nada de mediana ni de interpolar): cuenta como pérdida.
-- **Sesiones válidas:** usa solo las de `nota = "automatica"`. Las de `nota = "piloto"` (24/11/2026) son de validación del procedimiento. Una sesión que no aparece en `sesiones.csv` quedó cortada a medias: descártala en todas las tablas.
+- **Sesiones válidas:** usa solo las de `nota = "automatica"` (componente A) y `nota = "visita"` (componente B, `tipo_acceso = wifi`). Las de `nota = "piloto"` son de validación del procedimiento. Los datos del 24 al 30/11 son la **campaña piloto**: no entran en la línea base, que empieza el 01/12. Una sesión que no aparece en `sesiones.csv` quedó cortada a medias: descártala en todas las tablas.
 - **SGA, del 24/11 11:00 al 25/11 13:41:** se midió por su IP pública, que no responde al ping. Su 100 % de pérdida en ping y monitoreo en ese tramo es **falso**: exclúyelo. Desde la v1.4 se usa una IP fija (columnas `ping.ip` y `web.ip_forzada`).
 - **Aviso "tráfico ajeno alto":** en las sesiones con iperf3 de `version_script` 1.3 o 1.4 es **falso** (un error de cuenta corregido en la v1.5). Ignóralo.
 - **Cortes de luz:** hubo varios (24/11 15:31, 25/11 14:30, 26/11 07:17 y 07:25). Los bloques de monitoreo afectados están incompletos y lo dicen en la columna `advertencias` ("bloque incompleto", "reanudado tras un reinicio", "--resumir-crudo"). Ponderar por duración real.
@@ -85,8 +91,9 @@ El significado de cada columna está en `LEEME.txt`.
 
 ## Pendientes conocidos (al 26/11/2026)
 
-- Decidir con el tutor cuál kit es el oficial y ajustar el Capítulo II.
-- No hay adaptador WiFi. El equipo de medición solo tiene cable, así que el objetivo de indicadores inalámbricos y el muestreo por punto de acceso necesitan un adaptador USB o un portátil.
+- **Mediciones Wi-Fi (componente B):** faltan. Hace falta un portátil con Ubuntu 24.04 o posterior; seguir `Práctica/medicion_automatica/GUIA_WIFI.md`.
+- **IP pública del SGA:** desde el 25/11 a las 19:00, los DNS públicos devuelven otra IP pública del SGA (`<SGA-PUBLICA-2>`). La antigua sigue respondiendo. Conviene añadir la nueva en `configuracion.toml` del equipo fijo.
+- **Cortes del segmento del SGA:** DNS-C y el SGA se cortaron a la vez el 25/11 a las 17:56:57 (41 s) y el 26/11 a las 10:37:54 (33 s). Ver si se repiten.
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
   - el ancho de banda contratado;

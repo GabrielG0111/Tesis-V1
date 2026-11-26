@@ -21,3 +21,6 @@ prism-uploads/
 
 # Metadatos del explorador de archivos
 .directory
+
+# Caché de Python
+__pycache__/
