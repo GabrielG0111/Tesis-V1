@@ -11,4 +11,4 @@ ExecCondition=/bin/sh -c 'h=$$(date +%%H); [ "$$(date +%%u)" -ge 6 ] && exit 0; 
 ExecStart=/usr/bin/rclone copy %h/TFG gdrive:TFG-mediciones --exclude "__pycache__/**" --exclude ".bloqueo*" --bwlimit 5M --retries 5 --retries-sleep 30s -v --stats-one-line
 Nice=10
 IOSchedulingClass=idle
-TimeoutStartSec=30min
+TimeoutStartSec=75min
