@@ -1,0 +1,7 @@
+[Unit]
+Description=TFG Tema 1 - sesion de medicion de red (~/TFG/medir.py)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/TFG/medir.py --nota automatica
+TimeoutStartSec=20min

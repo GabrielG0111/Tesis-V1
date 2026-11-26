@@ -1,0 +1,8 @@
+[Unit]
+Description=TFG Tema 1 - 2 minutos despues de encender el equipo, revisar si hay que continuar el monitoreo
+
+[Timer]
+OnStartupSec=2min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""
+monitor.py: monitoreo continuo durante un bloque horario (TFG Tema 1).
+
+Envía 1 sonda ICMP por segundo a cada destino (gateway, DNS de la red, SGA,
+Canvas, Internet y el servidor iperf3) durante todo el bloque (5 h por defecto),
+sin detenerse. Con unas 18 000 sondas por destino y bloque se puede estimar el
+cuantil 10^-3 que la Recomendación ITU-T Y.1541 usa para la variación del
+retardo (IPDV) y medir pérdidas del orden de 10^-3. Con las 30 sondas por
+sesión de medir.py eso no es posible.
+
+Archivos que genera en la carpeta de datos:
+  monitoreo/<bloque>.csv    cada sonda: hora, destino, tipo, rtt_ms (vacío = perdida)
+  monitoreo_resumen.csv     una fila por destino cada 5 minutos
+  monitoreo_bloques.csv     una fila por destino al terminar el bloque
+
+Las sondas se envían en tandas de 5 minutos (fping -C); entre una tanda y la
+siguiente queda un hueco de alrededor de 1 segundo sin sondas.
+
+Si el equipo se apaga de golpe (corte de luz), el bloque queda sin resumen:
+  python3 monitor.py --resumir-crudo datos/monitoreo/<bloque>.csv
+lo calcula a partir del archivo crudo (antes quita los bytes nulos que un corte
+de luz puede dejar al final del archivo). Al volver a arrancar, el temporizador
+tfg-monitoreo-reanudar ejecuta "monitor.py --reanudar", que continúa el
+monitoreo hasta el final del bloque programado si el arranque cae dentro de él.
+"""
+
+import argparse
+import csv
+import fcntl
+import os
+import signal
+import socket
+import subprocess
+import time
+import tomllib
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from medir import (BASE, DIAS, Datos, ahora, analizar_fping, contexto, estadisticas,
+                   franja_de, percentil, reparar_nulos)
+
+DETENER = False
+PROCESO = None
+
+
+def al_detener(signum, frame):
+    """Ctrl+C o 'systemctl stop': se cierra la tanda en curso y se guarda lo medido."""
+    global DETENER
+    DETENER = True
+    if PROCESO is not None and PROCESO.poll() is None:
+        PROCESO.send_signal(signal.SIGINT)  # fping entrega las sondas hechas hasta ese momento
+
+
+def resolver(destino, cfg):
+    fija = cfg.get("ip_fija", {}).get(destino)  # DNS dividido: IP fijada en la configuración
+    if fija:
+        return fija
+    try:
+        return socket.gethostbyname(destino)
+    except OSError:
+        return None
+
+
+def resumen_bloque(bloque, franja, inicio, fin, lista, periodo, avisos):
+    """Una fila por destino con las estadísticas de todo el bloque (Y.1541)."""
+    minutos = (fin - inicio).total_seconds() / 60
+    filas = []
+    print(f"\nResumen del bloque {bloque} ({minutos:.0f} min)")
+    print("  destino                       sondas  pérdida   media   p99.9   IPDV(p99.9-min)  cortes>=3s")
+    for x in lista:
+        rtts = x["rtts"]
+        ok = [r for r in rtts if r is not None]
+        rachas, actual = [], 0
+        for r in rtts:
+            if r is None:
+                actual += 1
+            elif actual:
+                rachas.append(actual)
+                actual = 0
+        if actual:
+            rachas.append(actual)
+        fila = {"bloque_id": bloque, "fecha": inicio.date().isoformat(), "dia_semana": DIAS[inicio.weekday()],
+                "franja": franja, "inicio": inicio.isoformat(timespec="seconds"),
+                "fin": fin.isoformat(timespec="seconds"), "destino": x["destino"], "ip": x["ip"],
+                "tipo_destino": x["tipo"], **estadisticas(rtts),
+                "max_perdidas_seguidas": max(rachas, default=0),
+                "cortes_3s_o_mas": sum(1 for r in rachas if r * periodo >= 3000),
+                "advertencias": "; ".join(avisos)}
+        if ok:
+            fila.update(rtt_p99_ms=percentil(ok, 99), rtt_p999_ms=percentil(ok, 99.9),
+                        ipdv_p999_menos_min_ms=percentil(ok, 99.9) - min(ok))
+            print(f"  {x['destino'][:28]:<28} {len(rtts):7d} {fila['perdida_pct']:7.3f} % {fila['rtt_media_ms']:7.1f} "
+                  f"{fila['rtt_p999_ms']:7.1f} {fila['ipdv_p999_menos_min_ms']:12.1f} {fila['cortes_3s_o_mas']:10d}")
+        else:
+            print(f"  {x['destino'][:28]:<28} sin respuestas")
+        filas.append(fila)
+    return filas
+
+
+def resumir_crudo(ruta, carpeta, duracion, periodo):
+    """Calcula el resumen de un bloque que quedó sin cerrar (apagado inesperado)."""
+    ruta = Path(ruta)
+    bloque = ruta.stem
+    tabla = carpeta / "monitoreo_bloques.csv"
+    if tabla.exists():
+        with open(tabla, newline="", encoding="utf-8") as f:
+            if any(r["bloque_id"] == bloque for r in csv.DictReader(f)):
+                print(f"El bloque {bloque} ya tiene resumen en {tabla.name}; no se agrega otro.")
+                return 1
+    nulos = reparar_nulos(ruta)
+    lista, horas, malas = {}, [], 0
+    with open(ruta, newline="", encoding="utf-8", errors="replace") as f:
+        for r in csv.DictReader(f):
+            if r.get("hora") == "hora":  # encabezado repetido
+                continue
+            try:  # una fila dañada (p. ej. cortada por el apagado) se descarta y se cuenta
+                momento = datetime.fromisoformat(r["hora"])
+                rtt = float(r["rtt_ms"]) if r["rtt_ms"] else None
+                if not r["destino"] or not r["tipo_destino"]:
+                    raise ValueError("fila incompleta")
+            except (KeyError, TypeError, ValueError):
+                malas += 1
+                continue
+            x = lista.setdefault(r["destino"], {"destino": r["destino"], "tipo": r["tipo_destino"],
+                                                "ip": None, "rtts": []})
+            x["rtts"].append(rtt)
+            horas.append(momento)
+    if not horas:
+        print(f"{ruta} no tiene sondas.")
+        return 1
+    resumen = carpeta / "monitoreo_resumen.csv"
+    if resumen.exists():  # la IP de cada destino quedó anotada en el resumen de 5 minutos
+        with open(resumen, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["bloque_id"] == bloque and r["destino"] in lista and r["ip"]:
+                    lista[r["destino"]]["ip"] = r["ip"]
+    inicio = min(horas)
+    fin = max(horas) + timedelta(milliseconds=periodo)
+    franja = bloque.split("-", 2)[2] if bloque.count("-") >= 2 else ""
+    avisos = []
+    minutos = (fin - inicio).total_seconds() / 60
+    if minutos < duracion - 1:
+        avisos.append(f"bloque incompleto: {minutos:.0f} de {duracion:.0f} min")
+    avisos.append("resumen calculado después con --resumir-crudo (el monitoreo se cortó sin cerrar, "
+                  "p. ej. por un apagado inesperado; se pierde la última tanda de 5 min)")
+    if nulos:
+        avisos.append(f"se quitaron {nulos} bytes nulos que el apagado dejó al final del archivo crudo")
+    if malas:
+        avisos.append(f"se descartaron {malas} filas dañadas del archivo crudo")
+    filas = resumen_bloque(bloque, franja, inicio, fin, list(lista.values()), periodo, avisos)
+    Datos(carpeta, bloque, crear_crudo=False).agregar("monitoreo_bloques", filas)
+    print(f"Resumen agregado a {tabla}")
+    return 0
+
+
+def sin_resumen(carpeta):
+    """Archivos crudos de monitoreo cuyo bloque no tiene filas en monitoreo_bloques.csv."""
+    tabla = carpeta / "monitoreo_bloques.csv"
+    hechos = set()
+    if tabla.exists():
+        with open(tabla, newline="", encoding="utf-8") as f:
+            hechos = {r["bloque_id"] for r in csv.DictReader(f)}
+    return sorted(r for r in (carpeta / "monitoreo").glob("*.csv") if r.stem not in hechos)
+
+
+def ventana_para_reanudar(cfg, momento, duracion):
+    """Si 'momento' cae dentro de un bloque programado (lunes a viernes, como el
+    temporizador), devuelve (inicio_programado, fin_programado); si no, None."""
+    if momento.weekday() >= 5:
+        return None
+    for h in cfg.get("monitoreo", {}).get("horas_inicio", [7, 14]):
+        ini = momento.replace(hour=int(h), minute=0, second=0, microsecond=0)
+        fin = ini + timedelta(minutes=duracion)
+        if ini <= momento < fin - timedelta(minutes=5):  # quedan al menos 5 min
+            return ini, fin
+    return None
+
+
+def main():
+    global PROCESO
+    ap = argparse.ArgumentParser(description="Ping continuo durante un bloque horario (TFG Tema 1).")
+    ap.add_argument("--duracion-min", type=float, help="minutos de monitoreo (si no, el de la configuración)")
+    ap.add_argument("--config", default=str(BASE / "configuracion.toml"))
+    ap.add_argument("--datos", default=str(BASE / "datos"))
+    ap.add_argument("--reanudar", action="store_true",
+                    help="(al arrancar el equipo) si se está dentro de un bloque programado, "
+                         "monitorear hasta su final; si no, no hacer nada")
+    ap.add_argument("--resumir-crudo", metavar="ARCHIVO",
+                    help="calcular el resumen de un bloque cortado a partir de datos/monitoreo/<bloque>.csv")
+    args = ap.parse_args()
+
+    with open(args.config, "rb") as f:
+        cfg = tomllib.load(f)
+    mon = cfg.get("monitoreo", {})
+    duracion = args.duracion_min or float(mon.get("duracion_min", 300))
+    periodo = int(mon.get("periodo_ms", 1000))
+    tanda_s = int(mon.get("intervalo_resumen_s", 300))
+
+    carpeta = Path(args.datos)
+    if args.resumir_crudo:
+        return resumir_crudo(args.resumir_crudo, carpeta, duracion, periodo)
+
+    (carpeta / "monitoreo").mkdir(parents=True, exist_ok=True)
+    bloqueo = open(carpeta / ".bloqueo_monitoreo", "w")
+    try:
+        fcntl.flock(bloqueo, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("Ya hay un monitoreo en curso.")
+        return 0 if args.reanudar else 1
+
+    avisos = []
+    if args.reanudar:
+        # Tras un apagado de golpe, los CSV que se estaban escribiendo pueden
+        # tener bytes nulos al final: se limpian todos antes de seguir.
+        for tabla in sorted(carpeta.glob("*.csv")):
+            try:
+                reparar_nulos(tabla)
+            except OSError as e:
+                print(f"ERROR al revisar {tabla.name}: {e!r}", flush=True)
+        # Con el bloqueo tomado ningún bloque está en curso: los que no tienen
+        # resumen se cortaron sin cerrar (apagado inesperado) y se resumen ahora.
+        for crudo_viejo in sin_resumen(carpeta):
+            print(f"Bloque sin cerrar: {crudo_viejo.name}", flush=True)
+            try:  # un archivo dañado no debe impedir que el monitoreo continúe
+                resumir_crudo(crudo_viejo, carpeta, duracion, periodo)
+            except Exception as e:
+                print(f"ERROR al resumir {crudo_viejo.name}: {e!r}. Se puede reintentar a mano con "
+                      f"--resumir-crudo. El monitoreo continúa.", flush=True)
+        ventana = ventana_para_reanudar(cfg, ahora(), duracion)
+        if ventana is None:
+            print("El equipo arrancó fuera de un bloque de monitoreo: no hay nada que reanudar.")
+            return 0
+        for _ in range(24):  # recién encendido: esperar hasta 2 min a que la red tenga gateway
+            if contexto(cfg).get("gateway"):
+                break
+            time.sleep(5)
+        duracion = (ventana[1] - ahora()).total_seconds() / 60
+        avisos.append(f"reanudado tras un reinicio del equipo (bloque programado "
+                      f"{ventana[0]:%H:%M}-{ventana[1]:%H:%M})")
+    signal.signal(signal.SIGTERM, al_detener)
+    signal.signal(signal.SIGINT, al_detener)
+
+    inicio = ahora()
+    fin_previsto = inicio + timedelta(minutes=duracion)
+    franja = franja_de(cfg, inicio)
+    bloque = f"{inicio:%Y%m%d-%H%M}-{franja}"
+    d = Datos(carpeta, bloque, crear_crudo=False)
+
+    ctx = contexto(cfg)
+    destinos = []
+    if ctx.get("gateway"):
+        destinos.append((ctx["gateway"], "gateway"))
+    destinos += [(s, "dns_red") for s in ctx["dns"]]
+    destinos += [(s, "interno") for s in mon.get("internos", [])]
+    destinos += [(s, "externo") for s in mon.get("externos", [])]
+    vistos, lista = set(), []
+    for nombre, tipo in destinos:
+        if nombre not in vistos:
+            vistos.add(nombre)
+            lista.append({"destino": nombre, "tipo": tipo, "ip": resolver(nombre, cfg), "rtts": []})
+
+    print(f"Monitoreo {bloque}: {len(lista)} destinos, 1 sonda cada {periodo} ms, "
+          f"hasta {fin_previsto:%H:%M}", flush=True)
+    crudo = carpeta / "monitoreo" / f"{bloque}.csv"
+    with open(crudo, "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["hora", "destino", "tipo_destino", "rtt_ms"])
+
+    while not DETENER:
+        restante = (fin_previsto - ahora()).total_seconds()
+        if restante < 2 * periodo / 1000:
+            break
+        n = int(min(tanda_s, restante) * 1000 / periodo)
+        for x in lista:  # reintenta los nombres que no se pudieron resolver
+            if x["ip"] is None:
+                x["ip"] = resolver(x["destino"], cfg)
+        ips = sorted({x["ip"] for x in lista if x["ip"]})
+        t0 = ahora()
+        PROCESO = subprocess.Popen(["fping", "-q", "-C", str(n), "-p", str(periodo)] + ips,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        out, err = PROCESO.communicate()
+        res = analizar_fping(out + err)
+
+        resumen = []
+        with open(crudo, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            for x in lista:
+                fila = {"bloque_id": bloque, "inicio_intervalo": t0.isoformat(timespec="seconds"),
+                        "destino": x["destino"], "ip": x["ip"], "tipo_destino": x["tipo"]}
+                rtts = res.get(x["ip"]) if x["ip"] else None
+                if not rtts:
+                    fila["error"] = "no se pudo resolver el nombre" if not x["ip"] else "fping no dio resultado"
+                    resumen.append(fila)
+                    continue
+                x["rtts"].extend(rtts)
+                for i, rtt in enumerate(rtts):
+                    momento = t0 + timedelta(milliseconds=i * periodo)
+                    w.writerow([momento.isoformat(timespec="milliseconds"), x["destino"], x["tipo"],
+                                "" if rtt is None else rtt])
+                fila.update(estadisticas(rtts))
+                resumen.append(fila)
+            f.flush()
+            os.fsync(f.fileno())  # a disco cada 5 min: un corte de luz pierde como mucho la tanda en curso
+        d.agregar("monitoreo_resumen", resumen)
+
+    fin = ahora()
+    minutos = (fin - inicio).total_seconds() / 60
+    if minutos < duracion - 1:
+        avisos.append(f"bloque incompleto: {minutos:.0f} de {duracion:.0f} min")
+    filas = resumen_bloque(bloque, franja, inicio, fin, lista, periodo, avisos)
+    d.agregar("monitoreo_bloques", filas)
+    print(f"Datos: {crudo}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

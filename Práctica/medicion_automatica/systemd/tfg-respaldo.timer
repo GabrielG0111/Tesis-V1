@@ -1,0 +1,11 @@
+[Unit]
+Description=TFG Tema 1 - copia a Google Drive, lunes a viernes 12:30 y 19:30
+
+[Timer]
+OnCalendar=Mon..Fri 12:30
+OnCalendar=Mon..Fri 19:30
+# Si el equipo estaba apagado a esa hora, se hace al encender (fuera de los bloques).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,287 @@
+NOTA (copia del repositorio): las IP internas de la institución se reemplazaron
+por seudónimos <DNS-A>, <DNS-B>, <DNS-C>, <SGA-INTERNA>, <SGA-PUBLICA> y <red del SGA>.
+
+PROTOCOLO DE MEDICIÓN — TFG TEMA 1
+==================================
+
+QUÉ HACE
+--------
+Cada vez que se ejecuta medir.py se hace UNA sesión de medición (unos 2 a 3
+minutos, con tráfico pequeño y pausas entre pruebas):
+
+  1. Contexto: interfaz, IP, gateway, DNS, velocidad del enlace, NTP.
+  2. Ping (fping): 30 sondas a gateway, DNS de la red y destinos externos.
+  3. Trazado de ruta (mtr): pérdida y retardo por salto.
+  4. MTU de la ruta (tracepath + ping con "no fragmentar").
+  5. DNS (dig): tiempo de resolución en cada servidor DNS.
+  6. Web (curl): tiempo por fase (DNS, TCP, TLS, espera, transferencia).
+     Durante 5 y 6 se captura el tráfico PROPIO para abrirlo en Wireshark.
+  7. iperf3 (solo a las 07:00, 10:00, 14:00 y 17:00): ancho de banda TCP
+     según la RFC 6349 y jitter/pérdida UDP. Agrega unos 3 minutos.
+  8. Indicadores WiFi (señal, ruido, MCS, reintentos): solo si la interfaz
+     es inalámbrica. Esta PC no tiene WiFi, así que hoy no se registran.
+
+No se escanea la red ni se captura tráfico de otros equipos.
+
+
+CÓMO SE USA (en Konsole)
+------------------------
+  python3 ~/TFG/medir.py
+
+Opciones:
+  --punto "Biblioteca-WiFi"   nombre del lugar (si no, el de la configuración)
+  --nota "examen en el lab"   comentario libre que queda guardado
+  --sin-captura               no capturar paquetes
+
+Los destinos, repeticiones y franjas horarias se cambian en
+~/TFG/configuracion.toml (se abre con Kate o cualquier editor de texto).
+
+
+MEDICIÓN AUTOMÁTICA (programada el 24/11/2026)
+----------------------------------------------
+De lunes a viernes, cada hora en punto:
+  07:00, 08:00, 09:00, 10:00, 11:00, 12:00   (franja "mañana")
+  14:00, 15:00, 16:00, 17:00, 18:00, 19:00   (franja "tarde")
+= 12 sesiones por día, con la nota "automatica" en sesiones.csv.
+Funciona aunque no haya nadie conectado, siempre que la PC esté encendida.
+Si la PC está apagada a esa hora, esa sesión se pierde: no se recupera después.
+
+Además, durante cada bloque completo (07:00-12:00 y 14:00-19:00) corre el
+MONITOREO CONTINUO (monitor.py): 1 ping por segundo a 8 destinos (gateway,
+los 3 DNS, SGA, Canvas, 1.1.1.1 y el servidor iperf3), sin parar durante 5
+horas. Son unas 18 000 sondas por destino y bloque, y mueve unos 25 MB por
+bloque (~11 kbit/s, insignificante). Cada 5 minutos escribe un resumen.
+
+Si se va la luz o la PC se reinicia (desde el 25/11/2026, v1.4): 2 minutos
+después de encender, tfg-monitoreo-reanudar ejecuta "monitor.py --reanudar".
+Si la hora cae dentro de un bloque (07:00-12:00 o 14:00-19:00, lunes a
+viernes), el monitoreo continúa hasta el final del bloque como un bloque nuevo
+(p. ej. 20261124-1534-tarde), con la advertencia "reanudado tras un reinicio".
+Además resume los bloques que quedaron cortados sin resumen. A mano:
+  python3 ~/TFG/monitor.py --resumir-crudo ~/TFG/datos/monitoreo/<bloque>.csv
+Desde la v1.5 (26/11/2026): un apagado de golpe puede dejar el final de un CSV
+lleno de bytes nulos (basura). Al encender, --reanudar los quita de todos los
+CSV de datos/, y medir.py/monitor.py también los quitan antes de agregar filas
+(queda un "AVISO: ... bytes dañados" en el registro). Además, cada tanda de
+5 minutos y cada fila nueva se fuerzan a disco, así que un corte de luz pierde
+como mucho la tanda en curso.
+
+COPIA EN GOOGLE DRIVE (desde el 26/11/2026)
+Lunes a viernes a las 12:30 y 19:30, tfg-respaldo copia toda la carpeta ~/TFG
+(scripts, configuración, LEEME y datos) a la carpeta TFG-mediciones de Google
+Drive, con rclone. Es una copia que solo agrega y actualiza: nunca borra nada en
+Drive. Si se sube un archivo dañado, Drive guarda la versión anterior 30 días
+(clic derecho > Gestionar versiones). Nunca sube durante los bloques de
+monitoreo (07-12 y 14-19) para no alterar las mediciones; si el equipo estaba
+apagado a la hora de la copia, la hace al encender, fuera de un bloque.
+rclone solo tiene permiso sobre las carpetas que él mismo crea (scope
+drive.file), no sobre el resto del Drive. Si se cambia la contraseña de Google,
+hay que volver a vincularlo:  rclone config reconnect gdrive:
+  Copiar ahora (fuera de un bloque):  systemctl --user start tfg-respaldo
+  Ver la última copia:                journalctl --user -u tfg-respaldo -n 30 --no-pager
+  Recuperar todo desde Drive:         rclone copy gdrive:TFG-mediciones ~/TFG-recuperado
+Estado del disco (26/11/2026): disco-smart.txt. Disco duro Toshiba de 1 TB,
+SMART "PASSED", 0 sectores dañados o pendientes; tuvo errores de lectura hace
+unas 2400 horas de uso y ninguno desde entonces.
+
+Comandos útiles (en Konsole):
+  Ver las próximas ejecuciones:  systemctl --user list-timers 'tfg-*'
+  Ver la última sesión:          journalctl --user -u tfg-medicion -n 60 --no-pager
+  Ver el monitoreo:              journalctl --user -u tfg-monitoreo -n 20 --no-pager
+  Pausar todo:      systemctl --user stop tfg-medicion.timer tfg-monitoreo.timer
+  Reanudar todo:    systemctl --user start tfg-medicion.timer tfg-monitoreo.timer
+  Monitorear ahora a mano (p. ej. 60 min):  python3 ~/TFG/monitor.py --duracion-min 60
+  Sesión con iperf3 a cualquier hora:       python3 ~/TFG/medir.py --con-iperf3
+
+Los archivos de la programación están en ~/.config/systemd/user/
+(tfg-medicion.*, tfg-monitoreo.* y tfg-monitoreo-reanudar.*).
+
+
+DÓNDE QUEDAN LOS DATOS (~/TFG/datos/)
+-------------------------------------
+Cada fila lleva la columna sesion_id (fecha-hora de la sesión, p. ej.
+20261124-081510), que sirve para unir las tablas.
+
+  sesiones.csv    una fila por sesión: punto, franja, día, interfaz, IP,
+                  velocidad del enlace, volumen transferido, advertencias
+                  y pasos que fallaron (criterios de descarte).
+  ping.csv        una fila por destino: pérdida y estadísticas del RTT.
+  ping_crudo.csv  cada sonda individual (rtt_ms vacío = sonda perdida).
+  mtr_saltos.csv  una fila por salto de la ruta.
+  mtu.csv         MTU según tracepath y según ping con bit DF.
+  dns.csv         una fila por consulta DNS.
+  web.csv         una fila por descarga de página, con el tiempo de cada fase.
+  iperf3.csv      goodput TCP (RFC 6349) y jitter/pérdida UDP.
+  wifi.csv        indicadores inalámbricos (cuando haya interfaz WiFi).
+  capturas/       un archivo .pcapng por sesión (abrir con Wireshark).
+  monitoreo/      una sonda por fila, un archivo por bloque (~145 000 filas;
+                  LibreOffice lo abre, el límite es 1 048 576 filas).
+  monitoreo_resumen.csv   por destino, cada 5 minutos.
+  monitoreo_bloques.csv   por destino y bloque: pérdida, percentiles 95,
+                          99 y 99,9 del RTT, IPDV y cortes.
+  crudo/          salida original de cada herramienta, como evidencia.
+
+
+QUÉ SIGNIFICA CADA MEDIDA
+-------------------------
+ping.csv
+  perdida_pct             % de sondas sin respuesta (ITU-T Y.1540: IPLR).
+  rtt_*_ms                tiempo de ida y vuelta: mínimo, media, mediana,
+                          percentil 95, máximo y desviación estándar.
+  jitter_consecutivo_ms   promedio de |RTT(i) − RTT(i−1)| entre sondas
+                          seguidas.
+  ipdv_p95_menos_min_ms   percentil 95 del RTT menos el mínimo. Es una
+                          aproximación, basada en el RTT, a la variación
+                          del retardo (IPDV) de Y.1540/Y.1541, que
+                          formalmente es de un solo sentido.
+
+web.csv (milisegundos)
+  t_dns_ms            resolución del nombre.
+  t_tcp_ms            establecimiento de la conexión TCP (≈ 1 RTT).
+  t_tls_ms            negociación TLS.
+  t_espera_ms         desde enviar la petición hasta recibir el primer byte
+                      (procesamiento del servidor + 1 RTT).
+  t_transferencia_ms  descarga del contenido.
+  verificacion_tls    0 = certificado válido; otro número = rechazado.
+  emisor_certificado  quién firmó el certificado que recibió el equipo.
+
+iperf3.csv (RFC 6349)
+  goodput_mbps            caudal útil recibido, sin los 2 s de arranque.
+  volumen_mb              datos transferidos en la prueba.
+  modo                    "individual" = un sentido; "simultanea" = subida y
+                          bajada a la vez (RFC 6349, sección 3.3).
+  eficiencia_tcp_pct      TCP Efficiency: % de bytes que no se retransmitieron.
+  rtt_base_ms             RTT mínimo al servidor sin carga (RFC 6349, 3.2.1).
+  rtt_medio_transferencia_ms  RTT promedio (1 ping/s) durante la prueba.
+  retardo_buffer_pct      Buffer Delay: cuánto sube el RTT durante la prueba
+                          frente al RTT base. Un valor alto = colas/buffers
+                          llenos (bufferbloat).
+  ttr                     Transfer Time Ratio (1 = ideal). Solo se calcula si
+                          se configura ancho_banda_referencia_mbps.
+  ventana_max_sistema_kb  ventana TCP máxima que permite Linux (debe superar
+                          el BDP = ancho de banda x RTT).
+  jitter_ms, perdida_pct  pruebas UDP (5 Mbit/s, como una videollamada HD).
+
+monitoreo_bloques.csv (ITU-T Y.1540 / Y.1541)
+  perdida_pct             tasa de pérdida (IPLR). Objetivo Y.1541 clases 0-1:
+                          0,1 %.
+  ipdv_p999_menos_min_ms  cuantil 99,9 % del RTT menos el mínimo: la forma en
+                          que Y.1541 define la IPDV (objetivo 50 ms), aquí
+                          con RTT (ida y vuelta) porque no hay reloj en el
+                          otro extremo.
+  cortes_3s_o_mas         veces que se perdieron 3 o más sondas seguidas.
+  OJO: a las 07:00, 10:00, 14:00 y 17:00 corre iperf3, que satura el enlace
+  unos segundos; el monitoreo registra esos picos. Para la línea base, excluir
+  esos minutos (las horas exactas están en iperf3.csv, hora_inicio/hora_fin).
+
+dns.csv
+  intento 1 puede no estar en caché del servidor; los intentos 2 y 3
+  normalmente sí lo están (eso explica tiempos de 0 ms).
+  servidor "sistema" = el resolvedor local de Ubuntu (127.0.0.53).
+
+
+HALLAZGO DE LAS PRUEBAS PILOTO (24/11/2026)
+-------------------------------------------
+En esta red, el certificado TLS que recibe el equipo para www.youtube.com
+está firmado por "Fortinet", no por la autoridad de Google: el firewall
+intercepta (inspecciona) esas conexiones TLS. Por eso curl las rechaza
+(verificacion_tls = 20) y no hay tiempo TLS para YouTube. Es un dato válido
+para el TFG porque es una fuente de retardo o fallo atribuible a TLS y no a
+la capacidad de la red.
+
+Los servidores DNS de la red no responden igual para sga.uti.edu.ec:
+  <DNS-C>                  -> <SGA-INTERNA>      (IP interna)
+  <DNS-A> y <DNS-B>    -> <SGA-PUBLICA>  (IP pública)
+  1.1.1.1 y 8.8.8.8            -> <SGA-PUBLICA>
+Es decir, según qué DNS use un equipo, llega al SGA por la IP interna o por
+la pública. Ese día Ubuntu usaba <DNS-C>, que además es el DNS más lento
+e irregular (RTT de 4 a 18 ms frente a menos de 1 ms de los otros dos). Esa
+red <red del SGA> (DNS y SGA) muestra más retardo y jitter que el resto de la red
+interna. Las IPs que devuelve cada servidor quedan en dns.csv, columna
+ips_respuesta.
+
+CAMBIO DE CAMINO DEL SGA (detectado el 25/11/2026, corregido en v1.4)
+Ubuntu cambia de servidor DNS por su cuenta. Del 24/11 a las 11:00 al 25/11 a
+las 13:41 usó casi siempre <DNS-A>, así que el SGA se midió por la IP
+pública <SGA-PUBLICA>. Esa IP no responde al ping, así que en ping.csv y en el
+monitoreo el SGA aparece con 100 % de pérdida en esas horas. Esa pérdida NO es
+real y hay que excluirla del análisis. (La excepción es la sesión de las 15:00
+del 24/11, que salió por la IP interna.) En la web, por la IP pública el TCP
+tarda ~0,8 ms porque responde el Fortinet, no el servidor (~3,5 ms).
+Desde la v1.4 la IP es fija ([ip_fija] en configuracion.toml):
+  - ping y monitoreo del SGA: siempre <SGA-INTERNA> (columna ip en ping.csv);
+  - web: el SGA se mide dos veces, por <SGA-INTERNA> y por <SGA-PUBLICA>
+    (columna ip_forzada en web.csv). La diferencia entre los dos caminos es
+    un resultado para la tesis.
+Para clasificar los datos anteriores: web.csv tiene ip_remota; en el monitoreo
+está la columna ip; en ping.csv, si el SGA respondió, fue por la IP interna.
+
+
+ABRIR LOS CSV EN LIBREOFFICE CALC
+---------------------------------
+Al abrir el .csv aparece una ventana de importación:
+  - Separado por: Coma
+  - Idioma: Inglés (EE.UU.)   <- para que 0.125 se lea como número decimal
+
+
+ABRIR LAS CAPTURAS
+------------------
+Con Wireshark (doble clic o Archivo > Abrir) funciona directamente.
+Con tshark en Konsole hay una restricción de Ubuntu (AppArmor): tshark solo
+puede leer capturas que estén en /tmp. Hay que copiar el archivo antes:
+  cp ~/TFG/datos/capturas/ARCHIVO.pcapng /tmp/ && tshark -r /tmp/ARCHIVO.pcapng
+
+
+SERVIDORES IPERF3 ELEGIDOS (24/11/2026)
+--------------------------------------
+Fuente: lista pública iperf3serverlist.net (repositorio R0GGER/public-iperf3-servers).
+  TCP: speedtest.masnet.ec (Santa Ana, Ecuador, 1 Gbit/s), RTT ~13 ms. Es el
+       más cercano de la lista: reduce el peso de la ruta externa en el
+       resultado. No acepta UDP ni el modo --bidir, así que la prueba
+       "simultánea" se hace con dos clientes en puertos distintos.
+  UDP: 195.181.162.195 (Miami, 10 Gbit/s), RTT ~74 ms.
+  Otros probados y alcanzables: Leaseweb Miami (speedtest.mia11.us.leaseweb.net,
+  ~70 ms, TCP) y grupogtd Chile (~78 ms, TCP y UDP).
+Limitación a declarar: no hay un servidor iperf3 dentro de la institución, así
+que el goodput incluye siempre la ruta externa hasta el servidor.
+
+
+RECOMENDACIONES
+---------------
+- No ejecutar una sesión mientras se usa AnyDesk ni mientras haya descargas
+  grandes: ese tráfico comparte el enlace y altera las mediciones. El volumen
+  de cada sesión queda en sesiones.csv (rx_mb_sesion, tx_mb_sesion).
+- Si en sesiones.csv aparece la advertencia "tráfico ajeno alto", conviene
+  descartar o revisar esa sesión (por defecto el aviso salta si pasan más de
+  10 MB; una sesión normal mueve unos 3 MB).
+- Las sesiones del 24/11/2026 con nota "piloto" son de validación del
+  procedimiento, no de la campaña. Los pilotos 1 a 3 no incluyen las páginas
+  de la institución, y el piloto 1 guardó la captura sin filtrar (error ya
+  corregido). Para el análisis, filtrar por la columna nota.
+- El 24/11/2026 a las 15:31 la PC se apagó de golpe (corte de luz o reinicio
+  forzado). El bloque 20261124-1400-tarde quedó con 90 de 300 min; su
+  resumen se calculó el 25/11 con --resumir-crudo y lo dice en advertencias.
+- Otros apagados de golpe: 25/11/2026 14:30 y 26/11/2026 07:17 y 07:25 (sin
+  errores de hardware ni temperatura alta en los registros: parece falta de
+  energía). El 26/11 el bloque 20261126-0700-mañana quedó con 15 de 300 min
+  (07:00-07:15) y el monitoreo siguió como 20261126-0736-mañana; se perdieron
+  07:15-07:36. Copias de los archivos dañados en respaldos/datos-20261126-nulos/.
+- Aviso "tráfico ajeno alto ... ¿AnyDesk o descargas?" en sesiones.csv: hasta
+  la v1.4 salía en TODAS las sesiones con iperf3 y era FALSO. El script restaba
+  volumen_mb + 10 %, pero volumen_mb no cuenta los 2 s omitidos (-O 2), que
+  solos llevan ~200 MB. Desde la v1.5 se resta lo que pasó por la interfaz
+  durante el paso 7 (medido). En el análisis, ignorar ese aviso en las
+  sesiones con iperf3 cuya columna version_script es 1.3 o 1.4.
+- iperf3: el 26/11 a las 07:03 la prueba de bajada falló en menos de 3 s
+  ("unable to receive control message") y la v1.4 no la repitió (solo repetía
+  los fallos posteriores a esos 3 s). Desde la v1.5 se repite en otro puerto
+  en los dos casos.
+- OBSERVACIÓN POR CONFIRMAR (iperf3, TCP): en todas las pruebas el primer
+  segundo llega a 330-520 Mbit/s y luego baja y se queda en ~70-160 Mbit/s.
+  Es la forma típica de un limitador de tráfico con ráfaga inicial
+  (shaper/policer con "token bucket"), en el firewall, en el proveedor o en el
+  servidor masnet. Se ve en "intervals" de los JSON en datos/crudo/<sesión>/.
+  Vale la pena preguntar al administrador si hay un límite por equipo o por
+  usuario: afecta a la interpretación del goodput (RFC 6349) y del TTR.
+- Los archivos .csv.bak son copias que el script hace automáticamente cuando
+  una versión nueva agrega columnas a un CSV. Se pueden borrar.
