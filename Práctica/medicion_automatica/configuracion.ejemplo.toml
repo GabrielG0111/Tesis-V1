@@ -1,0 +1,154 @@
+# PLANTILLA. Copiar como configuracion.toml (no se versiona) y completar los
+# destinos reales. Las IP 192.0.2.x y 198.51.100.x son de ejemplo (RFC 5737).
+# =====================================================================
+#  Configuración del protocolo de medición — TFG Tema 1
+#  Las líneas que empiezan con # son comentarios (no hacen nada).
+#  Después de cambiar algo, guarda el archivo y vuelve a ejecutar medir.py.
+# =====================================================================
+
+[sesion]
+# Nombre del punto de medición (lugar + tipo de acceso). También se puede
+# cambiar en cada ejecución:  python3 ~/TFG/medir.py --punto "Biblioteca-WiFi"
+punto = "Oficina-cable"
+
+# Interfaz de red. "auto" = la que tiene la ruta por defecto (hoy: enp5s0).
+interfaz = "auto"
+
+# Pausa en segundos entre pruebas, para no cargar la red compartida.
+pausa_s = 2
+
+# Si durante la sesión pasan por la interfaz más de estos MB (subida + bajada),
+# se anota una advertencia: hubo tráfico ajeno (AnyDesk, descargas...).
+# Una sesión normal mueve unos 2-3 MB.
+umbral_trafico_fondo_mb = 10
+
+# Franjas horarias (hora local). Una hora H pertenece a la franja si
+# desde <= H < hasta. Fuera de todas las franjas se registra "fuera_de_franja".
+# Coinciden con la programación automática (07:00-12:00 y 14:00-19:00).
+franjas = [
+  { nombre = "mañana", desde = 7,  hasta = 13 },
+  { nombre = "tarde",  desde = 14, hasta = 20 },
+]
+
+[ip_fija]
+# DNS dividido (hallazgo del 24/11/2026): sga.uti.edu.ec vale <SGA-INTERNA> (servidor
+# interno) si se pregunta al DNS <DNS-C>, y <SGA-PUBLICA> (IP pública, la
+# atiende el Fortinet) si se pregunta a <DNS-A> o <DNS-B>. El equipo cambia
+# de DNS por su cuenta, así que ping, monitoreo y web usan la IP fijada aquí.
+# (La prueba DNS sigue preguntando a cada servidor y registra las dos respuestas.)
+"sga.uti.edu.ec" = "192.0.2.5"   # EJEMPLO: poner la IP interna real
+
+[ping]
+# El gateway y los servidores DNS de la red se agregan solos como destinos
+# internos. Aquí se pueden añadir otros servidores internos de la
+# institución (IP o nombre), por ejemplo: internos = ["aulavirtual.ejemplo.edu.ec"]
+internos = ["sga.uti.edu.ec"]
+externos = [
+  "1.1.1.1", "8.8.8.8", "indoamerica.instructure.com", "www.indoamerica.edu.ec",
+  "speedtest.masnet.ec",
+]
+# Número de sondas ICMP por destino y separación entre ellas (ms).
+# 30 sondas x 1000 ms = 30 s (todos los destinos se miden a la vez).
+sondas = 30
+periodo_ms = 1000
+
+[mtr]
+# Trazado de ruta con estadística por salto. 1 ciclo = 1 segundo.
+# Incluye el servidor iperf3, para documentar la ruta de la prueba de ancho de banda.
+destinos = ["1.1.1.1", "8.8.8.8", "speedtest.masnet.ec"]
+ciclos = 10
+
+[mtu]
+# Destino para el descubrimiento de la MTU de la ruta.
+destino = "1.1.1.1"
+
+[dns]
+# Dominios a resolver. Conviene añadir los de la institución.
+dominios = [
+  "www.indoamerica.edu.ec", "sga.uti.edu.ec", "indoamerica.instructure.com",
+  "www.google.com", "www.wikipedia.org", "www.youtube.com",
+]
+# Además del DNS del sistema y de los DNS de la red, se prueban estos:
+servidores_extra = ["1.1.1.1", "8.8.8.8"]
+repeticiones = 3
+
+[web]
+# Páginas para medir el tiempo por fase (DNS, TCP, TLS, espera, transferencia).
+# Pon aquí las páginas de la institución (sitio web, aula virtual, correo...).
+# (SGA y Canvas: se mide la página de inicio de sesión, que es pública)
+institucionales = [
+  "https://www.indoamerica.edu.ec/",
+  "https://sga.uti.edu.ec/login?next=/",   # por la IP interna (ver [ip_fija])
+  # El mismo SGA por la IP pública: el camino de quien usa los DNS <DNS-A/B>.
+  # (Esa IP no responde al ping; por eso solo se mide aquí.)
+  { url = "https://sga.uti.edu.ec/login?next=/", ip = "198.51.100.134" },
+  "https://indoamerica.instructure.com/login/canvas",
+]
+externas = [
+  "https://www.google.com/",
+  "https://www.wikipedia.org/",
+  "https://www.cloudflare.com/cdn-cgi/trace",
+  "https://www.youtube.com/",
+]
+repeticiones = 3
+tiempo_max_s = 20
+
+[captura]
+# Captura del tráfico PROPIO durante las pruebas DNS y web (para Wireshark).
+# Al final se conservan solo los paquetes de esas pruebas.
+activada = true
+tamano_max_mb = 50
+
+[iperf3]
+# Ancho de banda (goodput) TCP según la RFC 6349 + jitter/pérdida UDP (ITU-T Y.1540).
+activado = true
+# Horas de las sesiones automáticas que incluyen iperf3: 2 por bloque
+# (inicio y mitad). A mano:  python3 ~/TFG/medir.py --con-iperf3
+horas = [7, 10, 14, 17]
+
+# Servidor TCP (elegido el 24/11/2026 de la lista pública iperf3serverlist.net):
+# el más cercano, Santa Ana (Ecuador), RTT ~13 ms, 1 Gbit/s. Atiende una
+# prueba por puerto; si uno está ocupado se prueba el siguiente.
+servidor_tcp = "speedtest.masnet.ec"
+puertos_tcp = [5201, 5202, 5203, 5204, 5205, 5206, 5207, 5208, 5209]
+# RFC 6349: cada prueba debe durar más de 30 s para ejercitar los buffers.
+duracion_s = 30
+# Segundos iniciales descartados (arranque lento de TCP / slow start).
+omitir_s = 2
+# Ventana TCP. Vacío = autoajuste de Linux (recepción hasta 32 MB, envío hasta
+# 4 MB: más que el BDP de esta ruta, como exige la RFC 6349).
+ventana = ""
+# Pruebas: cada sentido por separado y luego ambos a la vez (RFC 6349 3.3).
+pruebas_tcp = ["bajada", "subida", "simultanea"]
+# Tasa máxima por prueba, p. ej. "50M". Vacío = sin límite (lo que pide la
+# RFC para medir el goodput). Solo para pruebas o si el tutor pide limitar.
+tasa_maxima = ""
+# Ancho de banda de referencia (Mbit/s) para la "TCP Transfer Time Ratio" de la
+# RFC 6349: el contratado por la institución o el cuello de botella conocido.
+# 0 = no calcularla (se puede calcular después en el análisis).
+ancho_banda_referencia_mbps = 0
+
+# Servidor UDP: el de Ecuador no acepta UDP; este (Miami, RTT ~74 ms) sí.
+servidor_udp = "195.181.162.195"
+puertos_udp = [5201]
+udp_ancho_banda = "5M"   # similar a una videollamada HD
+udp_duracion_s = 10
+sentidos_udp = ["bajada", "subida"]
+
+# Pausa entre pruebas iperf3 (s), para no saturar el enlace compartido.
+pausa_s = 10
+
+
+[monitoreo]
+# Ping continuo (monitor.py): 1 sonda por segundo a cada destino durante todo el
+# bloque. La programación lo inicia a las 07:00 y 14:00, durante 300 min (5 h).
+duracion_min = 300
+# Horas de inicio de los bloques (iguales a las del temporizador tfg-monitoreo).
+# Si el equipo se reinicia dentro de un bloque, "monitor.py --reanudar" lo continúa.
+horas_inicio = [7, 14]
+periodo_ms = 1000
+# Cada cuántos segundos se escribe una fila de resumen por destino.
+intervalo_resumen_s = 300
+# El gateway y los DNS de la red se agregan solos. Destinos adicionales:
+internos = ["sga.uti.edu.ec"]
+externos = ["indoamerica.instructure.com", "1.1.1.1", "speedtest.masnet.ec"]

@@ -1,0 +1,10 @@
+[Unit]
+Description=TFG Tema 1 - monitoreo continuo con ping durante el bloque (~/TFG/monitor.py)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/TFG/monitor.py
+# Al detenerlo, la señal llega solo a monitor.py, que cierra la tanda y guarda el resumen.
+KillMode=mixed
+TimeoutStopSec=30
+RuntimeMaxSec=330min

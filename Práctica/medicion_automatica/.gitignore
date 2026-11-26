@@ -1,0 +1,9 @@
+# Configuración real (destinos e IP internas de la institución): no se versiona
+configuracion.toml
+# Datos, copias locales y archivos del equipo de medición: no se versionan
+datos/
+respaldos/
+__pycache__/
+disco-smart.txt
+*.pcap
+*.pcapng

@@ -1,0 +1,10 @@
+[Unit]
+Description=TFG Tema 1 - al encender el equipo, continuar el monitoreo si se esta dentro de un bloque (~/TFG/monitor.py --reanudar)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/TFG/monitor.py --reanudar
+# Igual que tfg-monitoreo: al detenerlo, monitor.py cierra la tanda y guarda el resumen.
+KillMode=mixed
+TimeoutStopSec=30
+RuntimeMaxSec=330min

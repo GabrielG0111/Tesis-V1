@@ -1,0 +1,14 @@
+[Unit]
+Description=TFG Tema 1 - copia de ~/TFG a Google Drive (rclone, carpeta TFG-mediciones)
+
+[Service]
+Type=oneshot
+# No subir durante los bloques de monitoreo (lunes a viernes 07-12 y 14-19): el
+# trafico de la copia alteraria el RTT medido. Si toca dentro de un bloque (p. ej.
+# al encender el equipo tras un corte), se omite; la siguiente copia lo recupera.
+ExecCondition=/bin/sh -c 'h=$$(date +%%H); [ "$$(date +%%u)" -ge 6 ] && exit 0; case "$$h" in 07|08|09|10|11|14|15|16|17|18) echo "Dentro de un bloque de monitoreo: copia omitida"; exit 1;; esac; exit 0'
+# copy (no sync): solo agrega y actualiza; nunca borra nada en Drive.
+ExecStart=/usr/bin/rclone copy %h/TFG gdrive:TFG-mediciones --exclude "__pycache__/**" --exclude ".bloqueo*" --bwlimit 5M --retries 5 --retries-sleep 30s -v --stats-one-line
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min

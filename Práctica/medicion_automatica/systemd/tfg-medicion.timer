@@ -1,0 +1,11 @@
+[Unit]
+Description=TFG Tema 1 - mediciones cada hora, lunes a viernes, 07-12 y 14-19
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 07..12:00:00
+OnCalendar=Mon..Fri *-*-* 14..19:00:00
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
