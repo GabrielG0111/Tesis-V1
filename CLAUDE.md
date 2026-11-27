@@ -21,7 +21,7 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 
 | Ruta | Contenido |
 |---|---|
-| `Escrito/Ingenieria_Tecnologias_Informacion/` | Tesis en LaTeX (plantilla `uti_tfm.sty`). Se compila desde esa carpeta con `latexmk -xelatex main.tex` (Century Gothic) o `latexmk -pdf main.tex`. `main.pdf` sí se versiona. |
+| `Escrito/` | Tesis en LaTeX (plantilla `uti_tfm.sty`). Se compila desde esa carpeta con `latexmk -xelatex main.tex` (Century Gothic) o `latexmk -pdf main.tex`. `main.pdf` sí se versiona. |
 | `Práctica/campana/` | Kit del protocolo original para portátil (`sesion.sh`, `procesar.py`). En el diseño mixto solo se usan `muestreo_iw.sh` y los modos `verificar` y `estabilidad` de `procesar.py`, siempre a través de `visita_wifi.sh`. |
 | `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II, con dos componentes en el mismo equipo fijo de la institución. El componente A, por cable, **mide de verdad** desde el 24/11/2026 con `medir.py` y `monitor.py`. El componente B, por Wi-Fi con un adaptador USB, usa los mismos scripts con `--interfaz wifi` (v1.6); se instala con `wifi_fijo.sh` siguiendo `GUIA_WIFI_FIJO.md`. Lee también su `README.md`, `LEEME.txt` y `LEEME_WIFI.txt`. `visita_wifi.sh` (`GUIA_WIFI.md`) queda solo para un portátil: **nunca lo ejecutes en el equipo fijo**, porque sobrescribiría `~/TFG`. |
 | `Práctica/simulador_3d/` | Simulador 3D con datos **sintéticos**. `simulador.html` se abre con doble clic. No es insumo de resultados. |
