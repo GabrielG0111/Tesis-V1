@@ -1,0 +1,31 @@
+<section id="capacidad">
+<p class="kicker">Resultados del piloto · 3/3</p>
+<h2 class="titulo">Capacidad TCP y tiempos de los servicios</h2>
+<div class="fila" style="gap:32px; align-items:flex-start;">
+<div class="card entra" style="flex:1; --i:0;">
+<p class="etiqueta">Goodput hacia el servidor público (mediana)</p>
+<div class="fila" style="gap:48px; margin:8px 0;">
+<div class="col" style="gap:8px;"><p class="num-grande">129,5</p><p class="chico">Mbit/s de bajada (92–155)</p></div>
+<div class="col" style="gap:8px;"><p class="num-grande">88,8</p><p class="chico">Mbit/s de subida (58–125)</p></div>
+</div>
+<p class="chico">Eficiencia TCP del 99,9 %; retardo por búfer del 11 % en bajada y del 23 % en subida, sobre un RTT base de 12,8 ms.</p>
+<p class="chico">La bajada pasa de 147 Mbit/s a las 07:00 a 114 Mbit/s a las 14:00.</p>
+<p class="nota">El primer segundo llega a 330–520 Mbit/s: posible limitador con ráfaga inicial, por confirmar.</p>
+</div>
+<div class="col entra" style="flex:1; gap:16px; --i:1;">
+<table class="tabla">
+<tr class="tr-cab"><th style="width:40%;">Servicio</th><th style="width:42%;">Fase dominante</th><th style="width:18%; text-align:right;">Total</th></tr>
+<tr><td>SGA, dirección interna</td><td>Espera, 32 ms</td><td style="text-align:right;">63 ms</td></tr>
+<tr><td>SGA, dirección pública</td><td>Espera, 53 ms</td><td style="text-align:right;">73 ms</td></tr>
+<tr><td>CDN</td><td>TLS, 98 ms</td><td style="text-align:right;">287 ms</td></tr>
+<tr><td>LMS, en la nube</td><td>Espera, 205 ms</td><td style="text-align:right;">331 ms</td></tr>
+<tr><td>Buscador</td><td>Transferencia, 149 ms</td><td style="text-align:right;">479 ms</td></tr>
+<tr><td>Enciclopedia</td><td>Transferencia, 244 ms</td><td style="text-align:right;">576 ms</td></tr>
+<tr><td>Sitio web institucional</td><td>TLS, 221 ms</td><td style="text-align:right;">591 ms</td></tr>
+</table>
+<p class="chico">Resolución DNS (mediana): 0–2 ms en los resolutores internos, 8 ms en 1.1.1.1 y 74 ms en 8.8.8.8.</p>
+</div>
+</div>
+<div class="pie"><p class="pie-texto">13 sesiones con iperf3 y 40 sesiones con pruebas web y DNS, 24 al 27/11/2026 · datos preliminares</p><div class="pie-num"></div></div>
+<aside>Por cable, el enlace negocia 1 Gbit/s, pero el goodput hacia el servidor público ronda 130 Mbit/s de bajada y 90 de subida, con una eficiencia TCP casi perfecta: el límite está más allá del acceso. Baja por la tarde. El primer segundo de cada prueba es mucho más rápido, lo que sugiere un limitador con ráfaga; falta confirmar el ancho de banda contratado. En los servicios, la fase que domina cambia: en la plataforma de aprendizaje es la espera del servidor y en el sitio institucional, la negociación TLS. Medir por fases es lo que permite atribuir la lentitud.</aside>
+</section>

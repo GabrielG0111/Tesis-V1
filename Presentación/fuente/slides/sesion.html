@@ -1,0 +1,18 @@
+<section id="sesion">
+<p class="kicker">Método · 2/3</p>
+<h2 class="titulo">Secuencia fija de una sesión de medición</h2>
+<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:24px;">
+<div class="card entra" style="--i:0;"><p class="paso">1</p><h3 class="h3">Contexto</h3><p class="mono">ip · resolvectl · timedatectl</p></div>
+<div class="card entra" style="--i:1;"><p class="paso">2</p><h3 class="h3">RTT y pérdida</h3><p class="mono">fping -C 30</p></div>
+<div class="card entra" style="--i:2;"><p class="paso">3</p><h3 class="h3">Saltos IP</h3><p class="mono">mtr --json -c 10</p></div>
+<div class="card entra" style="--i:3;"><p class="paso">4</p><h3 class="h3">MTU</h3><p class="mono">tracepath · ping -M do</p></div>
+<div class="card entra" style="--i:4;"><p class="paso">5</p><h3 class="h3">DNS</h3><p class="mono">dig ×3 · dumpcap</p></div>
+<div class="card entra" style="--i:5;"><p class="paso">6</p><h3 class="h3">Web por fase</h3><p class="mono">curl -w ×3 · dumpcap</p></div>
+<div class="card card-naranja entra" style="grid-column:3 / 5; --i:6;"><p class="paso">7</p><h3 class="h3">Transferencia</h3><p class="mono">iperf3 -t 30 -O 2: bajada, subida y simultánea</p><p class="mono">iperf3 -u -b 5M: variación y pérdida UDP</p></div>
+</div>
+<div class="card card-azul entra" style="margin-top:24px; padding:24px 32px; --i:7;">
+<p class="txt txt-tinta"><b>Monitoreo continuo en paralelo:</b> 1 sonda por segundo a 8 destinos, unas 18 000 por destino y franja.</p>
+</div>
+<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
+<aside>Cada sesión ejecuta las pruebas en un orden fijo, igual en los dos componentes, que sigue los tres pasos de la RFC 6349: primero la MTU, luego el RTT sin carga y al final el flujo TCP. Las pruebas que saturan el enlace van al final para no alterar las demás. La captura con dumpcap se limita a la dirección propia y a las pruebas de servicios. El paso 7 solo corre en cuatro sesiones por día. En paralelo, el monitoreo envía una sonda por segundo: es el volumen que necesita el contraste con Y.1541.</aside>
+</section>

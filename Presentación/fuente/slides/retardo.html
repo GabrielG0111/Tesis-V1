@@ -1,0 +1,20 @@
+<section id="retardo">
+<p class="kicker">Resultados del piloto · 2/3</p>
+<h2 class="titulo">Retardo y pérdida por tipo de destino</h2>
+<table class="tabla entra" style="--i:0;">
+<tr class="tr-cab"><th style="width:26%;">Destino</th><th style="width:20%;">Tipo</th><th style="width:16%; text-align:right;">RTT mediano</th><th style="width:22%; text-align:right;">IPDV (p99,9 − mín.)</th><th style="width:16%; text-align:right;">Pérdida</th></tr>
+<tr><td>Puerta de enlace (GW)</td><td>Interno</td><td style="text-align:right;">0,12 ms</td><td style="text-align:right;">18,3 ms</td><td style="text-align:right;">0,000 %</td></tr>
+<tr><td>DNS-A y DNS-B</td><td>Interno</td><td style="text-align:right;">0,31 ms</td><td style="text-align:right;">0,6 ms</td><td style="text-align:right;">0,001 %</td></tr>
+<tr class="tr-marca"><td>Segmento del SGA (DNS-C, SGA-I)</td><td>Interno</td><td style="text-align:right;">3,0–3,1 ms</td><td style="text-align:right;">37,5–38,2 ms</td><td style="text-align:right;">0,27–0,36 %</td></tr>
+<tr><td>Resolutor 1.1.1.1</td><td>Externo</td><td style="text-align:right;">8,4 ms</td><td style="text-align:right;">33,3 ms</td><td style="text-align:right;">0,204 %</td></tr>
+<tr><td>Servidor iperf3 público</td><td>Externo</td><td style="text-align:right;">12,8 ms</td><td style="text-align:right;">65,0 ms</td><td style="text-align:right;">0,325 %</td></tr>
+<tr><td>Plataforma de aprendizaje (LMS)</td><td>Externo, nube</td><td style="text-align:right;">36,3 ms</td><td style="text-align:right;">51,3 ms</td><td style="text-align:right;">0,216 %</td></tr>
+</table>
+<div class="fila" style="margin-top:24px; align-items:stretch;">
+<div class="card entra" style="flex:1; --i:1;"><p class="etiqueta">Retardo</p><p class="chico">El RTT medio no pasa de 36 ms en ningún destino: cumple el objetivo IPTD de 100 ms de la clase 0.</p></div>
+<div class="card card-naranja entra" style="flex:1; --i:2;"><p class="etiqueta">Pérdida</p><p class="chico">Se concentra en cortes: 41 s y 33 s en el segmento del SGA (fila resaltada) y 2,7 min el 27/11, también hacia los externos.</p></div>
+<div class="card entra" style="flex:1; --i:3;"><p class="etiqueta">Por evaluar</p><p class="chico">La pérdida (objetivo 1 × 10⁻³) y la IPDV (50 ms) hacia los externos se juzgarán con los datos de la campaña.</p></div>
+</div>
+<div class="pie"><p class="pie-texto">Monitoreo continuo por cable, 24 al 27/11/2026, sin las sondas a ±5 s de iperf3 · datos preliminares</p><div class="pie-num"></div></div>
+<aside>El monitoreo continuo separa la red interna de la ruta externa. La puerta de enlace y dos de los resolutores responden en décimas de milisegundo y casi sin pérdida. El segmento del sistema académico tiene más retardo y cortes simultáneos: 41 segundos el 25, 33 el 26 y casi tres minutos hoy, cuando también cayeron los destinos externos, pero no la puerta de enlace. El retardo cumple holgadamente el objetivo de Y.1541; la pérdida y la variación hacia los externos están cerca del límite y se evaluarán con la campaña.</aside>
+</section>

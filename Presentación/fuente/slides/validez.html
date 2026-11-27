@@ -1,0 +1,27 @@
+<section id="validez">
+<p class="kicker">Método · 3/3</p>
+<h2 class="titulo">Criterios de validez y análisis</h2>
+<div class="fila" style="gap:32px; align-items:flex-start;">
+<div class="card entra" style="flex:1.2; --i:0;">
+<p class="etiqueta">Criterios de validez de cada sesión</p>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; margin-top:8px;">
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-1</p><p class="chico">Ahorro de energía del Wi-Fi activo</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-2</p><p class="chico">RSSI a más de 6 dB de la mediana</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-3</p><p class="chico">Cambio de BSSID, IP o puerta de enlace</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-4</p><p class="chico">Sesión interrumpida o prueba incompleta</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-5</p><p class="chico">Reloj sin sincronizar o incidente</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-6</p><p class="chico">Fuera de los límites de Tukey (3 × RIC)</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-7</p><p class="chico">Tráfico ajeno mayor a 10 MB</p></div>
+<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-8</p><p class="chico">Sondas a ±5 s de cualquier iperf3</p></div>
+</div>
+</div>
+<div class="col" style="flex:1; gap:20px;">
+<div class="entra" style="--i:1;"><p class="etiqueta">Línea base</p><p class="chico">Mediana, RIC, p95 y p99,9 por estrato y destino, con perfil por hora.</p></div>
+<div class="entra" style="--i:2;"><p class="etiqueta">Contraste con Y.1541</p><p class="chico">Veredicto de tres valores: cumple, no concluyente o no cumple. IPLR con Clopper-Pearson.</p></div>
+<div class="entra" style="--i:3;"><p class="etiqueta">Correlación</p><p class="chico">Spearman entre indicadores Wi-Fi y desempeño, con corrección de Holm.</p></div>
+<div class="entra" style="--i:4;"><p class="etiqueta">Matriz de hallazgos</p><p class="chico">Probabilidad × impacto en cinco niveles, adaptada de NIST SP 800-30.</p></div>
+</div>
+</div>
+<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
+<aside>Una sesión vale solo si se midió en las condiciones que supone el diseño. Los ocho criterios cubren el Wi-Fi (ahorro de energía, señal, cambio de punto de acceso), la integridad de la sesión y la operación desatendida (tráfico ajeno y las ventanas de iperf3). Lo descartado se conserva con su motivo. El análisis sigue cuatro pasos: línea base con medidas robustas, contraste con Y.1541 con un veredicto conservador porque se mide el RTT, correlación de Spearman con Holm y matriz de hallazgos.</aside>
+</section>

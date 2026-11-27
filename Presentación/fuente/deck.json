@@ -1,0 +1,23 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T13:10:00-05:00"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Presentación de tesis",
+  "cover": "portada",
+  "order": ["portada", "mapa", "planos", "problema", "estado-arte", "objetivos", "fundamentos", "diseno", "sesion", "validez", "piloto", "retardo", "capacidad", "cierre", "preguntas"],
+  "sections": {
+    "apertura": {"description": "Portada y recorrido de la presentación.", "start": "portada"},
+    "contexto": {"description": "Contexto, problema de investigación y vacío en el estado del arte.", "start": "planos"},
+    "propuesta": {"description": "Objetivos, alcance y parámetros de referencia.", "start": "objetivos"},
+    "metodo": {"description": "Diseño mixto, secuencia de una sesión y criterios de validez.", "start": "diseno"},
+    "resultados": {"description": "Resultados preliminares de la campaña piloto por cable.", "start": "piloto"},
+    "cierre": {"description": "Hallazgos preliminares, siguientes pasos y preguntas.", "start": "cierre"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}
