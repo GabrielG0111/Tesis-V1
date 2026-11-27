@@ -1,4 +1,4 @@
-% Diseño muestral mixto: componente cableado automático y componente inalámbrico por visitas
+% Diseño muestral mixto: componentes cableado e inalámbrico, automáticos, en el mismo equipo fijo
 \begin{tikzpicture}[
   fac/.style={caja, fill=white, font=\scriptsize, minimum height=0.55cm, inner sep=2pt, align=center},
   res/.style={caja, font=\scriptsize, inner sep=3pt, align=center},
@@ -21,20 +21,18 @@
   \draw[flecha] (4.35,2.0) -- (oa.west);
   \draw[flecha] (oa.east) -- (ra.west);
   % ---------------- Componente B
-  \node[tit] at (-1.47,0.55) {B · Acceso inalámbrico, por visitas};
-  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-0.4) {P1: $\geq -60$~dBm};
-  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-1.0) {P2: $-60$ a $-70$~dBm};
-  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-1.6) {P3: $< -70$~dBm};
+  \node[tit] at (-1.47,0.55) {B · Acceso inalámbrico, automático};
+  \node[fac, fill=FigSuave, text width=2.8cm] at (0,-1.0) {W: mismo equipo\\adaptador USB, red\\de estudiantes};
   \node[por] at (1.8,-1.0) {$\times$};
   \node[fac, text width=2.0cm] at (3.2,-0.68) {Mañana, 07--12~h};
   \node[fac, text width=2.0cm] at (3.2,-1.32) {Tarde, 14--19~h};
-  \node[fac, text width=3.5cm] (ob) at (6.65,-1.0) {Visita de 30~min:\\monitoreo continuo, 1~sonda/s,\\y una sesión con iperf3};
-  \node[res, text width=2.5cm] (rb) at (10.35,-1.0) {6 estratos\\$\geq 5$ visitas por estrato\\$\geq 30$ visitas};
+  \node[fac, text width=3.5cm] (ob) at (6.65,-1.0) {10 sesiones por día hábil,\\a la media hora, 4 con iperf3;\\monitoreo continuo e \texttt{iw}, 1/s};
+  \node[res, text width=2.5cm] (rb) at (10.35,-1.0) {2 estratos, 14 días\\$\approx$140 sesiones\\$\approx$140~h de monitoreo};
   \draw[flecha] (4.35,-1.0) -- (ob.west);
   \draw[flecha] (ob.east) -- (rb.west);
   % ---------------- Control simultáneo
   \draw[flecha, {Stealth[length=2mm]}-{Stealth[length=2mm]}, dashed] (oa.south) -- (ob.north)
-    node[midway, right, font=\tiny, text=FigAcento, align=left] {control simultáneo:\\misma hora, mismos destinos};
+    node[midway, right, font=\tiny, text=FigAcento, align=left] {control simultáneo: mismo equipo,\\mismo segundo, mismos destinos};
   % ---------------- Destinos
   \node[caja, fill=white, font=\scriptsize, text width=12.7cm, align=center] at (5.1,-2.85)
     {Cada sesión mide todos los destinos: internos (puerta de enlace, resolutores DNS, sistema de gestión académica)\\y externos (resolutores públicos, plataforma de aprendizaje, sitio web, servidor iperf3 público)};

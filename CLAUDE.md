@@ -33,7 +33,7 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 - **Componente B (cambio del 27/11/2026):** Gabriel no tiene portátil. El Wi-Fi se mide con un **adaptador USB en el mismo equipo fijo**, de forma automática:
   - una sesión a la media hora (07:30–11:30 y 14:30–18:30), con iperf3 a las 07:30, 10:30, 14:30 y 17:30;
   - monitoreo continuo en las mismas franjas que el cable, con `iw` cada segundo.
-  Es un solo punto (la oficina) en lugar de P1–P3, pero emparejado con el cable al segundo: mismo equipo, mismos destinos, mismo momento. **El Capítulo II todavía describe la versión con portátil:** hay que reescribir el componente B cuando el adaptador funcione, con la salida de `wifi_fijo.sh verificar` para la Tabla 7.
+  Es un solo punto (la oficina) en lugar de P1–P3, pero emparejado con el cable al segundo: mismo equipo, mismos destinos, mismo momento. **Los Capítulos I, II y III ya describen esta versión** (27/11/2026): punto W, tandas de 5 min, Spearman sobre medianas horarias, RNF-11 y Figuras 8 a 11. Quedan como `\porcompletar` los datos del adaptador, del punto W, de la red Wi-Fi, de la Tabla 7 y la respuesta de TI.
 - **Control y unidades:** el cable es el control simultáneo del Wi-Fi. Las unidades de análisis son la sesión y el intervalo de monitoreo de 5 min.
 - **Fechas:** piloto A del 24 al 30/11; piloto B en cuanto se instale el adaptador; campaña del 01 al 19/12/2026.
 - **Cómo sale el Wi-Fi sin tocar el cable:** `wifi_fijo.sh configurar` pone las rutas del Wi-Fi en la tabla 200, con reglas por IP de origen y por interfaz. También le quita los DNS automáticos y el IPv6. Cada herramienta se ata a la interfaz. Por cable, la v1.6 ejecuta los mismos comandos que la v1.5 (comprobado con herramientas simuladas).
@@ -111,7 +111,7 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 - **Mediciones Wi-Fi (componente B):** faltan. Hay que instalar el adaptador en el equipo fijo siguiendo `Práctica/medicion_automatica/GUIA_WIFI_FIJO.md` (entre las 12:05 y las 13:55). Falta además:
   - el permiso de TI para conectar el equipo al cable y al Wi-Fi a la vez;
   - la Tabla 7 (con `wifi_fijo.sh verificar`);
-  - reescribir el componente B del Capítulo II y las figuras 8 a 10.
+  - completar en los Capítulos II y III los `\porcompletar` del componente B con los datos de la instalación (modelo del adaptador, posición, punto W, red, Tabla 7, destinos internos alcanzables y respuesta de TI).
 - **Cortes de red:** preguntar al administrador si hubo reinicios o cambios en el firewall el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);

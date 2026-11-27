@@ -12,16 +12,16 @@
       4.45/1.45/m/{4. tracepath\\y ping DF}/{10 s},
       6.0/1.35/d/{5. dig\\3 veces}/{20 s},
       7.45/1.35/w/{6. curl\\3 veces}/{60 s},
-      8.9/3.4/i/{7. iperf3\\RTT base; TCP 30~s:\\bajada, subida, ambas;\\UDP 10~s por sentido}/{7 min\\(A: 07, 10, 14 y 17~h; B: siempre)}}{
+      8.9/3.4/i/{7. iperf3\\RTT base; TCP 30~s:\\bajada, subida, ambas;\\UDP 10~s por sentido}/{7 min\\(A: 07, 10, 14 y 17~h;\\B: 07:30, 10:30, 14:30 y 17:30)}}{
     \node[paso, text width=\w cm] (\n) at (\x,0) {\txt};
     \node[t, anchor=north] at ({\x+\w/2},-0.04) {\dur};
   }
   % Registros paralelos
   \node[barra, minimum width=2.8cm] at (6.0,1.86) {Captura propia};
-  \node[barra, minimum width=12.3cm] at (0,2.44) {Componente B: indicadores inalámbricos con \texttt{iw}, cada segundo; ahorro de energía desactivado};
-  \node[barra, minimum width=12.3cm, fill=FigSuave] at (0,3.02) {Monitoreo continuo: 1 sonda/s a 8 destinos durante toda la franja (A) o toda la visita (B)};
+  \node[barra, minimum width=12.3cm] at (0,2.44) {Componente B: pruebas atadas a la interfaz inalámbrica e \texttt{iw} cada segundo};
+  \node[barra, minimum width=12.3cm, fill=FigSuave] at (0,3.02) {Monitoreo continuo: 1 sonda/s a 8 destinos durante toda la franja, por cada acceso};
   % Línea de tiempo
-  \draw[flecha] (0,-0.8) -- (12.3,-0.8) node[right, font=\scriptsize] {t};
-  \node[font=\scriptsize, anchor=north west, text=FigAcento, align=left, text width=12.2cm] at (0,-0.88)
+  \draw[flecha] (0,-1.05) -- (12.3,-1.05) node[right, font=\scriptsize] {t};
+  \node[font=\scriptsize, anchor=north west, text=FigAcento, align=left, text width=12.2cm] at (0,-1.13)
     {Duración observada: unos 3~min sin iperf3 y unos 10~min con iperf3. Cada prueba se separa de la siguiente por una pausa.};
 \end{tikzpicture}

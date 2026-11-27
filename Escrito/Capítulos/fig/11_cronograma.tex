@@ -18,9 +18,9 @@
   \foreach \y/\txt/\a/\b/\e in {
       1/{Revisión metodológica\\y Capítulo I}/0/2/hecha,
       2/{Destinos, servidores\\y equipo fijo}/2/3/parcial,
-      3/{Medición automática,\\piloto A y ajuste}/3/4/curso,
-      4/{Campaña A; piloto B\\y primeras visitas}/4/6/pend,
-      5/{Cierre de la campaña\\y visitas restantes}/6/7/pend,
+      3/{Piloto A, adaptador\\Wi-Fi y piloto B}/3/4/curso,
+      4/{Campaña de los\\componentes A y B}/4/6/pend,
+      5/{Cierre de la campaña\\de A y B}/6/7/pend,
       6/{Línea base, disección\\y correlación}/7/8/pend,
       7/{Contraste, hallazgos\\e informe}/8/10/pend}{
     \node[act] at (-0.15,-\y) {\txt};
@@ -32,8 +32,8 @@
   \node[hito] at (2.57,-8) {}; \node[font=\tiny, above=2pt, xshift=-5pt] at (2.57,-8) {21-11};
   \node[hito, fill=white, draw=FigAcento] at (7.57,-8) {}; \node[font=\tiny, above=2pt] at (7.57,-8) {datos al Tema 2};
   \node[hito, fill=white, draw=FigAcento] at (9.57,-8) {}; \node[font=\tiny, above=2pt] at (9.57,-8) {informe};
-  % Fecha de corte (26-11-2026, tercer día de la semana 4)
-  \draw[red!70!black, thick] (3.29,0.25) -- (3.29,-8.6) node[below, font=\tiny, text=red!70!black] {corte: 26-11-2026};
+  % Fecha de corte (27-11-2026, cuarto día de la semana 4)
+  \draw[red!70!black, thick] (3.43,0.25) -- (3.43,-8.6) node[below, font=\tiny, text=red!70!black] {corte: 27-11-2026};
   % Leyenda
   \foreach \x/\e/\t in {0/hecha/Completada, 2.5/parcial/Parcial, 4.6/curso/En curso, 6.9/pend/Pendiente}{
     \draw[\e] (\x,-9.55) rectangle (\x+0.45,-9.25); \node[font=\tiny, anchor=west] at (\x+0.5,-9.4) {\t};

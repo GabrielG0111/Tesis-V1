@@ -20,7 +20,7 @@ La solución implementada es el protocolo de medición del Capítulo~\ref{chap:m
 
 \subsection{Equipos de medición y herramientas}
 
-El componente A se ejecuta en el equipo fijo descrito en la Sección~\ref{sec:verificacion_instrumentacion}, conectado por cable a la red institucional, y el componente B, en un portátil con acceso inalámbrico que se traslada a los puntos P1, P2 y P3. Los dos operan con un sistema GNU/Linux, Ubuntu 24.04 o posterior, en el que se instalan desde los repositorios oficiales todas las herramientas de la Tabla~\ref{tab:instrumentos}: fping, mtr, tracepath y ping, dig, curl, iperf3, dumpcap y tshark, e iw en el portátil. Ninguna requiere licencia. Los destinos de referencia de la Sección~\ref{sec:destinos} completan la solución; como no se dispone de un servidor iperf3 interno, las pruebas de transferencia se dirigen a los dos servidores públicos seleccionados, uno para TCP y otro para UDP.
+Los dos componentes se ejecutan en el equipo fijo descrito en la Sección~\ref{sec:verificacion_instrumentacion}, conectado por cable a la red institucional y asociado, mediante un adaptador inalámbrico USB, a la red de estudiantes. El equipo opera con un sistema GNU/Linux, Ubuntu 24.04 o posterior, en el que se instalan desde los repositorios oficiales todas las herramientas de la Tabla~\ref{tab:instrumentos}: fping, mtr, tracepath y ping, dig, curl, iperf3, dumpcap y tshark, e iw para el adaptador inalámbrico. Ninguna requiere licencia. Los destinos de referencia de la Sección~\ref{sec:destinos} completan la solución; como no se dispone de un servidor iperf3 interno, las pruebas de transferencia se dirigen a los dos servidores públicos seleccionados, uno para TCP y otro para UDP.
 
 \subsection{Scripts de ejecución}
 
@@ -36,17 +36,17 @@ Los \textit{scripts} se desarrollaron para que ninguna medición dependa de que 
     \hline
     \textbf{Componente} & \textbf{Función} & \textbf{Implementa} \\
     \hline
-    \texttt{medir.py} & Ejecuta una sesión: registra el contexto y las pruebas de los pasos 1 a 7 y añade sus filas a las tablas del diccionario de datos & Tabla~\ref{tab:parametros_sesion} y Figura~\ref{fig:secuencia_sesion} \\
+    \texttt{medir.py} & Ejecuta una sesión: registra el contexto y las pruebas de los pasos 1 a 7 y añade sus filas a las tablas del diccionario de datos; con la opción de interfaz, ejecuta la misma secuencia por el acceso inalámbrico, con cada herramienta atada a él & Tabla~\ref{tab:parametros_sesion} y Figura~\ref{fig:secuencia_sesion} \\
     \hline
-    \texttt{monitor.py} & Envía una sonda por segundo a ocho destinos durante una franja o una visita, escribe un resumen cada cinco minutos y cierra el intervalo con sus estadísticos; reanuda el monitoreo tras un reinicio & Sección~\ref{sec:monitoreo} \\
+    \texttt{monitor.py} & Envía una sonda por segundo a ocho destinos durante una franja, por el acceso cableado o por el inalámbrico, escribe un resumen cada cinco minutos y cierra el intervalo con sus estadísticos; reanuda el monitoreo tras un reinicio. En el acceso inalámbrico registra además cada segundo los indicadores de \texttt{iw} y los resume por tanda & Sección~\ref{sec:monitoreo}; RF-07; Ecuaciones~\ref{eq:reintentos} y~\ref{eq:ocupacion} \\
     \hline
-    Temporizadores del sistema & Programan en el equipo fijo las sesiones horarias, el monitoreo de cada franja, su reanudación al encender el equipo y la copia de los datos & Componente A; RNF-10 \\
+    Temporizadores del sistema & Programan en el equipo fijo las sesiones ---a la hora en punto por cable y a la media hora por el acceso inalámbrico---, el monitoreo de cada franja en los dos accesos, su reanudación al encender el equipo y la copia de los datos & Componentes A y B; RNF-10 \\
     \hline
-    \texttt{visita\_wifi.sh} & Prepara el portátil, verifica el adaptador, clasifica los puntos y ejecuta cada visita: desactiva el ahorro de energía, inicia el monitoreo y el muestreo de \texttt{iw}, lanza la sesión con iperf3 y resume los indicadores inalámbricos & Componente B; Tabla~\ref{tab:verificacion_indicadores} \\
+    \texttt{wifi\_fijo.sh} & Revisa el equipo y el adaptador, configura las rutas del acceso inalámbrico, verifica sus indicadores, ejecuta una prueba de extremo a extremo que compara los contadores de las dos interfaces e instala los temporizadores del componente B & Componente B; Tabla~\ref{tab:verificacion_indicadores}; RNF-11 \\
     \hline
-    \texttt{muestreo\_iw.sh} y \texttt{procesar.py} & Registran cada segundo los indicadores de \texttt{iw} y calculan la RSSI mediana, la SNR, el MCS, los reintentos y la ocupación del canal & RF-07; Ecuaciones~\ref{eq:reintentos} y~\ref{eq:ocupacion} \\
+    \texttt{muestreo\_iw.sh} y \texttt{procesar.py} & Registran los indicadores de \texttt{iw} durante la verificación del adaptador y comprueban su disponibilidad y su variación & Tabla~\ref{tab:verificacion_indicadores} \\
     \hline
-    \texttt{configuracion} \texttt{.toml} & Fija los destinos, los servicios, las franjas y los parámetros de cada prueba; la versión real no se versiona & Tabla~\ref{tab:parametros_sesion} \\
+    \texttt{configuracion} \texttt{.toml} & Fija los destinos, los servicios, las franjas, el punto inalámbrico y los parámetros de cada prueba; la versión real no se versiona & Tabla~\ref{tab:parametros_sesion} \\
     \hline
   \end{tabularx}
   \vspace{2pt}
@@ -57,17 +57,17 @@ Los \textit{scripts} se desarrollaron para que ninguna medición dependa de que 
 
 El \textit{script} de sesión mide primero la ruta en reposo y deja al final las pruebas de saturación. Antes de empezar registra el contexto de la red ---la dirección, la puerta de enlace, los resolutores, la velocidad y el dúplex del enlace, la MTU y la sincronización del reloj--- y los contadores de la interfaz; al terminar, el volumen que la atravesó, con el que se evalúa el criterio CV-7. Cada paso queda registrado con su resultado, de modo que una prueba fallida se identifica para el criterio CV-4 sin invalidar las demás. Si un servidor iperf3 rechaza una prueba porque atiende a otro cliente, la prueba se repite en otro puerto. El destino del sistema de gestión académica se fija por su dirección interna, y su servicio web se mide además por la dirección pública, para que el cambio de resolutor del sistema operativo no altere la ruta medida.
 
-La ejecución desatendida del componente A exige, además, tolerar los cortes de energía. Cada fila de datos y cada resumen del monitoreo se fuerzan a disco en el momento en que se escriben; al encender el equipo, los archivos que un apagado brusco haya dejado dañados se reparan, y si la hora cae dentro de una franja, el monitoreo continúa como un intervalo nuevo, con una advertencia que lo identifica. Los periodos sin medición quedan, así, delimitados con exactitud.
+La ejecución desatendida de los dos componentes exige, además, tolerar los cortes de energía. Cada fila de datos y cada resumen del monitoreo se fuerzan a disco en el momento en que se escriben; al encender el equipo, los archivos que un apagado brusco haya dejado dañados se reparan, y si la hora cae dentro de una franja, el monitoreo continúa como un intervalo nuevo, con una advertencia que lo identifica. Los periodos sin medición quedan, así, delimitados con exactitud.
 
-El \textit{script} de visitas del componente B encadena los pasos que el operador ejecutaría a mano. Comprueba la asociación a la red, la sincronización del reloj y la conexión del cargador; desactiva el ahorro de energía y detiene la visita si no lo consigue, para no producir una sesión que el criterio CV-1 descartaría; y se niega a empezar si la sesión con iperf3 coincidiría con la del equipo fijo. Durante los treinta minutos mantiene el monitoreo continuo y el muestreo de \texttt{iw}, lanza la sesión a los cinco minutos y, al terminar, resume los indicadores inalámbricos y advierte si la visita incumple los criterios CV-1 o CV-3.
+En el componente B, los mismos \textit{scripts} reciben la interfaz inalámbrica como parámetro y atan a ella cada herramienta. Antes de medir comprueban que la interfaz está asociada y que la ruta desde su dirección sale por ella; si no es así, registran el error en lugar de medir por el acceso cableado. Una sesión inalámbrica con iperf3 comprueba antes si hay una sesión cableada en curso y, en ese caso, espera hasta diez minutos a que termine y, si no termina, omite la prueba y lo registra, para que los flujos de saturación de los dos componentes nunca coincidan. Los datos del componente B se escriben en una carpeta propia, con los mismos nombres de intervalo que los del componente A, de modo que cada intervalo se empareja con su control. La configuración del acceso inalámbrico ---la tabla de enrutamiento aparte, las reglas por origen, el ahorro de energía desactivado y la reconexión automática--- se aplica con el gestor de red del sistema y se conserva tras un reinicio.
 
 \subsection{Estructura de los datos}
 
-Las salidas se organizan en una carpeta de datos en cada equipo de medición. La Tabla~\ref{tab:archivos_sesion} describe su contenido, que conserva sin modificación la salida de cada herramienta y la asocia al identificador de la sesión o de la visita, conforme a los requerimientos de integridad y de trazabilidad (RNF-07 y RNF-03).
+Las salidas se organizan en una carpeta de datos por componente, en el equipo de medición. La Tabla~\ref{tab:archivos_sesion} describe su contenido, que conserva sin modificación la salida de cada herramienta y la asocia al identificador de la sesión o del intervalo, conforme a los requerimientos de integridad y de trazabilidad (RNF-07 y RNF-03).
 
 \begin{table}[htbp]
   \centering
-  \caption{Contenido de la carpeta de datos de un equipo de medición.}
+  \caption{Contenido de la carpeta de datos de cada componente.}
   \label{tab:archivos_sesion}
   \footnotesize
   \renewcommand{\arraystretch}{1.22}
@@ -91,7 +91,9 @@ Las salidas se organizan en una carpeta de datos en cada equipo de medición. La
     \hline
     \texttt{capturas/}\textit{sesión}\texttt{.pcapng} & Tráfico propio de las pruebas de servicios (no se versiona) \\
     \hline
-    \texttt{visitas/}\textit{visita}\texttt{/} & Componente B: lecturas de \texttt{iw} por segundo, condiciones y observaciones de la visita y resumen de sus indicadores inalámbricos \\
+    \texttt{iw/}\textit{intervalo}\texttt{.csv}, \texttt{monitoreo\_wifi.csv} & Componente B: lecturas de \texttt{iw} por segundo durante cada intervalo y su resumen por tanda de cinco minutos \\
+    \hline
+    \texttt{verificacion/}, \texttt{pruebas/} & Componente B: salidas de la verificación del adaptador y de la prueba de extremo a extremo; no forman parte de la campaña \\
     \hline
   \end{tabularx}
   \vspace{2pt}
@@ -100,23 +102,23 @@ Las salidas se organizan en una carpeta de datos en cada equipo de medición. La
   \fuente{Elaboración propia}
 \end{table}
 
-Conforme a la Sección~\ref{sec:gestion_datos}, los datos no se versionan en el repositorio, porque contienen direcciones internas de la institución. El equipo fijo los copia dos veces al día, a las 12:30 y a las 19:30, fuera de las franjas, a un almacenamiento en la nube de acceso restringido; la copia solo agrega y actualiza archivos, nunca los borra. Los equipos en que se analizan los datos los obtienen con permisos de solo lectura, y los del portátil se trasladan al final de cada jornada de visitas. Toda sesión lleva en la columna \texttt{nota} su procedencia ---automática, visita o piloto--- y en \texttt{tipo\_acceso} el medio, de modo que, conforme al requerimiento RNF-08, los datos de la campaña no pueden confundirse entre sí ni con los de ninguna otra fuente.
+Conforme a la Sección~\ref{sec:gestion_datos}, los datos no se versionan en el repositorio, porque contienen direcciones internas de la institución. El equipo fijo copia los de los dos componentes dos veces al día, a las 12:30 y a las 19:30, fuera de las franjas, a un almacenamiento en la nube de acceso restringido; la copia solo agrega y actualiza archivos, nunca los borra. Los equipos en que se analizan los datos los obtienen con permisos de solo lectura. Toda sesión lleva en la columna \texttt{nota} su procedencia ---automática o piloto--- y en \texttt{tipo\_acceso} el medio, de modo que, conforme al requerimiento RNF-08, los datos de la campaña no pueden confundirse entre sí ni con los de ninguna otra fuente.
 
 \subsection{Verificación previa del instrumento}
 
-El \textit{script} de visitas se verificó en un entorno controlado antes de su uso en el portátil, con emuladores de \texttt{iw} y de los \textit{scripts} de sesión y de monitoreo. La verificación comprobó que los modos de preparación, verificación, clasificación, visita y respaldo se ejecutan de principio a fin; que la clasificación calcula la RSSI mediana, la clase del punto y el umbral del criterio CV-2; que la visita desactiva el ahorro de energía, coordina el monitoreo, la sesión y el muestreo, y resume los indicadores; y que la comprobación de coincidencia con las pruebas del equipo fijo rechaza los horarios que se solapan con ellas. La verificación con el adaptador real forma parte del piloto del componente B, y la del componente A se realizó en su propio piloto, sobre la red institucional (Sección~\ref{sec:proceso_implementacion}).
+Los cambios que habilitan el componente B ---la opción de interfaz de los \textit{scripts} de sesión y de monitoreo y el \textit{script} de configuración del acceso inalámbrico--- se verificaron en un entorno controlado antes de su instalación en el equipo fijo, con emuladores que registran cada comando ejecutado. La verificación comprobó que, sin la opción de interfaz, los \textit{scripts} ejecutan los mismos comandos y producen los mismos datos que la versión en uso en el componente A, de modo que su actualización no altera la campaña cableada; que, con ella, cada herramienta se ata a la interfaz inalámbrica y se aplican las adaptaciones de la Sección~\ref{sec:secuencia_sesion}; que el monitoreo inalámbrico produce las lecturas por segundo y su resumen por tanda; y que el \textit{script} de configuración detecta una sesión cableada en curso, no instala sin una prueba de extremo a extremo superada y conserva una copia de la versión anterior. La verificación con el adaptador real forma parte del piloto del componente B, y la del componente A se realizó en su propio piloto, sobre la red institucional (Sección~\ref{sec:proceso_implementacion}).
 
 En síntesis, la solución convierte cada decisión del protocolo en un comportamiento automático y comprobable: los parámetros no varían entre sesiones ni entre componentes, las condiciones de validez se registran en cada sesión y los datos que se publican no revelan información de la red institucional.
 
 \section{Proceso de Implementación}
 \label{sec:proceso_implementacion}
 
-\porcompletar{se redacta al cerrar la campaña piloto del componente A (30/11) y la del componente B: instalación de la medición automática, sesiones de validación, ajustes introducidos en cada versión de los scripts, verificación del adaptador inalámbrico, clasificación de los puntos y duración real de las sesiones y visitas}
+\porcompletar{se redacta al cerrar la campaña piloto del componente A (30/11) y la del componente B: instalación de la medición automática, sesiones de validación, ajustes introducidos en cada versión de los scripts, verificación del adaptador inalámbrico y de la separación de los accesos, clasificación del punto W y duración real de las sesiones}
 
 \section{Pruebas y Validación}
 \label{sec:pruebas_validacion}
 
-\porcompletar{se redacta con la campaña de medición: sesiones, intervalos y visitas ejecutados por estrato, descartes y sus motivos, cobertura del monitoreo y verificación de la trazabilidad de los datos}
+\porcompletar{se redacta con la campaña de medición: sesiones e intervalos ejecutados por componente y estrato, descartes y sus motivos, cobertura del monitoreo y verificación de la trazabilidad de los datos}
 
 \section{Resultados}
 \label{sec:resultados}
@@ -128,7 +130,7 @@ En síntesis, la solución convierte cada decisión del protocolo en un comporta
 
 \subsection{Cronograma}
 
-El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de enero de 2027, con las actividades y los productos de la Tabla~\ref{tab:cronograma_metodologia}. La Figura~\ref{fig:cronograma} presenta ese plan como un diagrama de Gantt y señala el estado de cada actividad a la fecha de corte del presente documento, el 26 de noviembre de 2026, para medir el avance frente a lo planificado.
+El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de enero de 2027, con las actividades y los productos de la Tabla~\ref{tab:cronograma_metodologia}. La Figura~\ref{fig:cronograma} presenta ese plan como un diagrama de Gantt y señala el estado de cada actividad a la fecha de corte del presente documento, el 27 de noviembre de 2026, para medir el avance frente a lo planificado.
 
 \begin{figure}[htbp]
   \centering
@@ -140,7 +142,7 @@ El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de ene
   \fuente{Elaboración propia}
 \end{figure}
 
-A la fecha de corte se completaron la revisión de la metodología de medición, con el Capítulo I, y la preparación de la semana 3: los destinos y los servidores públicos quedaron seleccionados y el equipo fijo, preparado. La delimitación de los puntos inalámbricos queda pendiente, porque requiere el portátil del componente B y se realiza en su piloto, al inicio de la semana 5. La semana 4 se ejecuta según lo previsto: la medición automática del componente A funciona desde el 24 de noviembre, y su piloto ha permitido ajustar el protocolo antes de fijarlo para la campaña. El calendario de la campaña se mantiene entre el 1 y el 19 de diciembre de 2026; la condición para cumplirlo en el componente B es disponer del portátil al inicio de la semana 5: \porcompletar{equipo y fecha de disponibilidad}.
+A la fecha de corte se completaron la revisión de la metodología de medición, con el Capítulo I, y la preparación de la semana 3: los destinos y los servidores públicos quedaron seleccionados y el equipo fijo, preparado. La semana 4 se ejecuta según lo previsto: la medición automática del componente A funciona desde el 24 de noviembre, y su piloto ha permitido ajustar el protocolo antes de fijarlo para la campaña. El componente B, previsto inicialmente con un portátil en tres puntos de uso común, se reformuló el 27 de noviembre al no disponerse de un portátil: se ejecuta en el mismo equipo fijo, con un adaptador inalámbrico USB (Sección~\ref{sec:metodologia_desarrollo}). Por ello, la delimitación del punto inalámbrico queda pendiente y se realiza en el piloto del componente B, el 30 de noviembre. El calendario de la campaña se mantiene entre el 1 y el 19 de diciembre de 2026; la condición para cumplirlo en el componente B es que el adaptador funcione con el controlador del sistema y que el área responsable de la infraestructura admita la conexión simultánea del equipo a las dos redes: \porcompletar{resultado de la instalación del 30/11 y respuesta del área}.
 
 \subsection{Presupuesto}
 
@@ -156,11 +158,9 @@ El presupuesto responde a una condición del alcance: el trabajo no adquiere equ
     \hline
     \textbf{Rubro} & \textbf{Recurso} & \textbf{Valor de referencia (USD)} & \textbf{Desembolso (USD)} \\
     \hline
-    Hardware & Equipo fijo con acceso cableado para el componente A (equipo de la institución, uso autorizado) & Institucional & 0,00 \\
+    Hardware & Equipo fijo para los componentes A y B (equipo de la institución, uso autorizado) & Institucional & 0,00 \\
     \hline
-    Hardware & Portátil con Wi-Fi para el componente B & \porcompletar{valor; propio o prestado} & 0,00 \\
-    \hline
-    Hardware & Memoria USB para el sistema del portátil y el traslado de los datos & \porcompletar{valor} & \porcompletar{0,00 si es propia} \\
+    Hardware & Adaptador inalámbrico USB para el componente B, \porcompletar{modelo} & \porcompletar{valor} & \porcompletar{valor, o 0,00 si es propio} \\
     \hline
     Software & fping, mtr, tracepath, dig, curl, iperf3, dumpcap, Wireshark, tshark, iw, Python (pandas, SciPy, matplotlib), Ubuntu, \TeX{} Live y Git & 0,00 (código abierto) & 0,00 \\
     \hline
@@ -170,7 +170,7 @@ El presupuesto responde a una condición del alcance: el trabajo no adquiere equ
     \hline
     Recursos humanos & Docente tutor & Institucional & 0,00 \\
     \hline
-    Otros & Transporte a la institución para las visitas e impresión del informe & \porcompletar{valor} & \porcompletar{valor} \\
+    Otros & Impresión del informe & \porcompletar{valor} & \porcompletar{valor} \\
     \hline
     \multicolumn{2}{|r|}{\textbf{Total}} & \porcompletar{suma} & \porcompletar{suma} \\
     \hline
