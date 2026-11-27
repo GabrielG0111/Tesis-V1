@@ -8,8 +8,8 @@
 </div>
 <x-shape kind="arrow-right" style="width:64px; height:32px; background:#4A5663; flex-shrink:0;"></x-shape>
 <div class="col" style="width:360px; flex-shrink:0; gap:16px;">
-<div class="card card-azul entra" style="padding:20px 24px; gap:4px; --i:1;"><p class="etiqueta" style="color:#1D5F9E;">A · Cable</p><p class="chico">1 Gbit/s, dúplex completo</p></div>
-<div class="card card-naranja entra" style="padding:20px 24px; gap:4px; --i:2;"><p class="etiqueta">B · Wi-Fi</p><p class="chico">Adaptador USB, desde el 30/11</p></div>
+<div class="card card-azul entra" style="padding:20px 24px; gap:4px; --i:1;"><p class="etiqueta" style="color:#1D5F9E;">A · Cable (punto C)</p><p class="chico">1 Gbit/s, dúplex completo</p></div>
+<div class="card card-naranja entra" style="padding:20px 24px; gap:4px; --i:2;"><p class="etiqueta">B · Wi-Fi (punto W)</p><p class="chico">Adaptador USB, red de estudiantes</p></div>
 </div>
 <x-shape kind="arrow-right" style="width:64px; height:32px; background:#4A5663; flex-shrink:0;"></x-shape>
 <div class="card entra" style="flex:1; --i:3;">
@@ -27,9 +27,9 @@
 <tr><td>Sesiones</td><td>A la hora en punto: 12 por día hábil</td><td>A la media hora: 10 por día hábil</td></tr>
 <tr><td>iperf3</td><td>07:00, 10:00, 14:00 y 17:00</td><td>07:30, 10:30, 14:30 y 17:30</td></tr>
 <tr><td>Monitoreo</td><td>1 sonda/s, de 07:00 a 12:00 y de 14:00 a 19:00</td><td>Igual, más una lectura de iw por segundo</td></tr>
-<tr><td>Inicio</td><td>24/11/2026 (piloto)</td><td>30/11/2026</td></tr>
+<tr><td>Muestra</td><td>≈ 170 sesiones y ≈ 140 h de monitoreo</td><td>≈ 140 sesiones y ≈ 140 h, desde el 30/11</td></tr>
 </table>
-<p class="nota entra" style="margin-top:24px; --i:6;">Esquema ilustrativo, no a escala. Mismo equipo, mismos destinos y misma hora: la diferencia entre A y B estima el aporte del acceso inalámbrico.</p>
+<p class="nota entra" style="margin-top:24px; --i:6;">Esquema ilustrativo, no a escala. Mismo equipo, mismos destinos y mismo segundo: la diferencia entre A y B, tanda a tanda de 5 min, estima el aporte del acceso inalámbrico. Con un solo punto inalámbrico, los resultados describen el Wi-Fi en ese punto.</p>
 <div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
-<aside>El diseño tiene dos componentes con los mismos instrumentos. El A mide por cable, de forma automática, todas las horas de los días hábiles. El B mide por Wi-Fi con un adaptador USB en el mismo equipo, a la media hora, para que las pruebas de iperf3 nunca coincidan. Como salen del mismo equipo, hacia los mismos destinos y a la vez, la diferencia entre los dos es lo que añade el acceso inalámbrico. Las unidades de análisis son la sesión y el intervalo de monitoreo.</aside>
+<aside>El diseño tiene dos componentes con los mismos instrumentos. El A mide por cable, de forma automática, todas las horas de los días hábiles. El B mide por Wi-Fi con un adaptador USB en el mismo equipo, a la media hora, para que las pruebas de iperf3 nunca coincidan. El B estaba previsto con un portátil en tres puntos; al no disponer de uno, se trasladó al equipo fijo. Se pierde la comparación entre lugares de señal distinta, pero se gana operación desatendida, muchas más observaciones y un control exacto: mismo equipo, mismos destinos, mismo segundo. Por eso los resultados del Wi-Fi describen ese punto y no toda la institución. Las unidades de análisis son la sesión, el intervalo de monitoreo y, para emparejar los dos accesos, la tanda de cinco minutos.</aside>
 </section>

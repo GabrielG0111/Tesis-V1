@@ -18,7 +18,7 @@ La versión en línea, para presentar desde el navegador y editarla, es https://
 
 ## Pendiente
 
-- La diapositiva 8 ya describe el componente B como Wi-Fi con un adaptador USB en el equipo fijo, desde el 30/11/2026. El Capítulo II todavía describe las visitas con portátil: hay que alinearlos.
+- Las diapositivas 8 a 10 y 14 describen el componente B como en los Capítulos I a III: Wi-Fi con un adaptador USB en el equipo fijo (punto W), desde el 30/11/2026. Faltan los datos de la instalación (modelo del adaptador, señal del punto W y Tabla 7) y, al cerrar la campaña, los resultados del Wi-Fi.
 
 ## Cómo actualizarla
 
