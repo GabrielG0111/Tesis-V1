@@ -1,0 +1,98 @@
+MEDICIÓN POR WI-FI EN EL EQUIPO FIJO — TFG TEMA 1 (kit v1.6, 27/11/2026)
+========================================================================
+
+QUÉ ES
+------
+Componente B del Capítulo II: el mismo equipo fijo mide también por Wi-Fi,
+con un adaptador USB, a la par del cable (componente A). Las dos mediciones
+salen del mismo equipo, hacia los mismos destinos y al mismo tiempo: la
+diferencia entre ellas es lo que añade el acceso inalámbrico.
+
+  medir.py --interfaz wifi     sesión de medición por la interfaz Wi-Fi
+  monitor.py --interfaz wifi   monitoreo continuo por Wi-Fi + iw cada segundo
+  wifi_fijo.sh                 revisa, configura, prueba e instala (ver
+                               GUIA_WIFI_FIJO.md en el repositorio)
+
+Sin --interfaz, medir.py y monitor.py hacen exactamente lo mismo que la v1.5
+(mismos comandos y mismos datos): el componente A no cambia.
+
+
+PROGRAMACIÓN (lunes a viernes)
+------------------------------
+  Cable:  sesión a las en punto, 07:00-12:00 y 14:00-19:00 (12 por día);
+          iperf3 a las 07:00, 10:00, 14:00 y 17:00.
+  Wi-Fi:  sesión a la media hora, 07:30-11:30 y 14:30-18:30 (10 por día);
+          iperf3 a las 07:30, 10:30, 14:30 y 17:30.
+  Los dos: monitoreo continuo de 07:00 a 12:00 y de 14:00 a 19:00.
+Así los iperf3 del cable y del Wi-Fi nunca coinciden. Si una sesión por cable
+siguiera en curso cuando le toca el iperf3 al Wi-Fi, este espera hasta 10 min;
+si no termina, omite el iperf3 y lo anota en pasos_con_error.
+
+Temporizadores (en ~/.config/systemd/user/): tfg-medicion-wifi,
+tfg-monitoreo-wifi y tfg-monitoreo-wifi-reanudar (tras un corte de luz).
+  Ver las próximas ejecuciones:  systemctl --user list-timers 'tfg-*'
+  Ver la última sesión Wi-Fi:    journalctl --user -u tfg-medicion-wifi -n 60 --no-pager
+  Resumen rápido:                bash ~/TFG/wifi_fijo.sh estado
+  Pausar solo el Wi-Fi:  systemctl --user stop tfg-medicion-wifi.timer tfg-monitoreo-wifi.timer
+
+
+CÓMO SALE CADA PRUEBA POR EL WI-FI
+----------------------------------
+El cable sigue siendo el camino normal del equipo. wifi_fijo.sh configurar
+deja la conexión Wi-Fi así:
+  - sus rutas van a una tabla aparte (200), no a la principal: si se cae el
+    cable, el componente A no pasa al Wi-Fi sin que nadie lo note;
+  - dos reglas mandan a esa tabla lo que sale con la IP del Wi-Fi o atado a
+    la interfaz;
+  - el resto del equipo no usa los DNS del Wi-Fi, y el Wi-Fi no tiene IPv6;
+  - ahorro de energía desactivado (criterio CV-1) y reconexión automática.
+Cada herramienta se ata a la interfaz: fping, ping y mtr con -I; curl con
+--interface; iperf3 con --bind-dev; dig con -b (la IP del Wi-Fi); dumpcap
+captura en la interfaz Wi-Fi.
+
+Diferencias con la sesión por cable (a tener en cuenta en el análisis):
+  - mtu.csv: pmtu_tracepath queda vacío. tracepath no permite elegir la
+    interfaz y saldría por el cable; la MTU se mide solo con ping DF.
+  - dns.csv: no está el servidor "sistema" (127.0.0.53 consulta por el
+    cable). Se miden los DNS que ofrece la red Wi-Fi (servidores_dns en
+    sesiones.csv, tomados de la concesión DHCP) y los servidores_extra.
+  - web.csv: el nombre de cada página se resuelve antes con el DNS del
+    sistema, igual que en el cable (mismo servidor web), y curl se conecta
+    por el Wi-Fi. Por eso t_dns_ms es ~0: el tiempo de DNS por Wi-Fi está en
+    dns.csv. Comparar con el cable t_tcp, t_tls, t_espera y t_total − t_dns.
+  - gateway y dns_red son los de la red Wi-Fi, no los del cable.
+  - Si un destino interno responde por cable y no por Wi-Fi (100 % de
+    pérdida en todo el bloque), lo más probable es que la red Wi-Fi no tenga
+    acceso a él: es un hallazgo de segmentación, no una pérdida.
+
+
+DÓNDE QUEDAN LOS DATOS (~/TFG/datos_wifi/)
+------------------------------------------
+Las mismas tablas que datos/ (sesiones, ping, ping_crudo, mtr_saltos, mtu,
+dns, web, iperf3, wifi, monitoreo_resumen, monitoreo_bloques, capturas/,
+crudo/, monitoreo/). En sesiones.csv: tipo_acceso = wifi y nota =
+automatica. Los bloques de monitoreo tienen el mismo nombre que los del cable
+(p. ej. 20261201-0700-mañana): así se emparejan.
+Además:
+  iw/<bloque>.csv       una lectura de iw por segundo durante el bloque:
+                        bssid, frecuencia_mhz, senal_dbm, senal_media_dbm,
+                        ruido_dbm, tx_tasa_mbps, tx_mcs, tx_nss, ancho_mhz,
+                        rx_tasa_mbps, contadores tx_paquetes, tx_reintentos y
+                        tx_fallidos, canal_activo_ms y canal_ocupado_ms
+                        (contadores del canal en uso) y ahorro_energia.
+  monitoreo_wifi.csv    una fila cada 5 minutos, alineada con
+                        monitoreo_resumen.csv (misma inicio_intervalo):
+                        rssi_mediana_dbm (y mínimo y máximo), ruido, snr_db,
+                        mcs_moda, ancho_canal_mhz, tasa_tx_mediana_mbps,
+                        reintentos_pct (reintentos / tramas, Ecuación 3),
+                        ocupacion_canal_pct (tiempo ocupado / activo,
+                        Ecuación 4), bssids_distintos (más de 1 = cambió de
+                        punto de acceso, criterio CV-3) y ahorro_energia.
+  verificacion/<fecha>/ salida de wifi_fijo.sh verificar (Tabla 7).
+  pruebas/<fecha>/      salida de wifi_fijo.sh probar. NO son datos de la
+                        campaña: no usarlos en el análisis.
+Todo se copia a Google Drive con el resto de ~/TFG (12:30 y 19:30).
+
+Nota sobre la ocupación del canal: algunos controladores acumulan los tiempos
+del canal y otros los reinician en cada lectura. monitor.py lo detecta: si
+casi siempre crecen, usa los incrementos; si no, suma las lecturas.

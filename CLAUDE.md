@@ -23,16 +23,19 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 |---|---|
 | `Escrito/Ingenieria_Tecnologias_Informacion/` | Tesis en LaTeX (plantilla `uti_tfm.sty`). Se compila desde esa carpeta con `latexmk -xelatex main.tex` (Century Gothic) o `latexmk -pdf main.tex`. `main.pdf` sí se versiona. |
 | `Práctica/campana/` | Kit del protocolo original para portátil (`sesion.sh`, `procesar.py`). En el diseño mixto solo se usan `muestreo_iw.sh` y los modos `verificar` y `estabilidad` de `procesar.py`, siempre a través de `visita_wifi.sh`. |
-| `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II, con dos componentes. El componente A es el equipo fijo de la institución, por cable, que **mide de verdad** desde el 24/11/2026 con `medir.py` y `monitor.py` (v1.5). El componente B son visitas con un portátil Wi-Fi mediante `visita_wifi.sh`; el paso a paso está en `GUIA_WIFI.md`. Lee también su `README.md` y su `LEEME.txt`. |
+| `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II, con dos componentes en el mismo equipo fijo de la institución. El componente A, por cable, **mide de verdad** desde el 24/11/2026 con `medir.py` y `monitor.py`. El componente B, por Wi-Fi con un adaptador USB, usa los mismos scripts con `--interfaz wifi` (v1.6); se instala con `wifi_fijo.sh` siguiendo `GUIA_WIFI_FIJO.md`. Lee también su `README.md`, `LEEME.txt` y `LEEME_WIFI.txt`. `visita_wifi.sh` (`GUIA_WIFI.md`) queda solo para un portátil: **nunca lo ejecutes en el equipo fijo**, porque sobrescribiría `~/TFG`. |
 | `Práctica/simulador_3d/` | Simulador 3D con datos **sintéticos**. `simulador.html` se abre con doble clic. No es insumo de resultados. |
 
 **Diseño mixto (Capítulo II, reescrito el 26/11/2026):**
 
 - **Componente A:** el equipo fijo, por cable. Hace 12 sesiones por día hábil (4 con iperf3) y monitoreo continuo a 1 sonda por segundo durante cada franja (07–12 h y 14–19 h).
-- **Componente B:** visitas de 30 min con un portátil Wi-Fi a los puntos P1, P2 y P3, clasificados por la RSSI mediana. Son al menos 5 visitas por punto y franja, unas 30 en total, con los mismos `medir.py` y `monitor.py` más `iw` cada segundo.
-- **Control y unidades:** el equipo fijo es el control simultáneo de cada visita. Las unidades de análisis son la sesión y el intervalo de monitoreo.
-- **Fechas:** piloto A del 24 al 30/11; piloto B al inicio de la semana 5; campaña del 01 al 19/12/2026.
-- **Kit listo para el portátil:** en la computadora de la casa está en `~/TFG-kit-wifi`, fuera del repositorio porque incluye el `configuracion.toml` real.
+- **Componente B (cambio del 27/11/2026):** Gabriel no tiene portátil. El Wi-Fi se mide con un **adaptador USB en el mismo equipo fijo**, de forma automática:
+  - una sesión a la media hora (07:30–11:30 y 14:30–18:30), con iperf3 a las 07:30, 10:30, 14:30 y 17:30;
+  - monitoreo continuo en las mismas franjas que el cable, con `iw` cada segundo.
+  Es un solo punto (la oficina) en lugar de P1–P3, pero emparejado con el cable al segundo: mismo equipo, mismos destinos, mismo momento. **El Capítulo II todavía describe la versión con portátil:** hay que reescribir el componente B cuando el adaptador funcione, con la salida de `wifi_fijo.sh verificar` para la Tabla 7.
+- **Control y unidades:** el cable es el control simultáneo del Wi-Fi. Las unidades de análisis son la sesión y el intervalo de monitoreo de 5 min.
+- **Fechas:** piloto A del 24 al 30/11; piloto B en cuanto se instale el adaptador; campaña del 01 al 19/12/2026.
+- **Cómo sale el Wi-Fi sin tocar el cable:** `wifi_fijo.sh configurar` pone las rutas del Wi-Fi en la tabla 200, con reglas por IP de origen y por interfaz. También le quita los DNS automáticos y el IPv6. Cada herramienta se ata a la interfaz. Por cable, la v1.6 ejecuta los mismos comandos que la v1.5 (comprobado con herramientas simuladas).
 
 ## Los datos de la campaña (NO están en el repositorio)
 
@@ -59,18 +62,20 @@ rclone copy gdrive:TFG-mediciones ~/TFG-mediciones --exclude "respaldos/**" -v -
 ```
 (En Windows: `$HOME\TFG-mediciones`.) Usa siempre `copy` de Drive hacia el equipo. **Nunca** subas a `gdrive:TFG-mediciones` ni uses `sync` desde otra computadora.
 
-Los archivos quedan en `~/TFG-mediciones/datos/`:
+Los archivos quedan en `~/TFG-mediciones/datos/` (cable) y, desde que se instale el adaptador, en `~/TFG-mediciones/datos_wifi/` (Wi-Fi, mismas tablas):
 - CSV (UTF-8, una fila por medición): `sesiones`, `ping`, `ping_crudo`, `mtr_saltos`, `mtu`, `dns`, `web`, `iperf3`, `wifi`, `monitoreo_resumen`, `monitoreo_bloques`.
 - Monitoreo segundo a segundo: `monitoreo/<bloque>.csv`.
 - Capturas: `capturas/*.pcapng`.
 - Salidas crudas por sesión: `crudo/<sesión>/`, con los JSON de iperf3.
 
-El significado de cada columna está en `LEEME.txt`.
+- Solo Wi-Fi: `monitoreo_wifi.csv` (indicadores de `iw` cada 5 min) e `iw/<bloque>.csv` (una lectura por segundo).
+
+El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_WIFI.txt`.
 
 ## Precauciones para el análisis
 
 - **Pérdidas:** un `rtt_ms` vacío es una sonda perdida. Nunca la rellenes ni la imputes (nada de mediana ni de interpolar): cuenta como pérdida.
-- **Sesiones válidas:** usa solo las de `nota = "automatica"` (componente A) y `nota = "visita"` (componente B, `tipo_acceso = wifi`). Las de `nota = "piloto"` son de validación del procedimiento. Los datos del 24 al 30/11 son la **campaña piloto**: no entran en la línea base, que empieza el 01/12. Una sesión que no aparece en `sesiones.csv` quedó cortada a medias: descártala en todas las tablas.
+- **Sesiones válidas:** usa solo las de `nota = "automatica"`, en `datos/` para el componente A y en `datos_wifi/` para el B (`tipo_acceso = wifi`). Las carpetas `datos_wifi/pruebas/` y `datos_wifi/verificacion/` no son datos de la campaña. Las de `nota = "piloto"` son de validación del procedimiento. Los datos del 24 al 30/11 son la **campaña piloto**: no entran en la línea base, que empieza el 01/12. Una sesión que no aparece en `sesiones.csv` quedó cortada a medias: descártala en todas las tablas.
 - **SGA, del 24/11 11:00 al 25/11 13:41:** se midió por su IP pública, que no responde al ping. Su 100 % de pérdida en ping y monitoreo en ese tramo es **falso**: exclúyelo. Desde la v1.4 se usa una IP fija (columnas `ping.ip` y `web.ip_forzada`).
 - **IP pública nueva del SGA:** desde la sesión del 25/11 a las 19:00, los DNS `<DNS-A>`, `<DNS-B>` y los públicos devuelven `<SGA-PUBLICA-2>` en vez de `<SGA-PUBLICA>` (que sigue respondiendo). Desde el 27/11 a las 08:00 la web del SGA se mide por las tres IP (`web.ip_forzada`). Antes de esa hora, el camino real de quien usaba esos DNS lo indica `dns.ips_respuesta`.
 - **Aviso "tráfico ajeno alto":** en las sesiones con iperf3 de `version_script` 1.3 o 1.4 es **falso** (un error de cuenta corregido en la v1.5). Ignóralo.
@@ -81,18 +86,27 @@ El significado de cada columna está en `LEEME.txt`.
   - DNS dividido para el SGA.
   - El firewall intercepta el TLS de `www.youtube.com` (curl falla con el error 60).
   - El segmento del SGA tiene más retardo y jitter que el resto de la red interna.
+- **Diferencias de la sesión Wi-Fi** (detalle en `LEEME_WIFI.txt`):
+  - `pmtu_tracepath` queda vacío: `tracepath` no se puede atar a una interfaz.
+  - `dns.csv` no tiene el servidor «sistema»; mide los DNS de la red Wi-Fi.
+  - En `web.csv`, `t_dns_ms` ≈ 0: el nombre se resuelve antes, igual que en el cable. Compara t_tcp, t_tls, t_espera y t_total − t_dns.
+  - Un destino interno con 100 % de pérdida en todo un bloque Wi-Fi seguramente no es alcanzable desde esa red (segmentación).
+  - El criterio CV-8 (±5 s de cualquier iperf3) se aplica cruzado: los iperf3 del Wi-Fi afectan al monitoreo del cable y al revés.
 - **Capturas en Ubuntu:** el perfil AppArmor de `tshark` solo le deja leer archivos en `/tmp`. Copia el `.pcapng` a `/tmp` antes de analizarlo con tshark (Wireshark gráfico no tiene esa limitación).
 - **Datos sintéticos:** nunca mezcles los datos del simulador 3D con los reales.
 
 ## Privacidad del repositorio
 
 - El repositorio es **privado**: solo Gabriel y sus tutores, que son colaboradores.
-- Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`.
+- Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`, `<SGA-PUBLICA-2>`.
 - Los resultados ya procesados (tablas resumen y figuras) sí se pueden versionar.
 
-## Pendientes conocidos (al 26/11/2026)
+## Pendientes conocidos (al 27/11/2026)
 
-- **Mediciones Wi-Fi (componente B):** faltan. Hace falta un portátil con Ubuntu 24.04 o posterior; seguir `Práctica/medicion_automatica/GUIA_WIFI.md`.
+- **Mediciones Wi-Fi (componente B):** faltan. Hay que instalar el adaptador en el equipo fijo siguiendo `Práctica/medicion_automatica/GUIA_WIFI_FIJO.md` (entre las 12:05 y las 13:55). Falta además:
+  - el permiso de TI para conectar el equipo al cable y al Wi-Fi a la vez;
+  - la Tabla 7 (con `wifi_fijo.sh verificar`);
+  - reescribir el componente B del Capítulo II y las figuras 8 a 10.
 - **Cortes del segmento del SGA:** DNS-C y el SGA se cortaron a la vez el 25/11 a las 17:56:57 (41 s) y el 26/11 a las 10:37:54 (33 s). Ver si se repiten.
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);

@@ -10,13 +10,15 @@ Son una implementación distinta del kit de [`../campana/`](../campana/) (`sesio
 | `monitor.py` | Ping continuo, 1 sonda por segundo a 8 destinos, durante cada bloque de 5 h. Calcula percentil 99,9, IPDV y pérdidas (ITU-T Y.1541). `--reanudar` continúa el bloque tras un corte de luz y `--resumir-crudo` cierra un bloque cortado. |
 | `configuracion.ejemplo.toml` | Plantilla de la configuración. La real (`configuracion.toml`) no se versiona. |
 | `LEEME.txt` | Manual completo y notas de la campaña, con las IP internas seudonimizadas. |
-| `visita_wifi.sh` | Componente B (Wi-Fi): visitas de 30 min con un portátil, con los mismos `medir.py` y `monitor.py` y el muestreo de `iw` por segundo del kit de campaña. Paso a paso en [`GUIA_WIFI.md`](GUIA_WIFI.md). |
+| `wifi_fijo.sh` | Componente B (Wi-Fi) en el mismo equipo fijo, con un adaptador USB: revisa el adaptador, configura la red para que no afecte al cable, completa la Tabla 7, hace una prueba e instala los temporizadores Wi-Fi. Paso a paso en [`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md). |
+| `LEEME_WIFI.txt` | Manual del modo Wi-Fi: programación, cómo sale cada prueba por el adaptador, diferencias con la sesión por cable y archivos de `datos_wifi/`. |
+| `visita_wifi.sh` | Alternativa para un portátil: visitas de 30 min a otros puntos ([`GUIA_WIFI.md`](GUIA_WIFI.md)). No se usa en el equipo fijo y se niega a funcionar allí. |
 | `systemd/` | Temporizadores de usuario (ver abajo). |
 
 ## Dos componentes (Capítulo II)
 
 - **Componente A, acceso cableado:** este equipo fijo mide solo, con la programación de abajo.
-- **Componente B, acceso inalámbrico:** un portátil hace visitas de 30 min a los puntos P1, P2 y P3 con `visita_wifi.sh`. Como el equipo fijo mide a la vez, cada visita tiene un control por cable simultáneo.
+- **Componente B, acceso inalámbrico (desde la v1.6):** el mismo equipo mide también por Wi-Fi con un adaptador USB. Usa `medir.py --interfaz wifi` y `monitor.py --interfaz wifi`, que atan cada herramienta a la interfaz inalámbrica y guardan en `datos_wifi/`. Sin `--interfaz`, los dos scripts hacen lo mismo que en la v1.5.
 
 ## Programación (lunes a viernes)
 
@@ -26,6 +28,11 @@ Son una implementación distinta del kit de [`../campana/`](../campana/) (`sesio
 | `tfg-monitoreo` | 07:00 y 14:00, durante 300 min | `monitor.py` |
 | `tfg-monitoreo-reanudar` | 2 min después de encender el equipo | `monitor.py --reanudar` |
 | `tfg-respaldo` | 12:30 y 19:30, nunca dentro de un bloque | copia de `~/TFG` a Google Drive con rclone |
+| `tfg-medicion-wifi` | A la media hora, de 07:30 a 11:30 y de 14:30 a 18:30 | `medir.py --interfaz wifi --nota automatica` (iperf3 a las 07:30, 10:30, 14:30 y 17:30) |
+| `tfg-monitoreo-wifi` | 07:00 y 14:00, durante 300 min | `monitor.py --interfaz wifi`, con `iw` cada segundo |
+| `tfg-monitoreo-wifi-reanudar` | 2 min después de encender el equipo | `monitor.py --interfaz wifi --reanudar` |
+
+Los temporizadores Wi-Fi los instala `wifi_fijo.sh instalar`. Los iperf3 del cable (en punto) y del Wi-Fi (a la media hora) nunca coinciden.
 
 ## Datos
 
@@ -33,6 +40,7 @@ Los datos no se versionan, por su tamaño y porque contienen direcciones interna
 
 - Tablas CSV (UTF-8): `sesiones`, `ping`, `ping_crudo`, `mtr_saltos`, `mtu`, `dns`, `web`, `iperf3`, `wifi`, `monitoreo_resumen`, `monitoreo_bloques`.
 - Archivos crudos: `monitoreo/<bloque>.csv`, `capturas/*.pcapng` y `crudo/<sesión>/`, con los JSON de iperf3 y las salidas de cada herramienta.
+- Wi-Fi (desde la v1.6): las mismas tablas en `~/TFG/datos_wifi/`, más `monitoreo_wifi.csv` (indicadores de `iw` cada 5 min) e `iw/<bloque>.csv` (una lectura por segundo). Detalle en `LEEME_WIFI.txt`.
 
 ## Instalación en un equipo nuevo (Ubuntu)
 
@@ -54,3 +62,4 @@ Para la copia en Google Drive, vincular primero la cuenta (`rclone config create
 - **1.3** (24/11/2026): iperf3 según la RFC 6349 y monitoreo continuo.
 - **1.4** (25/11/2026): el monitoreo se reanuda tras un reinicio; IP fija para el SGA por el DNS dividido; iperf3 reintenta cuando el servidor corta sin enviar datos.
 - **1.5** (26/11/2026): se reparan los archivos que deja dañados un corte de luz y cada escritura se fuerza a disco; iperf3 también reintenta los fallos al arrancar; se corrige el aviso falso de "tráfico ajeno" en las sesiones con iperf3.
+- **1.6** (27/11/2026): modo Wi-Fi (`--interfaz`) para el componente B en el mismo equipo, con `iw` cada segundo en el monitoreo (`iw/<bloque>.csv` y `monitoreo_wifi.csv`) y `wifi_fijo.sh`. Por cable no cambia nada: los mismos comandos y los mismos datos que la v1.5, comprobado con herramientas simuladas.

@@ -1,0 +1,11 @@
+[Unit]
+Description=TFG Tema 1 - mediciones por Wi-Fi a la media hora (entre las del cable), lunes a viernes, 07:30-11:30 y 14:30-18:30
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 07..11:30:00
+OnCalendar=Mon..Fri *-*-* 14..18:30:00
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -16,6 +16,13 @@ Pasos, con ráfagas cortas y pausas entre pruebas:
 Cada resultado se agrega como fila a un CSV en la carpeta de datos. Las
 salidas originales de cada herramienta quedan en datos/crudo/<sesion>/.
 Solo se observa el tráfico del propio equipo; no se escanea la red.
+
+Modo Wi-Fi (componente B en el mismo equipo fijo, desde la v1.6):
+  python3 medir.py --interfaz wifi
+ata cada herramienta a la interfaz inalámbrica (fping/ping/mtr -I, curl
+--interface, iperf3 --bind-dev, dig -b) y guarda en datos_wifi/. Sin
+--interfaz, la sesión es idéntica a la de la v1.5 (componente A, por cable).
+La configuración de red que necesita la deja wifi_fijo.sh configurar.
 """
 
 import argparse
@@ -36,8 +43,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "1.5"
+VERSION = "1.6"
 BASE = Path(__file__).resolve().parent
+# Interfaz a la que se atan todas las herramientas (modo Wi-Fi). None = por
+# cable, como hasta la v1.5: cada herramienta sale por la ruta por defecto.
+ATAR = None
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 COLUMNAS = {
@@ -87,6 +97,14 @@ COLUMNAS = {
         "senal_media_dbm", "ruido_dbm", "snr_db", "tx_bitrate_mbps", "tx_mcs",
         "tx_nss", "rx_bitrate_mbps", "rx_mcs", "tx_paquetes_sesion",
         "tx_reintentos_sesion", "tx_fallidos_sesion", "tasa_reintentos_pct", "error",
+    ],
+    # monitor.py en modo Wi-Fi: indicadores de iw cada 5 minutos
+    "monitoreo_wifi": [
+        "bloque_id", "inicio_intervalo", "muestras", "bssid", "bssids_distintos",
+        "frecuencia_mhz", "rssi_mediana_dbm", "rssi_min_dbm", "rssi_max_dbm",
+        "ruido_mediana_dbm", "snr_db", "mcs_moda", "ancho_canal_mhz",
+        "tasa_tx_mediana_mbps", "tx_paquetes", "tx_reintentos", "reintentos_pct",
+        "tx_fallidos", "ocupacion_canal_pct", "ahorro_energia", "error",
     ],
     # monitor.py (ping continuo durante cada bloque horario)
     "monitoreo_resumen": [
@@ -140,6 +158,33 @@ def leer(ruta):
         return Path(ruta).read_text().strip()
     except OSError:
         return None
+
+
+def atar(herramienta, ip=None):
+    """Argumentos para que la herramienta salga por la interfaz ATAR (modo Wi-Fi).
+    Por cable (ATAR = None) no añade nada: el comando es el mismo de la v1.5."""
+    if not ATAR:
+        return []
+    if herramienta in ("fping", "ping", "mtr"):
+        return ["-I", ATAR]
+    if herramienta == "curl":
+        return ["--interface", f"if!{ATAR}"]
+    if herramienta == "iperf3":
+        return ["--bind-dev", ATAR]
+    if herramienta == "dig":  # dig no se ata a una interfaz: usa la IP de origen y la regla de origen
+        return ["-b", ip] if ip else []
+    return []
+
+
+def interfaz_wifi(pedida="wifi"):
+    """'wifi' = la primera interfaz inalámbrica del equipo; si no, el nombre dado."""
+    if pedida != "wifi":
+        if not Path(f"/sys/class/net/{pedida}").exists():
+            raise RuntimeError(f"no existe la interfaz {pedida}")
+        return pedida
+    for d in sorted(Path("/sys/class/net").glob("*/wireless")):
+        return d.parent.name
+    raise RuntimeError("no hay interfaz Wi-Fi: ¿está conectado el adaptador USB?")
 
 
 def entero(texto):
@@ -312,21 +357,51 @@ def contadores(iface):
     return {k: entero(leer(base + k)) or 0 for k in claves}
 
 
+def ruta_wifi(iface, origen=None):
+    """Ruta hacia Internet por la interfaz Wi-Fi (ip route get ... oif): (gateway, dev).
+    Con 'origen', la que toma un paquete con esa IP de origen (sirve para dig -b)."""
+    cmd = ["ip", "-j", "route", "get", "1.1.1.1"] + (["from", origen] if origen else ["oif", iface])
+    _, out, _ = ejecutar(cmd, 5)
+    try:
+        r = json.loads(out)[0]
+    except (ValueError, IndexError):
+        return None, None
+    return r.get("gateway"), r.get("dev")
+
+
+def dns_wifi(iface):
+    """DNS que ofrece la red Wi-Fi. wifi_fijo.sh configura la conexión para que el
+    sistema no los use (ignore-auto-dns), así que se leen de la concesión DHCP."""
+    _, out, _ = ejecutar(["nmcli", "-t", "-f", "DHCP4", "device", "show", iface], 5)
+    m = re.search(r"domain_name_servers\s*=\s*([0-9. ]+)", out)
+    if m:
+        return m.group(1).split()
+    _, out, _ = ejecutar(["resolvectl", "dns", iface], 5)
+    return [t for t in out.split(":", 1)[-1].split() if re.match(r"^[0-9a-fA-F.:]+$", t)]
+
+
 def contexto(cfg):
     ctx = {}
-    _, out, _ = ejecutar(["ip", "-j", "route", "show", "default"], 5)
-    try:
-        rutas = json.loads(out)
-    except ValueError:
-        rutas = []
-    pedida = cfg["sesion"].get("interfaz", "auto")
-    if pedida != "auto":
-        rutas = [r for r in rutas if r.get("dev") == pedida] or [{"dev": pedida}]
-    if not rutas:
-        raise RuntimeError("no hay ruta por defecto: ¿está conectado el cable o el WiFi?")
-    iface = rutas[0].get("dev")
-    ctx["interfaz"] = iface
-    ctx["gateway"] = rutas[0].get("gateway")
+    if ATAR:  # modo Wi-Fi: la ruta por defecto es la del cable; se usa la de la interfaz
+        iface = ATAR
+        ctx["interfaz"] = iface
+        ctx["gateway"], dev = ruta_wifi(iface)
+        if dev != iface:
+            ctx["gateway"] = None
+    else:
+        _, out, _ = ejecutar(["ip", "-j", "route", "show", "default"], 5)
+        try:
+            rutas = json.loads(out)
+        except ValueError:
+            rutas = []
+        pedida = cfg["sesion"].get("interfaz", "auto")
+        if pedida != "auto":
+            rutas = [r for r in rutas if r.get("dev") == pedida] or [{"dev": pedida}]
+        if not rutas:
+            raise RuntimeError("no hay ruta por defecto: ¿está conectado el cable o el WiFi?")
+        iface = rutas[0].get("dev")
+        ctx["interfaz"] = iface
+        ctx["gateway"] = rutas[0].get("gateway")
 
     _, out, _ = ejecutar(["ip", "-j", "-4", "addr", "show", "dev", iface], 5)
     try:
@@ -334,8 +409,14 @@ def contexto(cfg):
     except (ValueError, IndexError, KeyError):
         ctx["ip"] = None
 
-    _, out, _ = ejecutar(["resolvectl", "dns", iface], 5)
-    ctx["dns"] = [t for t in out.split(":", 1)[-1].split() if re.match(r"^[0-9a-fA-F.:]+$", t)]
+    if ATAR:
+        ctx["dns"] = dns_wifi(iface)
+        # dig no puede atarse a la interfaz: sale por Wi-Fi solo si la regla de
+        # origen de wifi_fijo.sh configurar está puesta.
+        ctx["origen_ok"] = bool(ctx["ip"]) and ruta_wifi(iface, ctx["ip"])[1] == iface
+    else:
+        _, out, _ = ejecutar(["resolvectl", "dns", iface], 5)
+        ctx["dns"] = [t for t in out.split(":", 1)[-1].split() if re.match(r"^[0-9a-fA-F.:]+$", t)]
 
     ctx["wifi"] = Path(f"/sys/class/net/{iface}/wireless").exists()
     ctx["velocidad"] = entero(leer(f"/sys/class/net/{iface}/speed"))
@@ -359,7 +440,7 @@ def medir_ping(destinos, cfg, d):
     unicas = sorted({ip for ip in ips.values() if ip})
     resultados = {}
     if unicas:
-        cmd = ["fping", "-q", "-C", str(n), "-p", str(periodo)] + unicas
+        cmd = ["fping", "-q", "-C", str(n), "-p", str(periodo)] + atar("fping") + unicas
         _, out, err = ejecutar(cmd, n * periodo / 1000 + 60, d.crudo / "fping.txt")
         resultados = {k: v for k, v in analizar_fping(out + err).items() if len(v) == n}
 
@@ -388,7 +469,8 @@ def medir_mtr(cfg, d):
     ciclos = int(cfg["mtr"]["ciclos"])
     filas = []
     for destino in cfg["mtr"]["destinos"]:
-        _, out, err = ejecutar(["mtr", "-n", "--json", "-c", str(ciclos), destino], ciclos * 3 + 60)
+        _, out, err = ejecutar(["mtr", "-n", "--json", "-c", str(ciclos)] + atar("mtr") + [destino],
+                              ciclos * 3 + 60)
         (d.crudo / f"mtr_{nombre_archivo(destino)}.json").write_text(out + err)
         try:
             saltos = json.loads(out)["report"]["hubs"]
@@ -414,13 +496,16 @@ def medir_mtu(cfg, ctx, d):
     crudo = d.crudo / "mtu.txt"
     fila = {"hora": hora(), "destino": destino, "mtu_interfaz": ctx["mtu"]}
 
-    _, out, _ = ejecutar(["tracepath", "-n", "-m", "12", destino], 60, crudo)
-    m = re.search(r"Resume: pmtu (\d+)", out) or re.search(r"pmtu (\d+)", out)
-    fila["pmtu_tracepath"] = int(m.group(1)) if m else None
+    if ATAR:  # tracepath no permite elegir la interfaz: saldría por el cable
+        fila["pmtu_tracepath"] = None
+    else:
+        _, out, _ = ejecutar(["tracepath", "-n", "-m", "12", destino], 60, crudo)
+        m = re.search(r"Resume: pmtu (\d+)", out) or re.search(r"pmtu (\d+)", out)
+        fila["pmtu_tracepath"] = int(m.group(1)) if m else None
 
     def pasa(carga):  # ping con "no fragmentar" de carga + 28 bytes de cabeceras
         _, o, _ = ejecutar(["ping", "-M", "do", "-s", str(carga), "-c", "2", "-i", "0.5",
-                            "-W", "2", "-q", destino], 15, crudo)
+                            "-W", "2", "-q"] + atar("ping") + [destino], 15, crudo)
         r = re.search(r"(\d+) received", o)
         return bool(r and int(r.group(1)) > 0)
 
@@ -447,12 +532,19 @@ def medir_mtu(cfg, ctx, d):
 
 def medir_dns(cfg, ctx, d):
     servidores = [("sistema", None)] + [(s, s) for s in ctx["dns"]]
+    if ATAR:
+        # El DNS "del sistema" (127.0.0.53) consulta por el cable: en modo Wi-Fi se
+        # usan los DNS que ofrece la red Wi-Fi, con la IP de origen de la interfaz.
+        if not ctx.get("origen_ok"):
+            raise RuntimeError("las consultas DNS no saldrían por el Wi-Fi: falta la regla de "
+                               "origen (ejecute wifi_fijo.sh configurar)")
+        servidores = servidores[1:]
     servidores += [(s, s) for s in cfg["dns"].get("servidores_extra", []) if s not in ctx["dns"]]
     filas = []
     for intento in range(1, int(cfg["dns"]["repeticiones"]) + 1):
         for nombre, ip in servidores:
             for dominio in cfg["dns"]["dominios"]:
-                cmd = ["dig"] + ([f"@{ip}"] if ip else []) + [
+                cmd = ["dig"] + atar("dig", ctx["ip"]) + ([f"@{ip}"] if ip else []) + [
                     dominio, "A", "+tries=1", "+time=3", "+noall", "+comments", "+stats", "+answer"]
                 rc, out, err = ejecutar(cmd, 10, d.crudo / "dns.txt")
                 estado = re.search(r"status: (\w+)", out)
@@ -489,9 +581,16 @@ def medir_web(cfg, d):
     for intento in range(1, int(cfg["web"]["repeticiones"]) + 1):
         for url, categoria, ip in paginas_web(cfg):
             cmd = ["curl", "-o", "/dev/null", "-s", "-S", "--max-time", str(tmax), "-w", FORMATO_CURL]
-            if ip:  # conectar a esa IP sin preguntar al DNS (mismo nombre en TLS y HTTP)
+            cmd += atar("curl")
+            destino_ip = ip
+            if ATAR and not ip and not re.match(r"^[0-9.]+$", urlparse(url).hostname or ""):
+                # Modo Wi-Fi: curl preguntaría al DNS del sistema, que sale por el cable. Se
+                # resuelve antes, igual que el cable (mismo servidor), y se conecta por Wi-Fi.
+                # La resolución por Wi-Fi se mide aparte, en dns.csv. t_dns_ms queda en ~0.
+                destino_ip = ip_de(cfg, urlparse(url).hostname)
+            if destino_ip:  # conectar a esa IP sin preguntar al DNS (mismo nombre en TLS y HTTP)
                 u = urlparse(url)
-                cmd += ["--resolve", f"{u.hostname}:{u.port or (443 if u.scheme == 'https' else 80)}:{ip}"]
+                cmd += ["--resolve", f"{u.hostname}:{u.port or (443 if u.scheme == 'https' else 80)}:{destino_ip}"]
             rc, out, err = ejecutar(cmd + [url], tmax + 10, d.crudo / "web.txt")
             fila = {"hora": hora(), "url": url, "categoria": categoria, "intento": intento,
                     "ip_forzada": ip}
@@ -671,7 +770,7 @@ def lanzar_iperf3(base, servidor, puertos, lados, duracion, d, etiqueta, medir_r
         rtts = []
         if medir_rtt:
             sondas = max(1, int(duracion) - 4)
-            _, out, err = ejecutar(["fping", "-q", "-C", str(sondas), "-p", "1000", servidor],
+            _, out, err = ejecutar(["fping", "-q", "-C", str(sondas), "-p", "1000"] + atar("fping") + [servidor],
                                    sondas + 30, d.crudo / f"iperf3_{etiqueta}_rtt.txt")
             rtts = next(iter(analizar_fping(out + err).values()), [])
         for _, _, p, f in procs.values():
@@ -710,13 +809,14 @@ def medir_iperf(cfg, ctx, d):
     srv = c["servidor_tcp"]
     puertos = c.get("puertos_tcp", [5201])
     dur, omit = int(c.get("duracion_s", 30)), int(c.get("omitir_s", 2))
-    base = ["iperf3", "-c", srv, "--json", "--connect-timeout", "5000"]
+    base = ["iperf3", "-c", srv, "--json", "--connect-timeout", "5000"] + atar("iperf3")
     extra = ["-t", str(dur), "-O", str(omit)] + limite
     if c.get("ventana"):
         extra += ["-w", c["ventana"]]
 
     # RTT base (RFC 6349 3.2.1): el mínimo de una serie de sondas sin carga
-    _, out, err = ejecutar(["fping", "-q", "-C", "10", "-p", "500", srv], 30, d.crudo / "iperf3_rtt_base.txt")
+    _, out, err = ejecutar(["fping", "-q", "-C", "10", "-p", "500"] + atar("fping") + [srv], 30,
+                           d.crudo / "iperf3_rtt_base.txt")
     sin_carga = [x for x in next(iter(analizar_fping(out + err).values()), []) if x is not None]
     rtt_base = min(sin_carga) if sin_carga else None
 
@@ -767,7 +867,7 @@ def medir_iperf(cfg, ctx, d):
     srv_u = c.get("servidor_udp")
     if srv_u:
         du = int(c.get("udp_duracion_s", 10))
-        base_u = ["iperf3", "-c", srv_u, "--json", "--connect-timeout", "5000"]
+        base_u = ["iperf3", "-c", srv_u, "--json", "--connect-timeout", "5000"] + atar("iperf3")
         for sentido in c.get("sentidos_udp", ["bajada", "subida"]):
             extra_u = ["-u", "-b", c.get("udp_ancho_banda", "5M"), "-t", str(du)]
             if sentido == "bajada":
@@ -859,6 +959,28 @@ def fila_wifi(iface, ini, fin):
 
 # ---------------------------------------------------------------- principal
 
+def esperar_sesion_cable(max_s=600):
+    """Modo Wi-Fi: si hay una sesión por cable en curso (bloqueo de datos/), espera a
+    que termine, hasta 10 min, para que su iperf3 y el del Wi-Fi no se solapen.
+    Solo prueba el bloqueo y lo suelta en el acto: nunca lo retiene."""
+    ruta = BASE / "datos" / ".bloqueo"
+    if not ruta.exists():
+        return True
+    limite = time.monotonic() + max_s
+    while True:
+        with open(ruta, "a") as f:  # "a": no vaciar el archivo de la otra sesión
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(f, fcntl.LOCK_UN)
+                return True
+            except BlockingIOError:
+                pass
+        if time.monotonic() > limite:
+            return False
+        print("    hay una sesión por cable en curso; se espera a que termine", flush=True)
+        time.sleep(15)
+
+
 def franja_de(cfg, momento):
     for f in cfg["sesion"].get("franjas", []):
         if f["desde"] <= momento.hour < f["hasta"]:
@@ -941,13 +1063,23 @@ def main():
     ap.add_argument("--sin-captura", action="store_true", help="no capturar paquetes")
     ap.add_argument("--con-iperf3", action="store_true", help="hacer iperf3 aunque no sea una hora programada")
     ap.add_argument("--sin-iperf3", action="store_true", help="no hacer iperf3 en esta sesión")
+    ap.add_argument("--interfaz", metavar="IF",
+                    help="modo Wi-Fi: atar todas las pruebas a esta interfaz ('wifi' = la inalámbrica); "
+                         "los datos van a datos_wifi/")
     ap.add_argument("--config", default=str(BASE / "configuracion.toml"))
-    ap.add_argument("--datos", default=str(BASE / "datos"))
+    ap.add_argument("--datos", help="carpeta de datos (por defecto datos/, o datos_wifi/ con --interfaz)")
     args = ap.parse_args()
 
+    global ATAR
+    if args.interfaz:
+        try:
+            ATAR = interfaz_wifi(args.interfaz)
+        except RuntimeError as e:
+            print(f"ERROR: {e}")
+            return 1
     with open(args.config, "rb") as f:
         cfg = tomllib.load(f)
-    carpeta = Path(args.datos)
+    carpeta = Path(args.datos or (BASE / ("datos_wifi" if ATAR else "datos")))
     carpeta.mkdir(parents=True, exist_ok=True)
     bloqueo = open(carpeta / ".bloqueo", "w")
     try:
@@ -959,7 +1091,8 @@ def main():
     inicio = ahora()
     sid = inicio.strftime("%Y%m%d-%H%M%S")
     d = Datos(carpeta, sid)
-    punto = args.punto or cfg["sesion"].get("punto", "sin_nombre")
+    punto = args.punto or (cfg.get("wifi", {}).get("punto", "Oficina-wifi") if ATAR
+                           else cfg["sesion"].get("punto", "sin_nombre"))
     print(f"Sesión {sid} | punto: {punto} | franja: {franja_de(cfg, inicio)}", flush=True)
 
     ctx, ping, dns, web, mtu, iperf, captura, archivo_captura = {}, None, None, None, None, None, None, None
@@ -1003,6 +1136,9 @@ def main():
             print("[7] iperf3: desactivado en la configuración (se omite)")
         elif args.sin_iperf3:
             print("[7] iperf3: omitido por --sin-iperf3")
+        elif ATAR and (args.con_iperf3 or inicio.hour in horas) and not esperar_sesion_cable():
+            ERRORES.append("iperf3: omitido, la sesión por cable seguía en curso después de 10 min")
+            print("[7] iperf3: omitido, la sesión por cable sigue en curso")
         elif args.con_iperf3 or inicio.hour in horas:
             c_ini = contadores(ctx["interfaz"])
             try:
@@ -1034,6 +1170,10 @@ def main():
                 avisos.append("carga de CPU alta")
             if dc["rx_errors"] + dc["tx_errors"] > 0:
                 avisos.append("errores en la interfaz")
+            if ATAR and not ctx.get("gateway"):
+                avisos.append("sin ruta por la interfaz Wi-Fi: ¿desconectada o sin configurar?")
+            if ATAR and wifi_ini is not None and not wifi_ini.get("bssid"):
+                avisos.append("la interfaz Wi-Fi no estaba asociada a un punto de acceso")
             gw = next((f for f in (ping or []) if f["tipo_destino"] == "gateway"), None)
             if gw and (gw.get("perdida_pct") or 0) > 0:
                 avisos.append("pérdida hacia el gateway")

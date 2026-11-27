@@ -1,0 +1,7 @@
+[Unit]
+Description=TFG Tema 1 - sesion de medicion por Wi-Fi en el equipo fijo (~/TFG/medir.py --interfaz wifi)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/TFG/medir.py --interfaz wifi --nota automatica
+TimeoutStartSec=25min

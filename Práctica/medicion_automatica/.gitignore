@@ -2,6 +2,7 @@
 configuracion.toml
 # Datos, copias locales y archivos del equipo de medición: no se versionan
 datos/
+datos_wifi/
 respaldos/
 __pycache__/
 disco-smart.txt

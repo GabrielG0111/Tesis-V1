@@ -281,6 +281,12 @@ respaldar() {
   msg "Copiado a $destino/TFG-wifi/datos ($(du -sh "$destino/TFG-wifi/datos" | cut -f1)). Ya puede retirar la memoria."
 }
 
+if [ -n "${1:-}" ] && systemctl --user is-enabled --quiet tfg-medicion.timer 2>/dev/null; then
+  # En el equipo fijo, preparar sobrescribiría ~/TFG (el kit que mide por cable) y
+  # visita chocaría con su monitoreo. Allí se usa wifi_fijo.sh (GUIA_WIFI_FIJO.md).
+  error "Este es el equipo fijo (tiene los temporizadores del cable). Aquí se usa wifi_fijo.sh: vea GUIA_WIFI_FIJO.md."
+fi
+
 case "${1:-}" in
   preparar)   preparar ;;
   verificar)  verificar ;;

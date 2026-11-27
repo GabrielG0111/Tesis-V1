@@ -17,6 +17,14 @@ Archivos que genera en la carpeta de datos:
 Las sondas se envían en tandas de 5 minutos (fping -C); entre una tanda y la
 siguiente queda un hueco de alrededor de 1 segundo sin sondas.
 
+Modo Wi-Fi (componente B en el mismo equipo fijo, desde la v1.6):
+  python3 monitor.py --interfaz wifi
+ata las sondas a la interfaz inalámbrica (fping -I) y guarda en datos_wifi/.
+Además lee cada segundo los indicadores de iw (señal, tasa, reintentos,
+ocupación del canal y ahorro de energía):
+  iw/<bloque>.csv           una fila por segundo
+  monitoreo_wifi.csv        una fila cada 5 minutos, alineada con monitoreo_resumen
+
 Si el equipo se apaga de golpe (corte de luz), el bloque queda sin resumen:
   python3 monitor.py --resumir-crudo datos/monitoreo/<bloque>.csv
 lo calcula a partir del archivo crudo (antes quita los bytes nulos que un corte
@@ -29,16 +37,21 @@ import argparse
 import csv
 import fcntl
 import os
+import re
 import signal
 import socket
+import statistics
 import subprocess
+import threading
 import time
 import tomllib
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from medir import (BASE, DIAS, Datos, ahora, analizar_fping, contexto, estadisticas,
-                   franja_de, percentil, reparar_nulos)
+import medir
+from medir import (BASE, DIAS, Datos, ahora, analizar_fping, atar, contexto, estadisticas,
+                   franja_de, interfaz_wifi, percentil, reparar_nulos, tasa_bits)
 
 DETENER = False
 PROCESO = None
@@ -177,12 +190,149 @@ def ventana_para_reanudar(cfg, momento, duracion):
     return None
 
 
+# ---------------------------------------------------------------- Wi-Fi: iw cada segundo
+
+COLUMNAS_IW = ["hora", "bssid", "frecuencia_mhz", "senal_dbm", "senal_media_dbm", "ruido_dbm",
+               "tx_tasa_mbps", "tx_mcs", "tx_nss", "ancho_mhz", "rx_tasa_mbps", "tx_paquetes",
+               "tx_reintentos", "tx_fallidos", "canal_activo_ms", "canal_ocupado_ms", "ahorro_energia"]
+
+
+def iw(iface, *orden):
+    try:
+        return subprocess.run(["iw", "dev", iface, *orden], capture_output=True, text=True, timeout=3).stdout
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        return ""
+
+
+def lectura_iw(iface):
+    """Una lectura de los indicadores que expone el controlador (Tabla 7 del Capítulo II)."""
+    m = {"hora": ahora().isoformat(timespec="milliseconds")}
+    est = iw(iface, "station", "dump")
+    num = lambda patron, txt=est: (int(x.group(1)) if (x := re.search(patron, txt, re.M)) else None)
+    if (x := re.search(r"^Station ([0-9a-fA-F:]{17})", est, re.M)):
+        m["bssid"] = x.group(1).lower()
+        m["senal_dbm"] = num(r"^\s*signal:\s+(-?\d+)")
+        m["senal_media_dbm"] = num(r"^\s*signal avg:\s+(-?\d+)")
+        m["tx_paquetes"] = num(r"^\s*tx packets:\s+(\d+)")
+        m["tx_reintentos"] = num(r"^\s*tx retries:\s+(\d+)")
+        m["tx_fallidos"] = num(r"^\s*tx failed:\s+(\d+)")
+        tx = (x.group(1) if (x := re.search(r"^\s*tx bitrate:\s+(.*)$", est, re.M)) else None)
+        rx = (x.group(1) if (x := re.search(r"^\s*rx bitrate:\s+(.*)$", est, re.M)) else None)
+        m["tx_tasa_mbps"], m["tx_mcs"], m["tx_nss"], _ = tasa_bits(tx)
+        m["rx_tasa_mbps"] = tasa_bits(rx)[0]
+        m["ancho_mhz"] = (int(x.group(1)) if tx and (x := re.search(r"(\d+)MHz", tx)) else None)
+    for bloque in iw(iface, "survey", "dump").split("Survey data from")[1:]:
+        if "[in use]" in bloque:
+            m["frecuencia_mhz"] = num(r"frequency:\s+(\d+)", bloque)
+            m["ruido_dbm"] = num(r"noise:\s+(-?\d+)", bloque)
+            m["canal_activo_ms"] = num(r"channel active time:\s+(\d+)", bloque)
+            m["canal_ocupado_ms"] = num(r"channel busy time:\s+(\d+)", bloque)
+            break
+    x = re.search(r"Power save:\s*(\w+)", iw(iface, "get", "power_save"))
+    m["ahorro_energia"] = x.group(1) if x else None
+    return m
+
+
+class MuestreoIW(threading.Thread):
+    """Lee iw cada segundo en segundo plano y guarda cada lectura en iw/<bloque>.csv."""
+
+    def __init__(self, iface, ruta, periodo_s=1.0):
+        super().__init__(daemon=True)
+        self.iface, self.ruta, self.periodo_s = iface, ruta, periodo_s
+        self.alto = threading.Event()
+        self.cerrojo = threading.Lock()
+        self.tanda = []
+
+    def run(self):
+        self.ruta.parent.mkdir(parents=True, exist_ok=True)
+        reparar_nulos(self.ruta)
+        nuevo = not self.ruta.exists() or self.ruta.stat().st_size == 0
+        with open(self.ruta, "a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNAS_IW, extrasaction="ignore")
+            if nuevo:
+                w.writeheader()
+            siguiente, n = time.monotonic(), 0
+            while not self.alto.is_set():
+                try:
+                    m = lectura_iw(self.iface)
+                except Exception as e:  # una lectura fallida no detiene el monitoreo
+                    print(f"iw: {e!r}", flush=True)
+                    m = {"hora": ahora().isoformat(timespec="milliseconds")}
+                w.writerow({k: ("" if v is None else v) for k, v in m.items()})
+                with self.cerrojo:
+                    self.tanda.append(m)
+                n += 1
+                if n % 60 == 0:
+                    f.flush()
+                    os.fsync(f.fileno())
+                siguiente += self.periodo_s
+                espera = siguiente - time.monotonic()
+                if espera < 0:  # iw tardó más de un periodo: no acumular retraso
+                    siguiente, espera = time.monotonic(), 0
+                self.alto.wait(espera)
+            f.flush()
+            os.fsync(f.fileno())
+
+    def recoger(self):
+        """Las lecturas desde la última llamada (una tanda de 5 min)."""
+        with self.cerrojo:
+            tanda, self.tanda = self.tanda, []
+        return tanda
+
+
+def incremento(valores):
+    """Suma de los incrementos positivos de un contador (tolera que se reinicie)."""
+    v = [x for x in valores if x is not None]
+    return sum(b - a for a, b in zip(v, v[1:]) if b >= a) if len(v) > 1 else None
+
+
+def resumen_iw(bloque, t0, muestras):
+    """Una fila de monitoreo_wifi.csv: indicadores inalámbricos de una tanda de 5 min."""
+    fila = {"bloque_id": bloque, "inicio_intervalo": t0.isoformat(timespec="seconds"),
+            "muestras": len(muestras)}
+    asociadas = [m for m in muestras if m.get("bssid")]
+    if not asociadas:
+        fila["error"] = "sin lecturas de iw" if not muestras else "la interfaz no estuvo asociada"
+        return fila
+    mediana = lambda k: statistics.median(v) if (v := [m[k] for m in asociadas if m.get(k) is not None]) else None
+    moda = lambda k: Counter(v).most_common(1)[0][0] if (v := [m[k] for m in asociadas if m.get(k) is not None]) else None
+    senal = [m["senal_dbm"] for m in asociadas if m.get("senal_dbm") is not None]
+    paq = incremento([m.get("tx_paquetes") for m in asociadas])
+    rein = incremento([m.get("tx_reintentos") for m in asociadas])
+    act = [m.get("canal_activo_ms") for m in asociadas if m.get("canal_activo_ms") is not None]
+    ocu = [m.get("canal_ocupado_ms") for m in asociadas if m.get("canal_ocupado_ms") is not None]
+    # Algunos controladores acumulan los tiempos del canal y otros los reinician en
+    # cada lectura: si casi siempre crecen se usan los incrementos; si no, la suma.
+    crecen = sum(b >= a for a, b in zip(act, act[1:])) >= 0.9 * max(len(act) - 1, 1)
+    activo, ocupado = (incremento(act), incremento(ocu)) if crecen else (sum(act), sum(ocu))
+    rssi, ruido = mediana("senal_dbm"), mediana("ruido_dbm")
+    psm = {m.get("ahorro_energia") for m in muestras}
+    fila.update(
+        bssid=moda("bssid"), bssids_distintos=len({m["bssid"] for m in asociadas}),
+        frecuencia_mhz=moda("frecuencia_mhz"), rssi_mediana_dbm=rssi,
+        rssi_min_dbm=min(senal) if senal else None, rssi_max_dbm=max(senal) if senal else None,
+        ruido_mediana_dbm=ruido, snr_db=rssi - ruido if rssi is not None and ruido is not None else None,
+        mcs_moda=moda("tx_mcs"), ancho_canal_mhz=moda("ancho_mhz"),
+        tasa_tx_mediana_mbps=mediana("tx_tasa_mbps"), tx_paquetes=paq, tx_reintentos=rein,
+        reintentos_pct=100.0 * rein / paq if paq and rein is not None else None,
+        tx_fallidos=incremento([m.get("tx_fallidos") for m in asociadas]),
+        ocupacion_canal_pct=100.0 * ocupado / activo if activo and ocupado is not None else None,
+        ahorro_energia="on" if "on" in psm else ("off" if "off" in psm else None),
+    )
+    if len(asociadas) < len(muestras):
+        fila["error"] = f"{len(muestras) - len(asociadas)} lecturas sin asociación"
+    return fila
+
+
 def main():
     global PROCESO
     ap = argparse.ArgumentParser(description="Ping continuo durante un bloque horario (TFG Tema 1).")
     ap.add_argument("--duracion-min", type=float, help="minutos de monitoreo (si no, el de la configuración)")
+    ap.add_argument("--interfaz", metavar="IF",
+                    help="modo Wi-Fi: atar las sondas a esta interfaz ('wifi' = la inalámbrica), "
+                         "leer iw cada segundo y guardar en datos_wifi/")
     ap.add_argument("--config", default=str(BASE / "configuracion.toml"))
-    ap.add_argument("--datos", default=str(BASE / "datos"))
+    ap.add_argument("--datos", help="carpeta de datos (por defecto datos/, o datos_wifi/ con --interfaz)")
     ap.add_argument("--reanudar", action="store_true",
                     help="(al arrancar el equipo) si se está dentro de un bloque programado, "
                          "monitorear hasta su final; si no, no hacer nada")
@@ -190,6 +340,12 @@ def main():
                     help="calcular el resumen de un bloque cortado a partir de datos/monitoreo/<bloque>.csv")
     args = ap.parse_args()
 
+    if args.interfaz and not args.resumir_crudo:
+        try:
+            medir.ATAR = interfaz_wifi(args.interfaz)
+        except RuntimeError as e:
+            print(f"ERROR: {e}")
+            return 0 if args.reanudar else 1
     with open(args.config, "rb") as f:
         cfg = tomllib.load(f)
     mon = cfg.get("monitoreo", {})
@@ -197,7 +353,7 @@ def main():
     periodo = int(mon.get("periodo_ms", 1000))
     tanda_s = int(mon.get("intervalo_resumen_s", 300))
 
-    carpeta = Path(args.datos)
+    carpeta = Path(args.datos or (BASE / ("datos_wifi" if args.interfaz else "datos")))
     if args.resumir_crudo:
         return resumir_crudo(args.resumir_crudo, carpeta, duracion, periodo)
 
@@ -261,10 +417,14 @@ def main():
             lista.append({"destino": nombre, "tipo": tipo, "ip": resolver(nombre, cfg), "rtts": []})
 
     print(f"Monitoreo {bloque}: {len(lista)} destinos, 1 sonda cada {periodo} ms, "
-          f"hasta {fin_previsto:%H:%M}", flush=True)
+          f"hasta {fin_previsto:%H:%M}" + (f", por {medir.ATAR}" if medir.ATAR else ""), flush=True)
     crudo = carpeta / "monitoreo" / f"{bloque}.csv"
     with open(crudo, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(["hora", "destino", "tipo_destino", "rtt_ms"])
+    muestreo = None
+    if medir.ATAR:  # Wi-Fi: indicadores de iw cada segundo durante todo el bloque
+        muestreo = MuestreoIW(medir.ATAR, carpeta / "iw" / f"{bloque}.csv")
+        muestreo.start()
 
     while not DETENER:
         restante = (fin_previsto - ahora()).total_seconds()
@@ -276,7 +436,7 @@ def main():
                 x["ip"] = resolver(x["destino"], cfg)
         ips = sorted({x["ip"] for x in lista if x["ip"]})
         t0 = ahora()
-        PROCESO = subprocess.Popen(["fping", "-q", "-C", str(n), "-p", str(periodo)] + ips,
+        PROCESO = subprocess.Popen(["fping", "-q", "-C", str(n), "-p", str(periodo)] + atar("fping") + ips,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         out, err = PROCESO.communicate()
         res = analizar_fping(out + err)
@@ -302,7 +462,12 @@ def main():
             f.flush()
             os.fsync(f.fileno())  # a disco cada 5 min: un corte de luz pierde como mucho la tanda en curso
         d.agregar("monitoreo_resumen", resumen)
+        if muestreo:
+            d.agregar("monitoreo_wifi", [resumen_iw(bloque, t0, muestreo.recoger())])
 
+    if muestreo:
+        muestreo.alto.set()
+        muestreo.join(timeout=10)
     fin = ahora()
     minutos = (fin - inicio).total_seconds() / 60
     if minutos < duracion - 1:

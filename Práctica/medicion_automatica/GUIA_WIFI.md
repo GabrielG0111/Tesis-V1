@@ -1,5 +1,7 @@
 # Guía de las mediciones con Wi-Fi (componente B)
 
+> **Desde el 27/11/2026, el componente B se mide con un adaptador Wi-Fi en el equipo fijo:** sigue [`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md). Esta guía queda solo para el caso de medir además con un portátil en otros puntos. **Nunca ejecutes `visita_wifi.sh` en el equipo fijo.**
+
 Esta guía explica, paso a paso, cómo hacer las visitas con el portátil que pide el Capítulo II. Cada visita dura 30 minutos y la hace sola el script `visita_wifi.sh`. Tú solo tienes que llevar el portátil al lugar, escribir un comando y no moverlo.
 
 Durante la visita, el script hace tres cosas:

@@ -1,0 +1,9 @@
+[Unit]
+Description=TFG Tema 1 - al encender el equipo, continuar el monitoreo Wi-Fi si se esta dentro de un bloque (~/TFG/monitor.py --interfaz wifi --reanudar)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/TFG/monitor.py --interfaz wifi --reanudar
+KillMode=mixed
+TimeoutStopSec=30
+RuntimeMaxSec=330min

@@ -30,6 +30,11 @@ franjas = [
   { nombre = "tarde",  desde = 14, hasta = 20 },
 ]
 
+[wifi]
+# (Opcional, v1.6) Nombre del punto para las sesiones por Wi-Fi del mismo equipo
+# (medir.py --interfaz wifi). Si no está esta sección, se usa "Oficina-wifi".
+punto = "Oficina-wifi"
+
 [ip_fija]
 # DNS dividido (hallazgo del 24/11/2026): sga.uti.edu.ec vale <SGA-INTERNA> (servidor
 # interno) si se pregunta al DNS <DNS-C>, y <SGA-PUBLICA> (IP pública, la

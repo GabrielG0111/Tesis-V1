@@ -1,0 +1,10 @@
+[Unit]
+Description=TFG Tema 1 - monitoreo continuo por Wi-Fi durante el bloque, con iw cada segundo (~/TFG/monitor.py --interfaz wifi)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/TFG/monitor.py --interfaz wifi
+# Al detenerlo, la señal llega solo a monitor.py, que cierra la tanda y guarda el resumen.
+KillMode=mixed
+TimeoutStopSec=30
+RuntimeMaxSec=330min
