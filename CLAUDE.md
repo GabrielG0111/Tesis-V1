@@ -72,6 +72,7 @@ El significado de cada columna está en `LEEME.txt`.
 - **Pérdidas:** un `rtt_ms` vacío es una sonda perdida. Nunca la rellenes ni la imputes (nada de mediana ni de interpolar): cuenta como pérdida.
 - **Sesiones válidas:** usa solo las de `nota = "automatica"` (componente A) y `nota = "visita"` (componente B, `tipo_acceso = wifi`). Las de `nota = "piloto"` son de validación del procedimiento. Los datos del 24 al 30/11 son la **campaña piloto**: no entran en la línea base, que empieza el 01/12. Una sesión que no aparece en `sesiones.csv` quedó cortada a medias: descártala en todas las tablas.
 - **SGA, del 24/11 11:00 al 25/11 13:41:** se midió por su IP pública, que no responde al ping. Su 100 % de pérdida en ping y monitoreo en ese tramo es **falso**: exclúyelo. Desde la v1.4 se usa una IP fija (columnas `ping.ip` y `web.ip_forzada`).
+- **IP pública nueva del SGA:** desde la sesión del 25/11 a las 19:00, los DNS `<DNS-A>`, `<DNS-B>` y los públicos devuelven `<SGA-PUBLICA-2>` en vez de `<SGA-PUBLICA>` (que sigue respondiendo). Desde el 27/11 a las 08:00 la web del SGA se mide por las tres IP (`web.ip_forzada`). Antes de esa hora, el camino real de quien usaba esos DNS lo indica `dns.ips_respuesta`.
 - **Aviso "tráfico ajeno alto":** en las sesiones con iperf3 de `version_script` 1.3 o 1.4 es **falso** (un error de cuenta corregido en la v1.5). Ignóralo.
 - **Cortes de luz:** hubo varios (24/11 15:31, 25/11 14:30, 26/11 07:17 y 07:25). Los bloques de monitoreo afectados están incompletos y lo dicen en la columna `advertencias` ("bloque incompleto", "reanudado tras un reinicio", "--resumir-crudo"). Ponderar por duración real.
 - **Servidor iperf3 (speedtest.masnet.ec):** tuvo cortes y picos de RTT propios (por ejemplo, el 25/11 a las 09:12 y 09:38) mientras los demás destinos estaban normales. Es el servidor o su ruta, no la red de la institución.
@@ -92,7 +93,6 @@ El significado de cada columna está en `LEEME.txt`.
 ## Pendientes conocidos (al 26/11/2026)
 
 - **Mediciones Wi-Fi (componente B):** faltan. Hace falta un portátil con Ubuntu 24.04 o posterior; seguir `Práctica/medicion_automatica/GUIA_WIFI.md`.
-- **IP pública del SGA:** desde el 25/11 a las 19:00, los DNS públicos devuelven otra IP pública del SGA (`<SGA-PUBLICA-2>`). La antigua sigue respondiendo. Conviene añadir la nueva en `configuracion.toml` del equipo fijo.
 - **Cortes del segmento del SGA:** DNS-C y el SGA se cortaron a la vez el 25/11 a las 17:56:57 (41 s) y el 26/11 a las 10:37:54 (33 s). Ver si se repiten.
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);

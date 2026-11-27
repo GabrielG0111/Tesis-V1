@@ -82,6 +82,9 @@ institucionales = [
   # El mismo SGA por la IP pública: el camino de quien usa los DNS <DNS-A/B>.
   # (Esa IP no responde al ping; por eso solo se mide aquí.)
   { url = "https://sga.uti.edu.ec/login?next=/", ip = "198.51.100.134" },
+  # IP pública nueva (<SGA-PUBLICA-2>): desde el 25/11/2026 ~19:00 los DNS públicos
+  # dan otra IP (la antigua sigue respondiendo). Se mide por las dos desde el 27/11/2026.
+  { url = "https://sga.uti.edu.ec/login?next=/", ip = "203.0.113.82" },
   "https://indoamerica.instructure.com/login/canvas",
 ]
 externas = [

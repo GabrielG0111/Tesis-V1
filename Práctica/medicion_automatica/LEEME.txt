@@ -1,5 +1,6 @@
 NOTA (copia del repositorio): las IP internas de la institución se reemplazaron
-por seudónimos <DNS-A>, <DNS-B>, <DNS-C>, <SGA-INTERNA>, <SGA-PUBLICA> y <red del SGA>.
+por seudónimos <DNS-A>, <DNS-B>, <DNS-C>, <SGA-INTERNA>, <SGA-PUBLICA>,
+<SGA-PUBLICA-2> y <red del SGA>.
 
 PROTOCOLO DE MEDICIÓN — TFG TEMA 1
 ==================================
@@ -215,6 +216,16 @@ Desde la v1.4 la IP es fija ([ip_fija] en configuracion.toml):
     un resultado para la tesis.
 Para clasificar los datos anteriores: web.csv tiene ip_remota; en el monitoreo
 está la columna ip; en ping.csv, si el SGA respondió, fue por la IP interna.
+
+NUEVA IP PÚBLICA DEL SGA (detectada el 25/11/2026, añadida el 27/11/2026)
+Desde la sesión del 25/11 a las 19:00, los DNS <DNS-A> y <DNS-B> y
+los públicos (1.1.1.1 y 8.8.8.8) devuelven otra IP pública: <SGA-PUBLICA-2>.
+El DNS <DNS-C> sigue devolviendo la interna (<SGA-INTERNA>). La IP antigua
+<SGA-PUBLICA> sigue respondiendo y entrega la misma página. Desde el 27/11 a
+las 08:00, la web del SGA se mide tres veces (columna ip_forzada en web.csv):
+por <SGA-INTERNA>, por <SGA-PUBLICA> y por <SGA-PUBLICA-2>. Antes de esa hora, por
+la IP pública solo se midió la antigua; el camino que de verdad usaban los
+equipos con los DNS <DNS-A> y <DNS-B> lo indica dns.csv (ips_respuesta).
 
 
 ABRIR LOS CSV EN LIBREOFFICE CALC
