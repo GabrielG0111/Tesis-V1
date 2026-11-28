@@ -4,7 +4,7 @@ Texto de apoyo para cada diapositiva (sale de las notas de la presentación).
 
 ## 1. Caracterización del desempeño extremo a extremo de la red de datos de una Institución de Educación Superior
 
-Saludo al tribunal y al tutor. Presento el trabajo: caracterizar el desempeño que la red de una institución de educación superior entrega en el equipo del usuario, sin acceso a la gestión de la red. Combina medición activa (iperf3, mtr, fping) con disección pasiva de las tramas propias (Wireshark, tcpdump). Duración prevista: unos 15 minutos.
+Saludo al tribunal y al tutor. Presento el trabajo: caracterizar el desempeño que la red de una institución de educación superior entrega en el equipo del usuario, sin acceso a la gestión de la red. Combina medición activa (iperf3, mtr, fping) con disección pasiva de las tramas propias (Wireshark, tcpdump). Ajustar la duración al tiempo que fije el tribunal.
 
 ## 2. Recorrido de la presentación
 
@@ -28,7 +28,7 @@ El objetivo general es caracterizar el desempeño desde el extremo, sin plano de
 
 ## 7. Parámetros y objetivos de referencia
 
-Los parámetros vienen de tres fuentes. La Y.1540 define retardo, variación del retardo y pérdida; la Y.1541 fija sus objetivos por clase de servicio. Un solo extremo mide el RTT, que acota por exceso el retardo en un sentido, por eso el veredicto es conservador. La RFC 6349 da el método del goodput TCP. Para el Wi-Fi se registran los indicadores que expone el propio controlador del equipo.
+Los parámetros vienen de tres fuentes. La Y.1540 define retardo, variación del retardo y pérdida; la Y.1541 fija sus objetivos por clase de servicio. Un solo extremo mide el RTT, que acota por exceso el retardo en un sentido, por eso el veredicto es conservador. La RFC 6349 da el método del goodput TCP; la relación de tiempos de transferencia (TTR) necesita el ancho de banda contratado, que todavía no se conoce. Herramientas: fping y el monitoreo para el retardo y la pérdida; iperf3 para el goodput y el UDP; tracepath y ping con no fragmentación para la MTU; dig, curl y la captura para las fases; iw para el Wi-Fi.
 
 ## 8. Diseño mixto: cable y Wi-Fi desde el mismo equipo
 
@@ -40,19 +40,19 @@ Cada sesión ejecuta las pruebas en un orden fijo, igual en los dos componentes,
 
 ## 10. Criterios de validez y análisis
 
-Una sesión vale solo si se midió en las condiciones que supone el diseño. Los ocho criterios cubren el Wi-Fi (ahorro de energía, señal, cambio de punto de acceso), la integridad de la sesión y la operación desatendida (tráfico ajeno y las ventanas de iperf3). Lo descartado se conserva con su motivo; como todo es automático, una sesión descartada no se repite. El análisis tiene cinco pasos: línea base con medidas robustas; contraste con Y.1541, con un veredicto conservador porque se mide el RTT; aporte del Wi-Fi, como diferencia con el cable en cada tanda de cinco minutos; correlación de Spearman sobre medianas horarias, porque las tandas seguidas no son independientes; y matriz de hallazgos. Un punto fijo casi no cambia de señal, así que la correlación con la RSSI se interpreta con cuidado.
+Una sesión vale solo si se midió en las condiciones que supone el diseño. Los ocho criterios cubren el Wi-Fi (ahorro de energía, señal, cambio de punto de acceso), la integridad de la sesión y la operación desatendida (tráfico ajeno y las ventanas de iperf3). Lo descartado se conserva con su motivo; como todo es automático, una sesión descartada no se repite. El análisis tiene cinco pasos: línea base con medidas robustas; contraste con Y.1541, con un veredicto de tres valores porque se mide el RTT y no el retardo en un sentido (la pérdida se juzga con el límite de Clopper-Pearson); aporte del Wi-Fi, como diferencia con el cable en cada tanda de cinco minutos; correlación de Spearman sobre unas 140 medianas horarias, porque las tandas seguidas no son independientes, con corrección de Holm, que detecta correlaciones desde |ρ| ≈ 0,26; y matriz de hallazgos. Un punto fijo casi no cambia de señal, así que la correlación con la RSSI se interpreta con cuidado.
 
 ## 11. Piloto: funcionamiento del instrumento
 
-El piloto por cable empezó el 24 de noviembre. Hasta hoy corrieron 40 sesiones automáticas, todas completas, y unas 29 horas de monitoreo, aun con varios cortes de luz: el equipo se reanudó solo. Además de validar el instrumento, el piloto reveló tres condiciones que el protocolo ya incorpora: los cortes de energía, el DNS dividido del sistema académico y la inspección TLS del cortafuegos. Estos datos no entran en la línea base.
+El piloto por cable va del 24 al 27 de noviembre. Corrieron las 46 sesiones automáticas previstas, todas completas, y unas 34 horas de monitoreo, aun con varios cortes de luz: el equipo se reanudó solo. Además de validar el instrumento, el piloto dejó tres observaciones medidas desde el extremo, que el protocolo ya incorpora. La del certificado se describe como lo que se mide: la verificación falla siempre; su causa no se puede determinar desde el extremo y se comunicará al área de TI por intermedio del tutor. Estos datos no entran en la línea base.
 
 ## 12. Retardo y pérdida por tipo de destino
 
-El monitoreo continuo separa la red interna de la ruta externa. La puerta de enlace y dos de los resolutores responden en décimas de milisegundo y casi sin pérdida. El segmento del sistema académico tiene más retardo y cortes simultáneos: 41 segundos el 25, 33 el 26 y casi tres minutos hoy, cuando también cayeron los destinos externos, pero no la puerta de enlace. El retardo cumple holgadamente el objetivo de Y.1541; la pérdida y la variación hacia los externos están cerca del límite y se evaluarán con la campaña.
+El monitoreo continuo separa la red interna de la ruta externa. La puerta de enlace y dos de los resolutores responden en décimas de milisegundo y casi sin pérdida. El segmento del sistema académico (fila resaltada) tiene más retardo y cortes simultáneos: 41 segundos el 25, 33 el 26 y casi tres minutos el 27, cuando también cayeron los destinos externos pero no la puerta de enlace. La tabla usa la media del RTT, que es la medida que define el objetivo IPTD; la IPDV es el percentil 99,9 menos el mínimo. Todo es preliminar: el piloto no forma parte de la línea base. Con el criterio de tres valores, la IPDV del servidor iperf3 (59 ms) queda entre 50 y 100 ms, es decir, no concluyente, y la pérdida hacia los externos está cerca del objetivo de 1 por mil; se juzgarán con la campaña.
 
 ## 13. Capacidad TCP y tiempos de los servicios
 
-Por cable, el enlace negocia 1 Gbit/s, pero el goodput hacia el servidor público ronda 130 Mbit/s de bajada y 90 de subida, con una eficiencia TCP casi perfecta: el límite está más allá del acceso. Baja por la tarde. El primer segundo de cada prueba es mucho más rápido, lo que sugiere un limitador con ráfaga; falta confirmar el ancho de banda contratado. En los servicios, la fase que domina cambia: en la plataforma de aprendizaje es la espera del servidor y en el sitio institucional, la negociación TLS. Medir por fases es lo que permite atribuir la lentitud.
+Por cable, el enlace negocia 1 Gbit/s, pero el goodput hacia el servidor público ronda 129 Mbit/s de bajada (de 92 a 155, en 12 pruebas) y 85 de subida (de 54 a 125, en 15 pruebas), con una eficiencia TCP casi perfecta: el límite está más allá del acceso. La subida baja de unos 120 Mbit/s a las 07:00 a unos 66 a las 17:00. En el primer segundo de cada prueba la mediana es de 385 Mbit/s en bajada y 288 en subida, frente a unos 124 y 81 sostenidos, lo que sugiere un limitador con ráfaga; falta confirmar el ancho de banda contratado. En los servicios, la fase que domina cambia: en la plataforma de aprendizaje es la espera del servidor (205 ms) y en el sitio institucional, la negociación TLS (222 ms). La resolución DNS tarda 0 a 2 ms en los resolutores internos, 8 ms en 1.1.1.1 y 74 ms en 8.8.8.8. Once pruebas iperf3 fallaron porque el servidor público estaba ocupado o no respondía; se registran como no realizadas.
 
 ## 14. Hallazgos preliminares y siguientes pasos
 

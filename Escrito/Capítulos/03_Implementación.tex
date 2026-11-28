@@ -113,15 +113,200 @@ En síntesis, la solución convierte cada decisión del protocolo en un comporta
 \section{Proceso de Implementación}
 \label{sec:proceso_implementacion}
 
-\porcompletar{se redacta al cerrar la campaña piloto del componente A (30/11) y la del componente B: instalación de la medición automática, sesiones de validación, ajustes introducidos en cada versión de los scripts, verificación del adaptador inalámbrico y de la separación de los accesos, clasificación del punto W y duración real de las sesiones}
+La implementación del componente A comenzó el 24 de noviembre de 2026 en el equipo fijo. Entre las 08:09 y las 08:30 se ejecutaron cuatro sesiones manuales de validación, que comprobaron la secuencia completa, la captura limitada a la dirección propia y la ejecución bajo los temporizadores del sistema con los destinos institucionales. Desde la sesión de las 09:00, la medición quedó en ejecución automática. Las sesiones manuales se conservan con la procedencia de piloto y no intervienen en el análisis.
+
+El piloto reveló condiciones de la red y del entorno que obligaron a ajustar el instrumento. Cada ajuste se introdujo en una versión numerada de los \textit{scripts}, que cada sesión registra, de modo que los datos pueden separarse por versión (Tabla~\ref{tab:versiones_kit}). A esos cambios se suma uno de configuración: desde la sesión del 25 de noviembre a las 19:00, los resolutores públicos y dos de los internos devuelven una dirección pública nueva para el sistema de gestión académica, y desde el 27 de noviembre a las 08:00 su servicio web se mide por las tres direcciones.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Versiones de los \textit{scripts} durante el piloto.}
+  \label{tab:versiones_kit}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|c|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.33\textwidth}|}
+    \hline
+    \textbf{Versión} & \textbf{Fecha} & \textbf{Cambio} & \textbf{Condición del piloto que lo motivó} \\
+    \hline
+    1.3 & 24/11/2026 & Pruebas TCP según la RFC 6349, con RTT de referencia y con carga, y monitoreo continuo & Puesta en marcha del protocolo completo \\
+    \hline
+    1.4 & 25/11/2026 & Reanudación del monitoreo tras un reinicio; dirección fija para el sistema de gestión académica; repetición de iperf3 cuando el servidor corta la prueba & Corte de energía del 24/11; respuesta dividida de los resolutores; servidor público ocupado \\
+    \hline
+    1.5 & 26/11/2026 & Reparación de los archivos dañados por un apagado y escritura forzada a disco; repetición de iperf3 también al arrancar; corrección del aviso de tráfico ajeno & Cortes de energía del 25/11 y del 26/11; el aviso contaba el volumen de las propias pruebas iperf3 \\
+    \hline
+    1.6 & 27/11/2026 & Medición por la interfaz inalámbrica para el componente B; por cable, los mismos comandos y datos que la versión 1.5 & Reformulación del componente B \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con base en el registro de versiones del instrumento}
+\end{table}
+
+La operación desatendida se puso a prueba con cuatro cortes de energía: el 24 de noviembre a las 15:31, el 25 a las 14:30 y el 26 a las 07:17 y a las 07:25. El primero detuvo el monitoreo durante el resto de la tarde, porque la versión 1.3 no lo reanudaba; desde la versión 1.4, el monitoreo continuó en la misma franja al encender el equipo, como un intervalo nuevo, y desde la 1.5 los archivos que un apagado brusco deja dañados se reparan solos. La copia de los datos a la nube se ejecutó a las 12:30 y a las 19:30; el 26 de noviembre se amplió su tiempo máximo de 30 a 75~min, porque la primera copia completa se interrumpió con 364 de 389 archivos copiados.
+
+La duración real de las sesiones confirma la programación del diseño. Una sesión sin iperf3 dura una mediana de 176~s, unos tres minutos, y una con iperf3, una mediana de 361~s, con un máximo de 626~s. Ninguna sesión invade la siguiente, y la más larga termina antes de la media hora, cuando comienzan las sesiones del componente B.
+
+El componente B se instala el 30 de noviembre de 2026: \porcompletar{instalación del adaptador, verificación de los indicadores (Tabla~\ref{tab:verificacion_indicadores}), comprobación de la separación de los accesos, prueba de extremo a extremo, clasificación del punto W y primeras sesiones}. El protocolo queda fijo con la versión 1.6 desde el 1 de diciembre de 2026; cualquier cambio posterior se documenta en esta sección con su versión.
 
 \section{Pruebas y Validación}
 \label{sec:pruebas_validacion}
 
-\porcompletar{se redacta con la campaña de medición: sesiones e intervalos ejecutados por componente y estrato, descartes y sus motivos, cobertura del monitoreo y verificación de la trazabilidad de los datos}
+El piloto del componente A sirvió también para verificar que el procesamiento aplica los criterios de validez sobre datos reales. Entre el 24 de noviembre a las 09:00 y el 27 de noviembre a las 19:00 se ejecutaron las 46 sesiones automáticas programadas, todas completas y con el reloj sincronizado por NTP. El monitoreo registró 34,2~h de las unas 38~h programadas en ese periodo, alrededor del 90~\%; la diferencia corresponde a los cortes de energía y se informa como pérdida de cobertura, no como pérdida de paquetes.
+
+Cuatro criterios se activaron en el piloto. El criterio CV-4 registró como datos faltantes 11 de las 90 pruebas iperf3, en las que el servidor público estaba ocupado o no respondió, sin invalidar el resto de cada sesión. El criterio CV-7 marcó tráfico ajeno en nueve sesiones: ocho eran avisos falsos de las versiones 1.3 y 1.4, que contaban el volumen de las propias pruebas iperf3, y uno, el de la sesión del 24 de noviembre a las 09:00, correspondió a 263~MB recibidos en una sesión sin iperf3, sin causa registrada. El criterio CV-8 excluyó 17\,529 sondas emitidas durante las pruebas iperf3. Por último, el destino interno del sistema de gestión académica se midió entre el 24 de noviembre a las 11:00 y el 25 a las 13:41 por una dirección pública que no responde al ping; su pérdida aparente del 100~\% es un error del instrumento, corregido en la versión 1.4, y ese tramo se excluye.
+
+Las cifras de la Sección~\ref{sec:resultados} se obtuvieron a partir de las tablas del diccionario de datos y de las series del monitoreo, sin modificar las salidas originales, de modo que pueden regenerarse a partir de ellas.
+
+\porcompletar{se completa con la campaña de medición: sesiones e intervalos ejecutados por componente y estrato, descartes y sus motivos, cobertura del monitoreo y verificación de la trazabilidad de los datos}
 
 \section{Resultados}
 \label{sec:resultados}
+
+\subsection{Resultados preliminares del piloto}
+\label{sec:resultados_piloto}
+
+Los resultados de esta sección proceden del piloto del componente A, por el acceso cableado, entre el 24 de noviembre a las 09:00 y el 27 de noviembre a las 19:00. Son \textbf{preliminares}: el piloto valida el procedimiento y no forma parte de la línea base, que se construye con la campaña. Se presentan porque fijan el orden de magnitud de las variables, anticipan las condiciones que la campaña deberá caracterizar y coinciden con las cifras de la presentación del trabajo y de la primera entrega de datos al trabajo complementario.
+
+La Tabla~\ref{tab:piloto_retardo} resume el monitoreo continuo, con unas 121\,000 sondas válidas por destino (98\,000 hacia SGA-I, por el tramo excluido en la Sección~\ref{sec:pruebas_validacion}). La red interna, salvo un segmento, responde en décimas de milisegundo y casi sin pérdida. DNS-A y DNS-B tienen un RTT medio de 0,32~ms y una IPDV de 0,6~ms, y representan mejor el retardo del campus que la puerta de enlace, cuyo RTT medio (0,46~ms) y cuya IPDV (18~ms) son mayores aunque está más cerca, probablemente porque el equipo responde a las sondas ICMP con prioridad baja. El segmento del sistema de gestión académica, que comprende DNS-C y SGA-I, tiene un RTT medio de unos 5~ms, una IPDV de 37~ms y cortes propios. Hacia los destinos externos, el RTT medio va de 9,9~ms, hacia 1.1.1.1, a 35,7~ms, hacia la plataforma de aprendizaje.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retardo y pérdida por destino en el piloto del componente A (preliminar).}
+  \label{tab:piloto_retardo}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|c|}
+    \hline
+    \textbf{Destino} & \textbf{RTT medio} & \textbf{RTT mediano} & \textbf{IPDV} & \textbf{Pérdida} & \textbf{IPLR sup.} \\
+    \hline
+    \multicolumn{6}{|l|}{\textit{Destinos internos}} \\
+    \hline
+    Puerta de enlace (GW) & 0,46~ms & 0,12~ms & 18,2~ms & 0,000~\% & $2{,}5\times10^{-5}$ \\
+    \hline
+    DNS-A y DNS-B & 0,32~ms & 0,31~ms & 0,6~ms & 0,001~\% & $2{,}6\times10^{-5}$ \\
+    \hline
+    DNS-C (segmento del SGA) & 5,01~ms & 3,03~ms & 37,3~ms & 0,233~\% & $2{,}6\times10^{-3}$ \\
+    \hline
+    SGA-I (segmento del SGA) & 4,94~ms & 3,09~ms & 37,4~ms & 0,292~\% & $3{,}2\times10^{-3}$ \\
+    \hline
+    \multicolumn{6}{|l|}{\textit{Destinos externos}} \\
+    \hline
+    Resolutor 1.1.1.1 & 9,95~ms & 8,42~ms & 33,0~ms & 0,175~\% & $2{,}0\times10^{-3}$ \\
+    \hline
+    Servidor iperf3 público & 14,05~ms & 12,80~ms & 59,0~ms & 0,297~\% & $3{,}2\times10^{-3}$ \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 35,67~ms & 36,00~ms & 48,0~ms & 0,186~\% & $2{,}1\times10^{-3}$ \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos del piloto, del 24 al 27/11/2026}
+  \noindent\textit{Nota:} monitoreo continuo por el acceso cableado, sin las sondas emitidas a $\pm5$~s de una prueba iperf3 (criterio CV-8). IPDV, percentil 99,9 del RTT menos el mínimo (Ecuación~\ref{eq:ipdv}); IPLR sup., límite superior de Clopper-Pearson al 95~\% de la pérdida.
+\end{table}
+
+La pérdida no se reparte de forma uniforme: se concentra en cortes de red simultáneos. El 25 de noviembre a las 17:56 (41~s) y el 26 a las 10:37 (33~s) dejaron de responder a la vez DNS-C y SGA-I; el 27, entre las 10:53 y las 11:23, se produjo un corte de unos 165~s seguido de otros cinco breves, que afectaron a la vez al segmento del sistema de gestión académica y a los tres destinos externos. En los tres casos, la puerta de enlace, DNS-A y DNS-B siguieron respondiendo sin pérdidas y el enlace del equipo se mantuvo, de modo que la falla se sitúa más allá de la puerta de enlace, en un punto común al segmento del sistema de gestión académica y a la salida a internet. Desde el extremo no puede atribuirse a un equipo concreto, y se comunica al área responsable de la infraestructura por intermedio del docente tutor. Como esos cortes son indisponibilidad que también sufrieron los usuarios, no se excluyen del análisis. Por la misma razón, la pérdida es mayor en la mañana que en la tarde: hacia 1.1.1.1, por ejemplo, es del 0,327~\% en la mañana y del 0,009~\% en la tarde.
+
+La Tabla~\ref{tab:piloto_y1541} aplica de forma preliminar el veredicto de tres valores de la Sección~\ref{sec:procesamiento} sobre el piloto completo, por destino. El RTT medio no supera el objetivo IPTD de la clase 0 en ningún destino. La IPDV cumple el objetivo de las clases 0 y 1 en todos los destinos salvo el servidor iperf3 público, que resulta no concluyente. La pérdida cumple el objetivo de $10^{-3}$ en la puerta de enlace y en DNS-A y DNS-B, es no concluyente hacia 1.1.1.1 y hacia la plataforma de aprendizaje, y no lo cumple hacia el segmento del sistema de gestión académica ni hacia el servidor iperf3. El contraste definitivo se realiza con la campaña, por estrato.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Contraste preliminar con los objetivos de las clases 0 y 1 de la Recomendación ITU-T Y.1541.}
+  \label{tab:piloto_y1541}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|}
+    \hline
+    \textbf{Destino} & \textbf{IPTD ($\leq 100$~ms)} & \textbf{IPDV ($\leq 50$~ms)} & \textbf{IPLR ($\leq 10^{-3}$)} \\
+    \hline
+    Puerta de enlace (GW) & Cumple & Cumple & Cumple \\
+    \hline
+    DNS-A y DNS-B & Cumple & Cumple & Cumple \\
+    \hline
+    DNS-C y SGA-I (segmento del SGA) & Cumple & Cumple & No cumple \\
+    \hline
+    Resolutor 1.1.1.1 & Cumple & Cumple & No concluyente \\
+    \hline
+    Servidor iperf3 público & Cumple & No concluyente & No cumple \\
+    \hline
+    Plataforma de aprendizaje (LMS) & Cumple & Cumple & No concluyente \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos del piloto y los criterios de la Sección~\ref{sec:procesamiento}}
+  \noindent\textit{Nota:} veredicto conservador sobre el RTT: cumple si el RTT medio, la IPDV o el límite superior de la pérdida no superan el objetivo; no cumple si superan el doble del objetivo (para la pérdida, con el límite inferior de Clopper-Pearson); no concluyente en los demás casos.
+\end{table}
+
+La Tabla~\ref{tab:piloto_capacidad} resume las pruebas de transferencia hacia el servidor público. Aunque el acceso cableado negocia 1~Gbit/s, el \textit{goodput} mediano es de 128,6~Mbit/s en bajada y de 85,3~Mbit/s en subida, con una eficiencia TCP del 99,9~\%. La limitación no procede, por tanto, del acceso ni de pérdidas en la transferencia, sino de un punto posterior de la ruta. Tres observaciones lo precisan. La primera es que el retardo por búfer es moderado: del 11~\% en bajada y del 22~\% en subida sobre un RTT de referencia de 12,8~ms. La segunda es que el primer segundo de cada prueba alcanza una mediana de 385~Mbit/s en bajada y de 288~Mbit/s en subida, unas tres veces el valor sostenido, comportamiento característico de un limitador de tráfico con ráfaga inicial, cuya ubicación no puede determinarse desde el extremo. La tercera es que la subida desciende a lo largo del día, de unos 120~Mbit/s a las 07:00 a unos 66~Mbit/s a las 17:00. La relación de tiempos de transferencia de la RFC 6349 queda pendiente del ancho de banda contratado.
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textit{Goodput} y métricas de la RFC 6349 en el piloto del componente A (preliminar).}
+  \label{tab:piloto_capacidad}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|c|>{\centering\arraybackslash}X|>{\centering\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|}
+    \hline
+    \textbf{Prueba} & \textbf{Pruebas} & \textbf{\textit{Goodput} mediano (mín.--máx.)} & \textbf{Eficiencia TCP} & \textbf{Retardo por búfer} \\
+    \hline
+    TCP, bajada & 12 & 128,6 (92,1--155,3)~Mbit/s & 99,97~\% & 11,4~\% \\
+    \hline
+    TCP, subida & 15 & 85,3 (53,7--125,2)~Mbit/s & 99,94~\% & 22,3~\% \\
+    \hline
+    TCP simultánea, bajada & 15 & 114,5 (80,6--207,5)~Mbit/s & 99,97~\% & 15,6~\% \\
+    \hline
+    TCP simultánea, subida & 15 & 76,2 (48,8--129,0)~Mbit/s & 99,93~\% & 15,6~\% \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos del piloto, del 24 al 27/11/2026}
+  \noindent\textit{Nota:} 15 sesiones con iperf3; 11 de las 90 pruebas no se realizaron porque el servidor estaba ocupado o no respondió. El flujo UDP de 5~Mbit/s, hacia un servidor de ruta internacional, registró una variación suavizada de 0,06~ms en bajada y de 0,03~ms en subida, sin pérdida.
+\end{table}
+
+Los tiempos por fase de los servicios (Tabla~\ref{tab:piloto_servicios}) muestran que la fase dominante depende del servicio. En el sistema de gestión académica, la carga completa tarda entre 63 y 79~ms y la domina la espera del servidor; la ruta interna es unos 9~ms más rápida que la pública. En la plataforma de aprendizaje domina la espera del servidor, con 205~ms de 331~ms, y en el sitio web institucional, la negociación TLS, con 222~ms de 594~ms, de modo que ampliar la capacidad de la red no acortaría la mayor parte de esos tiempos. En una plataforma de video, la verificación del certificado TLS recibido falla en el 100~\% de los intentos (138 de 138), porque su emisor no es la autoridad del servicio. Desde el extremo no puede determinarse en qué punto de la ruta se origina ese certificado, y la observación se comunica al área responsable de la infraestructura por intermedio del docente tutor. La resolución DNS tarda una mediana de 0~ms en DNS-A y DNS-B, que responden en su mayoría desde su caché, de 2~ms en DNS-C, de 8~ms en 1.1.1.1 y de 74~ms en 8.8.8.8. La MTU efectiva de la ruta fue de 1500~B en las 46 sesiones, con el descubrimiento operativo.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tiempos por fase de los servicios en el piloto del componente A (medianas, en ms).}
+  \label{tab:piloto_servicios}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|c|c|}
+    \hline
+    \textbf{Servicio} & \textbf{DNS} & \textbf{TCP} & \textbf{TLS} & \textbf{Espera} & \textbf{Transferencia} & \textbf{Total} \\
+    \hline
+    SGA, dirección interna & -- & 3 & 20 & 32 & 7 & 63 \\
+    \hline
+    SGA, dirección pública & -- & 1 & 17 & 53 & 2 & 72 \\
+    \hline
+    SGA, resolutor del sistema & 2 & 1 & 18 & 52 & 2 & 79 \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 3 & 36 & 44 & 205 & 4 & 331 \\
+    \hline
+    Sitio web institucional & 3 & 51 & 222 & 155 & 152 & 594 \\
+    \hline
+    Red de distribución de contenidos & 2 & 89 & 98 & 93 & 0 & 287 \\
+    \hline
+    Buscador & 2 & 75 & 97 & 147 & 150 & 482 \\
+    \hline
+    Enciclopedia en línea & 2 & 91 & 103 & 117 & 244 & 575 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos del piloto, del 24 al 27/11/2026}
+  \noindent\textit{Nota:} medianas de cada fase sobre tres intentos por sesión; el total es la mediana de los tiempos totales y no la suma de las medianas. «--»: la prueba se hizo directamente a la dirección, sin resolución.
+\end{table}
+
+En síntesis, el piloto anticipa tres condiciones que la campaña deberá caracterizar por estrato: un núcleo de la red interna con retardo despreciable, un segmento del sistema de gestión académica con más retardo y cortes compartidos con la salida a internet, y una capacidad hacia el exterior limitada más allá del acceso, con un perfil de ráfaga inicial. Ninguna de ellas puede todavía generalizarse, porque proceden de cuatro días de un solo componente.
+
+\subsection{Resultados de la campaña}
+\label{sec:resultados_campana}
 
 \porcompletar{se redacta con los datos de la campaña: línea base, descomposición del retardo por fase, anomalías del transporte, correlación entre capas, aporte del acceso inalámbrico, contraste con Y.1541 e IEEE 802.11 y matriz de hallazgos}
 

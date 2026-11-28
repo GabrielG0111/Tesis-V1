@@ -1,17 +1,17 @@
 :root {
-  --tinta: #14202B;
-  --papel: #F5F4EF;
-  --tarjeta: #E7EAED;
-  --linea: #C5CDD4;
-  --suave: #4A5663;
-  --azul: #1D5F9E;
-  --azul-claro: #DCE7F2;
-  --naranja: #A8520F;
-  --naranja-claro: #F6E6D6;
-  --noche: #14202B;
-  --noche-tarjeta: #213345;
-  --noche-suave: #B9C4CE;
-  --noche-naranja: #E8913F;
+  --tinta: #221838;
+  --papel: #F6F4F1;
+  --tarjeta: #ECE8F1;
+  --linea: #CFC8DA;
+  --suave: #4F4860;
+  --azul: #4A2C77;
+  --azul-claro: #E7E1F0;
+  --naranja: #B04A08;
+  --naranja-claro: #FBE7D9;
+  --noche: #3C235F;
+  --noche-tarjeta: #4C3273;
+  --noche-suave: #D3CBE0;
+  --noche-naranja: #F39A5B;
 }
 
 body {
@@ -69,6 +69,22 @@ section {
   color: var(--suave);
 }
 .pie-num::after { content: counter(page); }
+.pie-der {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.pie-logo {
+  width: 128px;
+  height: 32px;
+  object-fit: contain;
+}
+.portada-logo {
+  width: 320px;
+  height: 80px;
+  object-fit: contain;
+  margin: 0 0 48px;
+}
 
 /* Texto */
 .txt {
@@ -213,7 +229,7 @@ section {
 .acento { background: var(--azul); }
 .acento .kicker { color: var(--naranja-claro); }
 .acento .titulo { color: var(--papel); }
-.acento .pie { border-top: 1px solid #5A86B4; }
+.acento .pie { border-top: 1px solid #7A62A0; }
 .acento .pie-texto { color: var(--azul-claro); }
 .acento .pie-num { color: var(--azul-claro); }
 

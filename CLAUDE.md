@@ -84,12 +84,12 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 - **Cortes de red reales (no excluirlos: son indisponibilidad que también sufrieron los usuarios):**
   - 25/11 17:56:57 (41 s) y 26/11 10:37:54 (33 s): solo `<DNS-C>` y el SGA.
   - 27/11 10:53:51-10:56:35 (unos 165 s), más cortes breves a las 11:08:58, 11:09:43, 11:10:12, 11:11:22 y 11:23:23 (3 a 15 s): a la vez `<DNS-C>`, el SGA, Canvas, 1.1.1.1 y masnet (cerca del 1,1 % de pérdida en el bloque `20261127-0700-mañana`).
-  - En los tres casos, el gateway, `<DNS-A>` y `<DNS-B>` siguieron sin pérdidas y el enlace del equipo no se cayó. La falla está más allá del gateway, probablemente en el firewall central. Los cortes se encuentran como rachas de 3 o más sondas perdidas (`monitoreo_bloques.cortes_3s_o_mas`).
+  - En los tres casos, el gateway, `<DNS-A>` y `<DNS-B>` siguieron sin pérdidas y el enlace del equipo no se cayó. La falla está más allá del gateway, en un punto común al segmento del SGA y a la salida a internet; desde el extremo no se atribuye a un equipo concreto (tercera revisión, M4). Los cortes se encuentran como rachas de 3 o más sondas perdidas (`monitoreo_bloques.cortes_3s_o_mas`).
 - **Servidor iperf3 (speedtest.masnet.ec):** tuvo cortes y picos de RTT propios (por ejemplo, el 25/11 a las 09:12 y 09:38) mientras los demás destinos estaban normales. Es el servidor o su ruta, no la red de la institución.
-- **Observación por confirmar:** en todas las pruebas TCP, el primer segundo llega a 330-520 Mbit/s y luego baja a unos 70-160 Mbit/s. Podría ser un limitador con ráfaga inicial. El TTR (RFC 6349) necesita el ancho de banda contratado, que todavía no se conoce.
+- **Observación por confirmar:** en todas las pruebas TCP, el primer segundo tiene una mediana de 385 Mbit/s en bajada y 288 en subida (piloto del 24 al 27/11), y luego baja a unos 124 y 81 Mbit/s. Podría ser un limitador con ráfaga inicial. El TTR (RFC 6349) necesita el ancho de banda contratado, que todavía no se conoce.
 - **Hallazgos ya documentados en `LEEME.txt`:**
   - DNS dividido para el SGA.
-  - El firewall intercepta el TLS de `www.youtube.com` (curl falla con el error 60).
+  - La verificación del certificado TLS de `www.youtube.com` falla en el 100 % de los intentos (curl, error 60). En la tesis y la presentación se describe así, sin atribuirlo a un equipo (tercera revisión, M4).
   - El segmento del SGA tiene más retardo y jitter que el resto de la red interna.
 - **Diferencias de la sesión Wi-Fi** (detalle en `LEEME_WIFI.txt`):
   - `pmtu_tracepath` queda vacío: `tracepath` no se puede atar a una interfaz.
@@ -112,7 +112,7 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
   - el permiso de TI para conectar el equipo al cable y al Wi-Fi a la vez;
   - la Tabla 7 (con `wifi_fijo.sh verificar`);
   - completar en los Capítulos II y III los `\porcompletar` del componente B con los datos de la instalación (modelo del adaptador, posición, punto W, red, Tabla 7, destinos internos alcanzables y respuesta de TI).
-- **Cortes de red:** preguntar al administrador si hubo reinicios o cambios en el firewall el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
+- **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
   - el ancho de banda contratado;

@@ -1,0 +1,8 @@
+destino,tipo_destino,segmento,sondas,rtt_media_ms,rtt_mediana_ms,rtt_p95_ms,rtt_p999_ms,rtt_min_ms,ipdv_p999_menos_min_ms,jitter_consecutivo_ms,perdida_pct,iplr_limite_sup_95
+GW,interno,acceso (puerta de enlace),120883,0.46,0.12,0.36,18.3,0.06,18.24,0.67,0.0,2.48e-05
+DNS-A y DNS-B,interno,núcleo de la red interna,241676,0.32,0.31,0.39,0.73,0.14,0.59,0.05,0.001,2.61e-05
+DNS-C,interno,segmento del SGA,120838,5.01,3.03,18.1,40.2,2.89,37.31,3.45,0.233,2.58e-03
+SGA-I,interno,segmento del SGA,97925,4.94,3.09,17.5,40.3,2.88,37.42,3.28,0.292,3.22e-03
+1.1.1.1,externo,resolutor público,120838,9.95,8.42,22.5,39.7,6.73,32.97,3.01,0.175,1.96e-03
+SRV-IPERF3,externo,servidor iperf3 público (Ecuador),120838,14.05,12.8,26.2,65.5,6.48,59.02,3.28,0.297,3.24e-03
+LMS,externo,plataforma de aprendizaje en la nube,120838,35.67,36.0,41.8,75.7,27.7,48.0,1.6,0.186,2.08e-03

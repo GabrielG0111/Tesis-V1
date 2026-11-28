@@ -1,0 +1,7 @@
+prueba,sentido,pruebas,goodput_mediana_mbps,goodput_min_mbps,goodput_max_mbps,eficiencia_tcp_pct,retardo_buffer_pct,rtt_base_ms,jitter_udp_ms,perdida_udp_pct,servidor
+TCP,bajada,12,128.6,92.1,155.3,99.97,11.35,12.8,,,SRV-IPERF3 (Ecuador)
+TCP,subida,15,85.3,53.7,125.2,99.94,22.27,12.8,,,SRV-IPERF3 (Ecuador)
+TCP simultánea,bajada,15,114.5,80.6,207.5,99.97,15.62,12.8,,,SRV-IPERF3 (Ecuador)
+TCP simultánea,subida,15,76.2,48.8,129.0,99.93,15.62,12.8,,,SRV-IPERF3 (Ecuador)
+UDP 5 Mbit/s,bajada,11,5.0,5.0,5.0,,,,0.06,0.0,"SRV-UDP (Miami, ruta internacional)"
+UDP 5 Mbit/s,subida,11,5.0,5.0,5.0,,,,0.03,0.0,"SRV-UDP (Miami, ruta internacional)"

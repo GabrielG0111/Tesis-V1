@@ -1,0 +1,7 @@
+segmento,aporte_rtt_ms,calculo
+"campus (núcleo, DNS-A y DNS-B)",0.32,RTT medio hacia DNS-A y DNS-B desde el cable
+acceso cableado (puerta de enlace),0.46,RTT medio hacia GW
+ruta externa hasta 1.1.1.1,9.63,RTT medio 1.1.1.1 menos campus
+ruta externa hasta SRV-IPERF3,13.73,RTT medio SRV-IPERF3 menos campus
+ruta externa hasta el LMS,35.35,RTT medio LMS menos campus
+acceso inalámbrico,,pendiente: componente B desde el 30/11/2026

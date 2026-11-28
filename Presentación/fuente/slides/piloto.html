@@ -2,18 +2,18 @@
 <p class="kicker">Resultados del piloto · 1/3</p>
 <h2 class="titulo">Piloto: funcionamiento del instrumento</h2>
 <div class="fila" style="align-items:stretch;">
-<div class="card entra" style="flex:1; --i:0;"><p class="num-grande">40</p><p class="chico">sesiones automáticas y ninguna cortada, del 24/11 09:00 al 27/11 12:00</p></div>
-<div class="card entra" style="flex:1; --i:1;"><p class="num-grande">29 h</p><p class="chico">de monitoreo continuo en 9 bloques</p></div>
-<div class="card entra" style="flex:1; --i:2;"><p class="num-grande">103 000</p><p class="chico">sondas válidas por destino, sin las ventanas de iperf3 (CV-8)</p></div>
-<div class="card entra" style="flex:1; --i:3;"><p class="num-grande">1500 B</p><p class="chico">de MTU efectiva en las 40 sesiones; PMTUD operativo</p></div>
+<div class="card entra" style="flex:1; --i:0;"><p class="num-grande">46</p><p class="chico">sesiones automáticas y ninguna cortada, del 24/11 09:00 al 27/11 19:00</p></div>
+<div class="card entra" style="flex:1; --i:1;"><p class="num-grande">34 h</p><p class="chico">de monitoreo continuo en 10 bloques</p></div>
+<div class="card entra" style="flex:1; --i:2;"><p class="num-grande">121 000</p><p class="chico">sondas válidas por destino, sin las ventanas de iperf3 (CV-8)</p></div>
+<div class="card entra" style="flex:1; --i:3;"><p class="num-grande">1500 B</p><p class="chico">de MTU efectiva en las 46 sesiones; PMTUD operativo</p></div>
 </div>
-<p class="etiqueta" style="margin:40px 0 16px;">Lo que reveló el piloto</p>
+<p class="etiqueta" style="margin:40px 0 16px;">Observaciones desde el extremo</p>
 <div class="col" style="gap:16px;">
 <div class="fila entra" style="gap:16px; --i:4;"><p class="verbo">Cortes de energía</p><p class="txt">El 24, 25 y 26/11. El monitoreo se reanudó solo y los bloques quedan marcados como incompletos.</p></div>
 <div class="fila entra" style="gap:16px; --i:5;"><p class="verbo">DNS dividido</p><p class="txt">Un mismo nombre del SGA lleva a una dirección interna o pública según el resolutor; el protocolo fija la dirección.</p></div>
-<div class="fila entra" style="gap:16px; --i:6;"><p class="verbo">Inspección TLS</p><p class="txt">El cortafuegos intercepta el TLS de una plataforma de video: error de certificado en el 100 % de los intentos.</p></div>
+<div class="fila entra" style="gap:16px; --i:6;"><p class="verbo">Certificado TLS</p><p class="txt">La verificación del certificado de una plataforma de video falla en el 100 % de los intentos (138 de 138).</p></div>
 </div>
-<p class="nota" style="margin-top:24px;">Piloto del 24 al 27/11/2026. Valida el procedimiento y no forma parte de la línea base, que empieza el 01/12.</p>
-<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
-<aside>El piloto por cable empezó el 24 de noviembre. Hasta hoy corrieron 40 sesiones automáticas, todas completas, y unas 29 horas de monitoreo, aun con varios cortes de luz: el equipo se reanudó solo. Además de validar el instrumento, el piloto reveló tres condiciones que el protocolo ya incorpora: los cortes de energía, el DNS dividido del sistema académico y la inspección TLS del cortafuegos. Estos datos no entran en la línea base.</aside>
+<p class="nota" style="margin-top:24px;">Piloto del 24 al 27/11/2026: valida el procedimiento y no forma parte de la línea base, que empieza el 01/12.</p>
+<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
+<aside>El piloto por cable va del 24 al 27 de noviembre. Corrieron las 46 sesiones automáticas previstas, todas completas, y unas 34 horas de monitoreo, aun con varios cortes de luz: el equipo se reanudó solo. Además de validar el instrumento, el piloto dejó tres observaciones medidas desde el extremo, que el protocolo ya incorpora. La del certificado se describe como lo que se mide: la verificación falla siempre; su causa no se puede determinar desde el extremo y se comunicará al área de TI por intermedio del tutor. Estos datos no entran en la línea base.</aside>
 </section>

@@ -1,17 +1,17 @@
 <section id="fundamentos">
 <p class="kicker">Propuesta · 2/2</p>
 <h2 class="titulo">Parámetros y objetivos de referencia</h2>
-<table class="tabla entra" style="--i:0;">
-<tr class="tr-cab"><th style="width:19%;">Parámetro</th><th style="width:33%;">Qué se mide desde el extremo</th><th style="width:18%;">Herramienta</th><th style="width:30%;">Referencia</th></tr>
-<tr><td>IPTD (Y.1540)</td><td>Retardo; el RTT lo acota por exceso</td><td>fping, monitoreo</td><td>≤ 100 ms clase 0 · ≤ 400 ms clase 1</td></tr>
-<tr><td>IPDV (Y.1540)</td><td>Cuantil 1 − 10⁻³ del retardo menos el mínimo</td><td>fping, iperf3 UDP</td><td>≤ 50 ms en las clases 0 y 1</td></tr>
-<tr><td>IPLR (Y.1540)</td><td>Proporción de paquetes perdidos</td><td>fping, monitoreo</td><td>≤ 1 × 10⁻³ en las clases 0 a 4</td></tr>
-<tr><td>Goodput TCP (RFC 6349)</td><td>Tasa útil, eficiencia TCP y retardo por búfer</td><td>iperf3, 30 s</td><td>Línea base; el TTR exige el ancho de banda contratado</td></tr>
-<tr><td>MTU de la ruta</td><td>MTU efectiva y su descubrimiento (PMTUD)</td><td>tracepath, ping DF</td><td>1500 B sin fragmentar</td></tr>
-<tr><td>Fases del servicio</td><td>DNS, TCP, TLS, espera y transferencia</td><td>dig, curl, captura</td><td>Comparación entre servicios</td></tr>
-<tr><td>Acceso IEEE 802.11</td><td>RSSI, SNR, MCS, reintentos y ocupación del canal</td><td>iw, cada segundo</td><td>Tasas nominales de la enmienda</td></tr>
+<table class="tabla-28 entra" style="--i:0;">
+<tr class="tr-cab"><th style="width:23%;">Parámetro</th><th style="width:39%;">Qué se mide desde el extremo</th><th style="width:38%;">Referencia</th></tr>
+<tr><td>IPTD (Y.1540)</td><td>Retardo, acotado por el RTT</td><td>≤ 100 ms (clase 0) · ≤ 400 ms (clase 1)</td></tr>
+<tr><td>IPDV (Y.1540)</td><td>Cuantil 1 − 10⁻³ menos el mínimo</td><td>≤ 50 ms (clases 0 y 1)</td></tr>
+<tr><td>IPLR (Y.1540)</td><td>Proporción de paquetes perdidos</td><td>≤ 1 × 10⁻³ (clases 0 a 4)</td></tr>
+<tr><td>Goodput TCP</td><td>Tasa útil, eficiencia y retardo por búfer</td><td>RFC 6349; línea base</td></tr>
+<tr><td>MTU de la ruta</td><td>MTU efectiva y su descubrimiento</td><td>1500 B sin fragmentar</td></tr>
+<tr><td>Fases del servicio</td><td>DNS, TCP, TLS, espera y transferencia</td><td>Comparación entre servicios</td></tr>
+<tr><td>Acceso 802.11</td><td>RSSI, SNR, MCS, reintentos, ocupación</td><td>Tasas nominales de la enmienda</td></tr>
 </table>
 <p class="nota entra" style="--i:1; margin-top:24px;">Y.1541 se aplica extremo a extremo: los resultados se separan siempre por tipo de destino, interno o externo.</p>
-<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
-<aside>Los parámetros vienen de tres fuentes. La Y.1540 define retardo, variación del retardo y pérdida; la Y.1541 fija sus objetivos por clase de servicio. Un solo extremo mide el RTT, que acota por exceso el retardo en un sentido, por eso el veredicto es conservador. La RFC 6349 da el método del goodput TCP. Para el Wi-Fi se registran los indicadores que expone el propio controlador del equipo.</aside>
+<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
+<aside>Los parámetros vienen de tres fuentes. La Y.1540 define retardo, variación del retardo y pérdida; la Y.1541 fija sus objetivos por clase de servicio. Un solo extremo mide el RTT, que acota por exceso el retardo en un sentido, por eso el veredicto es conservador. La RFC 6349 da el método del goodput TCP; la relación de tiempos de transferencia (TTR) necesita el ancho de banda contratado, que todavía no se conoce. Herramientas: fping y el monitoreo para el retardo y la pérdida; iperf3 para el goodput y el UDP; tracepath y ping con no fragmentación para la MTU; dig, curl y la captura para las fases; iw para el Wi-Fi.</aside>
 </section>

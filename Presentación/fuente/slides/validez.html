@@ -2,27 +2,27 @@
 <p class="kicker">Método · 3/3</p>
 <h2 class="titulo">Criterios de validez y análisis</h2>
 <div class="fila" style="gap:32px; align-items:flex-start;">
-<div class="card entra" style="flex:1.2; --i:0;">
-<p class="etiqueta">Criterios de validez de cada sesión</p>
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; margin-top:8px;">
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-1</p><p class="chico">Ahorro de energía del Wi-Fi activo</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-2</p><p class="chico">RSSI a más de 6 dB de la mediana</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-3</p><p class="chico">Cambio de BSSID, IP o puerta de enlace</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-4</p><p class="chico">Sesión interrumpida o prueba incompleta</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-5</p><p class="chico">Reloj sin sincronizar o incidente</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-6</p><p class="chico">Fuera de los límites de Tukey (3 × RIC)</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-7</p><p class="chico">Tráfico ajeno mayor a 10 MB</p></div>
-<div class="fila" style="gap:12px;"><p class="mono" style="width:96px; flex-shrink:0;">CV-8</p><p class="chico">Sondas a ±5 s de cualquier iperf3</p></div>
+<div class="card entra" style="flex:1.15; --i:0;">
+<p class="etiqueta">Criterios de validez</p>
+<div class="col" style="gap:10px; margin-top:8px;">
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-1</p><p class="txt">Ahorro de energía del Wi-Fi activo</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-2</p><p class="txt">RSSI a más de 6 dB de la mediana</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-3</p><p class="txt">Cambio de BSSID, IP o puerta de enlace</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-4</p><p class="txt">Sesión o prueba incompleta</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-5</p><p class="txt">Reloj sin sincronizar o incidente</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-6</p><p class="txt">Fuera de los límites de Tukey (3 × RIC)</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-7</p><p class="txt">Tráfico ajeno mayor a 10 MB</p></div>
+<div class="fila" style="gap:16px;"><p class="mono" style="width:96px; flex-shrink:0; font-size:28px;">CV-8</p><p class="txt">Sondas a ±5 s de un iperf3</p></div>
 </div>
 </div>
 <div class="col" style="flex:1; gap:20px;">
-<div class="entra" style="--i:1;"><p class="etiqueta">Línea base</p><p class="chico">Mediana, RIC, p95 y p99,9 por estrato y destino, con perfil por hora.</p></div>
-<div class="entra" style="--i:2;"><p class="etiqueta">Contraste con Y.1541</p><p class="chico">Veredicto de tres valores: cumple, no concluyente o no cumple. IPLR con Clopper-Pearson.</p></div>
-<div class="entra" style="--i:3;"><p class="etiqueta">Aporte del Wi-Fi</p><p class="chico">Diferencia de RTT con el cable hacia el mismo destino, tanda a tanda de 5 min.</p></div>
-<div class="entra" style="--i:4;"><p class="etiqueta">Correlación</p><p class="chico">Spearman sobre las medianas horarias (≈ 140), con Holm: detecta |ρ| desde 0,26.</p></div>
-<div class="entra" style="--i:5;"><p class="etiqueta">Matriz de hallazgos</p><p class="chico">Probabilidad × impacto en cinco niveles, adaptada de NIST SP 800-30.</p></div>
+<div class="entra" style="--i:1;"><p class="etiqueta">Línea base</p><p class="txt">Mediana, RIC, p95 y p99,9 por estrato</p></div>
+<div class="entra" style="--i:2;"><p class="etiqueta">Contraste con Y.1541</p><p class="txt">Cumple, no concluyente o no cumple</p></div>
+<div class="entra" style="--i:3;"><p class="etiqueta">Aporte del Wi-Fi</p><p class="txt">Diferencia con el cable, tanda a tanda</p></div>
+<div class="entra" style="--i:4;"><p class="etiqueta">Correlación</p><p class="txt">Spearman sobre medianas horarias, con Holm</p></div>
+<div class="entra" style="--i:5;"><p class="etiqueta">Matriz de hallazgos</p><p class="txt">Probabilidad × impacto (NIST SP 800-30)</p></div>
 </div>
 </div>
-<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-num"></div></div>
-<aside>Una sesión vale solo si se midió en las condiciones que supone el diseño. Los ocho criterios cubren el Wi-Fi (ahorro de energía, señal, cambio de punto de acceso), la integridad de la sesión y la operación desatendida (tráfico ajeno y las ventanas de iperf3). Lo descartado se conserva con su motivo; como todo es automático, una sesión descartada no se repite. El análisis tiene cinco pasos: línea base con medidas robustas; contraste con Y.1541, con un veredicto conservador porque se mide el RTT; aporte del Wi-Fi, como diferencia con el cable en cada tanda de cinco minutos; correlación de Spearman sobre medianas horarias, porque las tandas seguidas no son independientes; y matriz de hallazgos. Un punto fijo casi no cambia de señal, así que la correlación con la RSSI se interpreta con cuidado.</aside>
+<div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
+<aside>Una sesión vale solo si se midió en las condiciones que supone el diseño. Los ocho criterios cubren el Wi-Fi (ahorro de energía, señal, cambio de punto de acceso), la integridad de la sesión y la operación desatendida (tráfico ajeno y las ventanas de iperf3). Lo descartado se conserva con su motivo; como todo es automático, una sesión descartada no se repite. El análisis tiene cinco pasos: línea base con medidas robustas; contraste con Y.1541, con un veredicto de tres valores porque se mide el RTT y no el retardo en un sentido (la pérdida se juzga con el límite de Clopper-Pearson); aporte del Wi-Fi, como diferencia con el cable en cada tanda de cinco minutos; correlación de Spearman sobre unas 140 medianas horarias, porque las tandas seguidas no son independientes, con corrección de Holm, que detecta correlaciones desde |ρ| ≈ 0,26; y matriz de hallazgos. Un punto fijo casi no cambia de señal, así que la correlación con la RSSI se interpreta con cuidado.</aside>
 </section>

@@ -186,12 +186,13 @@ dns.csv
 
 HALLAZGO DE LAS PRUEBAS PILOTO (24/11/2026)
 -------------------------------------------
-En esta red, el certificado TLS que recibe el equipo para www.youtube.com
-está firmado por "Fortinet", no por la autoridad de Google: el firewall
-intercepta (inspecciona) esas conexiones TLS. Por eso curl las rechaza
-(verificacion_tls = 20) y no hay tiempo TLS para YouTube. Es un dato válido
-para el TFG porque es una fuente de retardo o fallo atribuible a TLS y no a
-la capacidad de la red.
+En esta red, la verificación del certificado TLS que recibe el equipo para
+www.youtube.com falla en el 100 % de los intentos: el emisor del certificado
+recibido (columna emisor_certificado de web.csv) no es la autoridad del
+servicio. Por eso curl rechaza la conexión (verificacion_tls = 20) y no hay
+tiempo TLS para YouTube. En la tesis se informa tal como se mide desde el
+extremo, sin atribuirlo a un equipo concreto (tercera revisión, M4), y se
+comunica al área de TI por intermedio del tutor.
 
 Los servidores DNS de la red no responden igual para sga.uti.edu.ec:
   <DNS-C>                  -> <SGA-INTERNA>      (IP interna)
@@ -290,11 +291,11 @@ RECOMENDACIONES
   ("unable to receive control message") y la v1.4 no la repitió (solo repetía
   los fallos posteriores a esos 3 s). Desde la v1.5 se repite en otro puerto
   en los dos casos.
-- OBSERVACIÓN POR CONFIRMAR (iperf3, TCP): en todas las pruebas el primer
-  segundo llega a 330-520 Mbit/s y luego baja y se queda en ~70-160 Mbit/s.
-  Es la forma típica de un limitador de tráfico con ráfaga inicial
-  (shaper/policer con "token bucket"), en el firewall, en el proveedor o en el
-  servidor masnet. Se ve en "intervals" de los JSON en datos/crudo/<sesión>/.
+- OBSERVACIÓN POR CONFIRMAR (iperf3, TCP): en el piloto (24-27/11) el primer
+  segundo tiene una mediana de 385 Mbit/s en bajada y 288 en subida, y luego
+  se queda en ~124 y ~81 Mbit/s. Es la forma típica de un limitador de
+  tráfico con ráfaga inicial ("token bucket"); desde el extremo no se sabe en
+  qué punto de la ruta está (red institucional, proveedor o servidor). Se ve en "intervals" de los JSON en datos/crudo/<sesión>/.
   Vale la pena preguntar al administrador si hay un límite por equipo o por
   usuario: afecta a la interpretación del goodput (RFC 6349) y del TTR.
 - CORTES DE RED REALES (detectados por el monitoreo; NO excluirlos del
@@ -308,9 +309,10 @@ RECOMENDACIONES
   En los tres casos el gateway y los DNS <DNS-A> y <DNS-B> siguieron
   respondiendo sin pérdidas y el enlace del equipo no se cayó (el 27/11,
   NetworkManager también marcó "sin internet" de 10:55:53 a 10:56:34). La
-  falla está más allá del gateway: en el equipo que une esta red con la red
-  del SGA y con internet (probablemente el firewall central). Confirmar con el
-  administrador si hubo reinicios o cambios a esas horas. Para encontrarlos:
+  falla está más allá del gateway, en un punto común al segmento del SGA y a
+  la salida a internet; desde el extremo no se puede atribuir a un equipo
+  concreto. Preguntar al área de TI, por intermedio del tutor, si hubo
+  reinicios o cambios a esas horas. Para encontrarlos:
   rachas de 3 o más sondas perdidas en datos/monitoreo/<bloque>.csv (columna
   cortes_3s_o_mas en monitoreo_bloques.csv).
 - Los archivos .csv.bak son copias que el script hace automáticamente cuando
