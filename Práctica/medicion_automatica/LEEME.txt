@@ -21,9 +21,9 @@ minutos, con tráfico pequeño y pausas entre pruebas):
      según la RFC 6349 y jitter/pérdida UDP. Agrega unos 3 minutos.
   8. Indicadores WiFi (señal, ruido, MCS, reintentos): solo si la interfaz
      es inalámbrica. Esta PC no tiene WiFi, así que hoy no se registran.
-     Desde la v1.6 (27/11/2026) se puede medir también por Wi-Fi con un
-     adaptador USB: "medir.py --interfaz wifi", datos en datos_wifi/. Todo
-     lo del Wi-Fi está en LEEME_WIFI.txt.
+     El Wi-Fi (componente B) se mide con un portátil en visitas a tres
+     puntos (visita_wifi.sh, GUIA_WIFI.md). La v1.6 trae además un modo
+     Wi-Fi para esta PC (LEEME_WIFI.txt), descartado el 29/11/2026.
 
 No se escanea la red ni se captura tráfico de otros equipos.
 

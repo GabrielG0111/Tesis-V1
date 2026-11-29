@@ -33,12 +33,22 @@ buscar() {  # buscar ARCHIVO: primero en ~/TFG, luego junto a este script o en e
   return 1
 }
 
-interfaz_wifi() {
-  if [ -n "${IF:-}" ]; then echo "$IF"; return; fi
+interfaces_wifi() {  # todas las interfaces Wi-Fi del equipo, una por línea
   local d
   for d in /sys/class/net/*/wireless; do
-    [ -e "$d" ] && { basename "$(dirname "$d")"; return; }
+    [ -e "$d" ] && basename "$(dirname "$d")"
   done
+  return 0
+}
+
+interfaz_wifi() {  # la elegida con IF=..., si no la que está conectada, si no la primera
+  if [ -n "${IF:-}" ]; then echo "$IF"; return; fi
+  local n primera=""
+  for n in $(interfaces_wifi); do
+    [ -n "$primera" ] || primera=$n
+    if iw dev "$n" link 2>/dev/null | grep -q "Connected to"; then echo "$n"; return; fi
+  done
+  [ -z "$primera" ] || echo "$primera"
 }
 
 muestreo() {  # muestreo DIR SEGUNDOS: lecturas de iw cada segundo en DIR/iw.log
@@ -111,6 +121,12 @@ preparar() {
     ok=0; aviso "no encuentro una interfaz Wi-Fi en este equipo."
   else
     echo "  interfaz Wi-Fi: $IFW"
+    if [ "$(interfaces_wifi | wc -l)" -gt 1 ]; then
+      aviso "este equipo tiene varias interfaces Wi-Fi: $(interfaces_wifi | tr '\n' ' ')"
+      echo "  Se usará $IFW, la que está conectada. Para medir con el adaptador USB, conéctelo"
+      echo "  a la red y desconecte las demás:"
+      for n in $(interfaces_wifi); do [ "$n" = "$IFW" ] || echo "    nmcli device disconnect $n"; done
+    fi
   fi
   [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = "yes" ] || aviso "el reloj no está sincronizado por NTP."
   echo
@@ -122,6 +138,9 @@ comprobar_wifi() {
   IFW=$(interfaz_wifi)
   [ -n "$IFW" ] || error "No encuentro una interfaz Wi-Fi."
   iw dev "$IFW" link | grep -q "Connected to" || error "La interfaz $IFW no está conectada a la red Wi-Fi institucional."
+  local sale
+  sale=$(ip -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p')
+  [ "$sale" = "$IFW" ] || error "El tráfico sale por ${sale:-ninguna interfaz}, no por $IFW. Desconecte el cable de red y las demás interfaces Wi-Fi."
   SSID=$(iw dev "$IFW" link | sed -n 's/^\s*SSID: //p')
   BSSID=$(iw dev "$IFW" link | sed -n 's/^Connected to \([0-9a-fA-F:]*\).*/\1/p')
 }

@@ -10,15 +10,15 @@ Son una implementación distinta del kit de [`../campana/`](../campana/) (`sesio
 | `monitor.py` | Ping continuo, 1 sonda por segundo a 8 destinos, durante cada bloque de 5 h. Calcula percentil 99,9, IPDV y pérdidas (ITU-T Y.1541). `--reanudar` continúa el bloque tras un corte de luz y `--resumir-crudo` cierra un bloque cortado. |
 | `configuracion.ejemplo.toml` | Plantilla de la configuración. La real (`configuracion.toml`) no se versiona. |
 | `LEEME.txt` | Manual completo y notas de la campaña, con las IP internas seudonimizadas. |
-| `wifi_fijo.sh` | Componente B (Wi-Fi) en el mismo equipo fijo, con un adaptador USB: revisa el adaptador, configura la red para que no afecte al cable, completa la Tabla 7, hace una prueba e instala los temporizadores Wi-Fi. Paso a paso en [`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md). |
-| `LEEME_WIFI.txt` | Manual del modo Wi-Fi: programación, cómo sale cada prueba por el adaptador, diferencias con la sesión por cable y archivos de `datos_wifi/`. |
-| `visita_wifi.sh` | Alternativa para un portátil: visitas de 30 min a otros puntos ([`GUIA_WIFI.md`](GUIA_WIFI.md)). No se usa en el equipo fijo y se niega a funcionar allí. |
+| `wifi_fijo.sh` | **Alternativa descartada (29/11/2026), no instalada:** el componente B en el mismo equipo fijo con un adaptador USB. Se conserva como referencia ([`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md)). |
+| `LEEME_WIFI.txt` | Manual del modo Wi-Fi del equipo fijo (alternativa descartada). |
+| `visita_wifi.sh` | **Componente B:** visitas de 30 min con un portátil a P1, P2 y P3 ([`GUIA_WIFI.md`](GUIA_WIFI.md)). Usa la interfaz Wi-Fi conectada (o la de `IF=...`) y se niega a medir si el tráfico sale por el cable. No se usa en el equipo fijo y se niega a funcionar allí. |
 | `systemd/` | Temporizadores de usuario (ver abajo). |
 
 ## Dos componentes (Capítulo II)
 
 - **Componente A, acceso cableado:** este equipo fijo mide solo, con la programación de abajo.
-- **Componente B, acceso inalámbrico (desde la v1.6):** el mismo equipo mide también por Wi-Fi con un adaptador USB. Usa `medir.py --interfaz wifi` y `monitor.py --interfaz wifi`, que atan cada herramienta a la interfaz inalámbrica y guardan en `datos_wifi/`. Sin `--interfaz`, los dos scripts hacen lo mismo que en la v1.5.
+- **Componente B, acceso inalámbrico:** un portátil con `visita_wifi.sh`, en visitas a tres puntos de uso común, mientras este equipo sigue midiendo por cable a la misma hora. La v1.6 añadió un modo Wi-Fi en este mismo equipo (`--interfaz wifi`); es una alternativa descartada el 29/11/2026 y no está instalada. Sin `--interfaz`, la v1.6 hace lo mismo que la v1.5.
 
 ## Programación (lunes a viernes)
 
@@ -32,7 +32,7 @@ Son una implementación distinta del kit de [`../campana/`](../campana/) (`sesio
 | `tfg-monitoreo-wifi` | 07:00 y 14:00, durante 300 min | `monitor.py --interfaz wifi`, con `iw` cada segundo |
 | `tfg-monitoreo-wifi-reanudar` | 2 min después de encender el equipo | `monitor.py --interfaz wifi --reanudar` |
 
-Los temporizadores Wi-Fi los instala `wifi_fijo.sh instalar`. Los iperf3 del cable (en punto) y del Wi-Fi (a la media hora) nunca coinciden.
+Los temporizadores Wi-Fi solo se usarían con la alternativa descartada (`wifi_fijo.sh instalar`); no están instalados.
 
 ## Datos
 

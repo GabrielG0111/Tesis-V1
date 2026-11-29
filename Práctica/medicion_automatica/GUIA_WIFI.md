@@ -1,6 +1,6 @@
 # Guía de las mediciones con Wi-Fi (componente B)
 
-> **Desde el 27/11/2026, el componente B se mide con un adaptador Wi-Fi en el equipo fijo:** sigue [`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md). Esta guía queda solo para el caso de medir además con un portátil en otros puntos. **Nunca ejecutes `visita_wifi.sh` en el equipo fijo.**
+> **Esta es la guía del componente B** (decisión del 29/11/2026). La alternativa de medir el Wi-Fi en el propio equipo fijo ([`GUIA_WIFI_FIJO.md`](GUIA_WIFI_FIJO.md)) se descartó. **Nunca ejecutes `visita_wifi.sh` en el equipo fijo.**
 
 Esta guía explica, paso a paso, cómo hacer las visitas con el portátil que pide el Capítulo II. Cada visita dura 30 minutos y la hace sola el script `visita_wifi.sh`. Tú solo tienes que llevar el portátil al lugar, escribir un comando y no moverlo.
 
@@ -17,6 +17,7 @@ Mientras tanto, el equipo fijo sigue midiendo por cable. Al comparar los dos a l
 - Un portátil con Wi-Fi y **Ubuntu 24.04 o posterior**. Puede estar instalado o arrancado desde una memoria USB, con la opción «Probar Ubuntu».
 - **El cargador del portátil.** Hay que medir siempre enchufado.
 - **Una memoria USB** para llevar el kit y traer los datos.
+- **Si la tarjeta Wi-Fi del portátil solo funciona en 2,4 GHz:** un adaptador USB Wi-Fi de doble banda que Ubuntu reconozca sin instalar nada, por ejemplo un TP-Link Archer T2U Plus (con Ubuntu de núcleo 6.14 o posterior) o un Archer T3U.
 
 > **Si usas «Probar Ubuntu» desde una memoria**, todo lo que hay en el portátil se borra al apagarlo. En ese caso, repite el paso 3 cada vez que lo enciendas y haz siempre el paso 8 antes de apagar.
 
@@ -57,6 +58,8 @@ Desde aquí, el script queda en `~/TFG/visita_wifi.sh`.
 ## 4. Conectarte a la red Wi-Fi de estudiantes
 
 Usa el icono de red de la esquina superior derecha, como en cualquier computadora. Usa siempre la misma red, la que usaría cualquier estudiante.
+
+**Si usas un adaptador USB:** conecta a la red solo el adaptador y deja desconectada la tarjeta interna. El script usa la interfaz Wi-Fi conectada, y `preparar` te avisa si hay dos y te muestra el comando para desconectar la otra. **No conectes el cable de red del portátil** durante las visitas: el script se niega a medir si el tráfico no sale por el Wi-Fi.
 
 ## 5. Verificar el adaptador (una sola vez)
 

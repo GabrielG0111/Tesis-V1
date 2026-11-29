@@ -1,5 +1,7 @@
 # Guía: medir por Wi-Fi en el equipo fijo (componente B)
 
+> **Alternativa descartada el 29/11/2026:** el componente B se hace con un portátil, siguiendo [`GUIA_WIFI.md`](GUIA_WIFI.md). Esta guía y `wifi_fijo.sh` quedan solo como referencia. No los apliques en el equipo fijo salvo que el tutor lo pida.
+
 Esta guía es para el equipo fijo de la institución, el que ya mide por cable. Explica cómo conectarle un adaptador Wi-Fi USB para que mida también por Wi-Fi, de forma automática y a la vez que el cable.
 
 Cuando termines, el equipo hará dos mediciones a la par:

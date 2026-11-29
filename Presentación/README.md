@@ -19,8 +19,7 @@ La versión en línea, para presentar desde el navegador y editarla, es https://
 ## Pendiente
 
 - Los colores y el logo son los de la universidad (tercera revisión, P1). Falta confirmar con la coordinación el formato exigido para la defensa y el tiempo de exposición.
-
-- Las diapositivas 8 a 10 y 14 describen el componente B como en los Capítulos I a III: Wi-Fi con un adaptador USB en el equipo fijo (punto W), desde el 30/11/2026. Faltan los datos de la instalación (modelo del adaptador, señal del punto W y Tabla 7) y, al cerrar la campaña, los resultados del Wi-Fi.
+- Las diapositivas 8 a 10 y 14 describen el componente B como en los Capítulos I a III: un portátil en visitas de 30 min a tres puntos de uso común (P1, P2 y P3). El 29/11/2026 se descartó la alternativa del Wi-Fi en el equipo fijo. Faltan los datos del piloto B (portátil, adaptador, puntos y Tabla 7) y, al cerrar la campaña, los resultados del Wi-Fi.
 
 ## Cómo actualizarla
 
