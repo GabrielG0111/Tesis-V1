@@ -71,7 +71,15 @@ Tarda 2 minutos. No muevas el portátil. Al final muestra una tabla con cada ind
 
 ## 6. Elegir los tres puntos (una sola vez)
 
-Prueba varios lugares de uso común: biblioteca, cafetería, pasillos, aulas abiertas. En cada uno, deja el portátil quieto y ejecuta:
+Prueba varios lugares de uso común: biblioteca, cafetería, pasillos, aulas abiertas. Cada punto necesita **un enchufe cerca**, porque las visitas se hacen siempre con el cargador puesto.
+
+Para no gastar 2 minutos en cada intento, busca primero con un medidor en vivo mientras caminas. Cambia `INTERFAZ` por el nombre que muestra `preparar` en «interfaz Wi-Fi»:
+
+```
+watch -n1 "iw dev INTERFAZ link | grep -E 'signal|freq'"
+```
+
+La pantalla muestra la señal cada segundo. Si `freq` cambia, el portátil se pasó a otro punto de acceso. Sal con **Ctrl + C**. Cuando encuentres un lugar prometedor, deja el portátil quieto y ejecuta:
 
 ```
 bash ~/TFG/visita_wifi.sh clasificar "Biblioteca, mesa 3"
@@ -87,17 +95,21 @@ Pon entre comillas una descripción del lugar. Tarda 2 minutos y dice la señal 
 
 Elige **un lugar para cada clase**. Saca una foto o marca con cinta la posición exacta del portátil, porque en cada visita tiene que estar en el mismo sitio. Anota los tres lugares: completan los puntos P1, P2 y P3 del Capítulo II.
 
+Descarta un lugar si durante `clasificar` el portátil cambió de punto de acceso: en una visita eso la anularía (criterio CV-3). Si no encuentras ningún lugar de uso común para alguna clase, no fuerces uno: anótalo y consúltalo con el tutor. Eso pasó el 30/11 con P3 (ver `CLAUDE.md`).
+
 ## 7. Hacer una visita
 
-Ve al punto, coloca el portátil en la posición marcada, conecta el cargador y cierra el navegador y cualquier programa que use internet. Luego, por ejemplo para el punto P2:
+Ve al punto, coloca el portátil en la posición marcada, conecta el cargador y cierra el navegador, Claude Code, AnyDesk y cualquier programa que use internet. Luego, por ejemplo para el punto P2:
 
 ```
-bash ~/TFG/visita_wifi.sh visita P2
+LUGAR="Pasillo de D" bash ~/TFG/visita_wifi.sh visita P2
 ```
+
+`LUGAR="..."` guarda el nombre del lugar en los datos de la visita (`sesion.env`). Escríbelo siempre igual para el mismo punto. Si lo omites, la visita queda sin lugar.
 
 - Te pedirá la contraseña una vez, para desactivar el ahorro de energía del Wi-Fi.
 - Te preguntará si hay incidentes. Escribe algo, por ejemplo «clase de examen al lado», o pulsa Enter.
-- Después mide solo durante **30 minutos**. No muevas ni cierres el portátil.
+- Después mide solo durante **30 minutos**. No muevas ni cierres el portátil: con la tapa cerrada cambian la señal (la antena interna va en el marco de la pantalla) y la temperatura. Sí puedes bloquear la pantalla (tecla Windows + L): la medición sigue.
 - Al final muestra la señal, los reintentos y la ocupación. Si sale en rojo «CV-1» o «CV-3», la visita no vale y hay que repetirla otro día.
 
 **Cuándo hacer las visitas:**
