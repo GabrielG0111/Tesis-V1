@@ -24,7 +24,7 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 | `Escrito/` | Tesis en LaTeX (plantilla `uti_tfm.sty`). Se compila desde esa carpeta con `latexmk -xelatex main.tex` (Century Gothic) o `latexmk -pdf main.tex`. `main.pdf` sí se versiona. |
 | `Presentación/` | Presentación de la tesis (15 diapositivas): `presentacion.pdf`, `notas_del_presentador.md` y `fuente/` (la versión editable, publicada en Claude). Lee su `README.md` antes de cambiarla. |
 | `Práctica/campana/` | Kit del protocolo original para portátil (`sesion.sh`, `procesar.py`). En el diseño mixto solo se usan `muestreo_iw.sh` y los modos `verificar` y `estabilidad` de `procesar.py`, siempre a través de `visita_wifi.sh`. |
-| `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II, del Capítulo II. El componente A, por cable, **mide de verdad** desde el 24/11/2026 en el equipo fijo con `medir.py` y `monitor.py` (v1.5). El componente B, por Wi-Fi, se hace con un **portátil** en visitas a P1–P3 con `visita_wifi.sh` (`GUIA_WIFI.md`): **nunca lo ejecutes en el equipo fijo**, porque sobrescribiría `~/TFG`. `wifi_fijo.sh` y el modo `--interfaz wifi` de la v1.6 (`GUIA_WIFI_FIJO.md`, `LEEME_WIFI.txt`) son una alternativa descartada el 29/11: no se instalaron. Lee también su `README.md` y `LEEME.txt`. |
+| `Práctica/medicion_automatica/` | **Kit oficial** del Capítulo II. El componente A, por cable, **mide de verdad** desde el 24/11/2026 en el equipo fijo con `medir.py` y `monitor.py` (v1.5). El componente B, por Wi-Fi, se hace con un **portátil** en visitas a P1–P3 con `visita_wifi.sh` (`GUIA_WIFI.md`): **nunca lo ejecutes en el equipo fijo**, porque sobrescribiría `~/TFG`. `wifi_fijo.sh` y el modo `--interfaz wifi` de la v1.6 (`GUIA_WIFI_FIJO.md`, `LEEME_WIFI.txt`) son una alternativa descartada el 29/11: no se instalaron. Lee también su `README.md` y `LEEME.txt`. |
 | `Práctica/simulador_3d/` | Simulador 3D con datos **sintéticos**. `simulador.html` se abre con doble clic. No es insumo de resultados. |
 
 **Diseño mixto (Capítulo II, reescrito el 26/11/2026):**
@@ -32,6 +32,7 @@ TFG de la carrera de Ingeniería en Tecnologías de la Información (Universidad
 - **Componente A:** el equipo fijo, por cable. Hace 12 sesiones por día hábil (4 con iperf3) y monitoreo continuo a 1 sonda por segundo durante cada franja (07–12 h y 14–19 h).
 - **Componente B:** un **portátil** con Wi-Fi, en visitas de 30 min a tres puntos de uso común (P1 ≥ −60 dBm, P2 de −60 a −70, P3 < −70 dBm de RSSI mediana), con monitoreo continuo, `iw` cada segundo y una sesión con iperf3 por visita. Al menos 5 visitas por punto y franja: unas 30.
   - El portátil de Gabriel tiene Ubuntu y su tarjeta interna solo llega a 2,4 GHz. Se planea usar un adaptador USB de doble banda (candidato: TP-Link Archer T2U Plus, chip RTL8821AU, que necesita núcleo ≥ 6.14). `visita_wifi.sh` elige la interfaz Wi-Fi conectada (o la de `IF=...`) y se niega a medir si el tráfico sale por otra interfaz.
+  - **El portátil (preparado el 28/11/2026):** HP Notebook con AMD E1-6015 (2 núcleos), 3 GB de RAM y disco mecánico; Ubuntu 26.04.1 con núcleo 7.0 (sirve para el Archer T2U Plus). Su tarjeta interna es una Realtek RTL8188EE (controlador `rtl8188ee`): 802.11n, solo 2,4 GHz y un flujo (máximo 72,2 Mbit/s a 20 MHz). Informa RSSI, canal, MCS, tasa, reintentos y ahorro de energía, pero no ruido (sin SNR), ancho de canal ni ocupación. Su Tabla 7 está en `~/TFG/verificar_laptop.txt` del portátil. Con el adaptador hay que repetir `verificar`, y `clasificar` y las visitas se hacen con esa misma interfaz. La CPU es justa: durante las visitas no debe quedar nada abierto (ni Claude Code, ni el navegador, ni AnyDesk).
   - **Historia:** el 27/11 se probó llevar el Wi-Fi al equipo fijo con un adaptador USB (kit v1.6, `wifi_fijo.sh`). El 29/11 se descartó, porque el adaptador disponible (LB-LINK BL-WN510BT) era solo Bluetooth y porque un punto único perdía la comparación espacial (tercera revisión, A1). Los Capítulos I a III, las Figuras 8 a 11, la presentación y la guía de predefensa volvieron al diseño con portátil.
 - **Control y unidades:** el cable del equipo fijo, a la misma hora y hacia los mismos destinos, es el control de cada visita. Las unidades de análisis son la sesión y el intervalo de monitoreo (la franja en A, la visita en B).
 - **Fechas:** piloto A del 24 al 30/11; piloto B (verificar el portátil y elegir P1–P3) al inicio de la semana 5; campaña del 01 al 19/12/2026.
@@ -61,7 +62,7 @@ rclone copy gdrive:TFG-mediciones ~/TFG-mediciones --exclude "respaldos/**" -v -
 ```
 (En Windows: `$HOME\TFG-mediciones`.) Usa siempre `copy` de Drive hacia el equipo. **Nunca** subas a `gdrive:TFG-mediciones` ni uses `sync` desde otra computadora.
 
-Los archivos del cable quedan en `~/TFG-mediciones/datos/`. Los del portátil (visitas) no pasan por Drive: Gabriel los trae en la memoria USB (`visita_wifi.sh respaldar`) y tienen las mismas tablas más `visitas/<visita>/`:
+Los archivos del cable quedan en `~/TFG-mediciones/datos/`. Los del portátil (visitas) no pasan por el respaldo automático: Gabriel los trae en la memoria USB (`visita_wifi.sh respaldar`) y, como copia de seguridad, sube a mano un `.zip` con fecha (`TFG-wifi_AAAA-MM-DD.zip`) a la carpeta de Drive `TFG-datos/TFG-wifi-laptop`. `TFG-datos` tiene además un acceso directo a `TFG-mediciones`, que sigue en la raíz de Drive: no la muevas, porque el equipo fijo sube a esa ruta. Los datos del portátil tienen las mismas tablas más `visitas/<visita>/`:
 - CSV (UTF-8, una fila por medición): `sesiones`, `ping`, `ping_crudo`, `mtr_saltos`, `mtu`, `dns`, `web`, `iperf3`, `wifi`, `monitoreo_resumen`, `monitoreo_bloques`.
 - Monitoreo segundo a segundo: `monitoreo/<bloque>.csv`.
 - Capturas: `capturas/*.pcapng`.
@@ -104,9 +105,9 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 - Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`, `<SGA-PUBLICA-2>`.
 - Los resultados ya procesados (tablas resumen y figuras) sí se pueden versionar.
 
-## Pendientes conocidos (al 27/11/2026)
+## Pendientes conocidos (al 30/11/2026)
 
-- **Mediciones Wi-Fi (componente B):** faltan. Hay que conseguir el adaptador USB de doble banda para el portátil y seguir `Práctica/medicion_automatica/GUIA_WIFI.md`: `preparar`, `verificar` (Tabla 7), `clasificar` (elegir P1–P3) y las visitas. Después, completar los `\porcompletar` del componente B en los Capítulos II y III (portátil, adaptador, puntos, red y Tabla 7).
+- **Mediciones Wi-Fi (componente B):** faltan. El portátil ya tiene el kit instalado (28/11). Hay que conseguir el adaptador USB de doble banda y seguir `Práctica/medicion_automatica/GUIA_WIFI.md`: `preparar`, `verificar` (Tabla 7), `clasificar` (elegir P1–P3) y las visitas. Después, completar los `\porcompletar` del componente B en los Capítulos II y III (portátil, adaptador, puntos, red y Tabla 7).
 - **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
