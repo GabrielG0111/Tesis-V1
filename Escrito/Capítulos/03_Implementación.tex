@@ -44,7 +44,7 @@ Los \textit{scripts} se desarrollaron para que ninguna medición dependa de que 
     \hline
     \texttt{visita\_wifi.sh} & Prepara el portátil, verifica el adaptador, clasifica los puntos y ejecuta cada visita: desactiva el ahorro de energía, inicia el monitoreo y el muestreo de \texttt{iw}, lanza la sesión con iperf3 y resume los indicadores inalámbricos & Componente B; Tabla~\ref{tab:verificacion_indicadores} \\
     \hline
-    \texttt{muestreo\_iw.sh} y \texttt{procesar.py} & Registran cada segundo los indicadores de \texttt{iw} y calculan la RSSI mediana, la SNR, el MCS, los reintentos y la ocupación del canal & RF-07; Ecuaciones~\ref{eq:reintentos} y~\ref{eq:ocupacion} \\
+    \texttt{muestreo\_iw.sh} y \texttt{procesar.py} & Registran cada segundo los indicadores de \texttt{iw} y calculan la RSSI mediana, el MCS y los reintentos, y también la SNR y la ocupación del canal cuando el controlador informa el ruido y los tiempos del canal & RF-07; Ecuaciones~\ref{eq:reintentos} y~\ref{eq:ocupacion} \\
     \hline
     \texttt{configuracion} \texttt{.toml} & Fija los destinos, los servicios, las franjas y los parámetros de cada prueba; la versión real no se versiona & Tabla~\ref{tab:parametros_sesion} \\
     \hline
@@ -144,7 +144,9 @@ La operación desatendida se puso a prueba con cuatro cortes de energía: el 24 
 
 La duración real de las sesiones confirma la programación del diseño. Una sesión sin iperf3 dura una mediana de 176~s, unos tres minutos, y una con iperf3, una mediana de 361~s, con un máximo de 626~s. Ninguna sesión invade la siguiente, y la más larga termina dentro de los quince minutos que las visitas del componente B reservan tras el inicio de cada prueba iperf3 del componente A.
 
-El piloto del componente B se realiza al inicio de la semana 5, con el portátil: \porcompletar{verificación de los indicadores del portátil y de su adaptador (Tabla~\ref{tab:verificacion_indicadores}), clasificación de los puntos P1, P2 y P3, una visita completa por punto y su duración real}. El protocolo queda fijo desde el 1 de diciembre de 2026, con la versión 1.5 de los \textit{scripts} de sesión y de monitoreo en los dos equipos; cualquier cambio posterior se documenta en esta sección con su versión.
+El piloto del componente B se adelantó al 30 de noviembre de 2026, último día de la semana 4, con el portátil y el adaptador USB descritos en la Sección~\ref{sec:verificacion_instrumentacion}. La verificación de los indicadores se ejecutó a las 14:00, con el adaptador asociado a la red de estudiantes en 802.11ac, en el canal 36 de 5~GHz con 40~MHz, y su resultado completa la Tabla~\ref{tab:verificacion_indicadores}. El adaptador informa la RSSI, el canal y su ancho, el MCS con la tasa nominal y el estado del ahorro de energía, pero no el ruido ni la ocupación del canal, de modo que se aplican las dos primeras reglas de esa sección y ni la SNR ni la ocupación se calculan. El contador de reintentos existe, aunque no avanzó con el tráfico escaso de la verificación, por lo que su variación se comprueba durante la prueba iperf3 de la primera visita. Al asociarse, el adaptador activa el ahorro de energía, que el procedimiento desactiva antes de cada clasificación y de cada visita.
+
+La clasificación de los puntos midió durante dos minutos, con el portátil en reposo, la RSSI de seis espacios de uso común, todos asociados en 5~GHz: la biblioteca ($-42$~dBm de mediana), la entrada principal ($-44$~dBm), la cafetería ($-50$~dBm), un laboratorio ($-52$~dBm), el pasillo del bloque D ($-64$~dBm) y el patio central ($-64$~dBm). La entrada principal se descartó porque el portátil cambió de punto de acceso durante la medición, una condición que anularía la visita según el criterio CV-3. La biblioteca quedó como P1 y el pasillo del bloque D como P2, con la cafetería y el patio central como reservas de P1 y P2, respectivamente. Ningún espacio alcanzó la región de señal baja, inferior a $-70$~dBm, lo que es coherente con una cobertura densa de puntos de acceso, en la que el cliente se reasocia con uno más cercano antes de que la señal descienda a ese nivel; la definición de P3 queda sujeta a \porcompletar{decisión acordada con el tutor}. La preparación del portátil reveló, además, un defecto en el muestreo de \texttt{iw}: con la configuración regional en español, el periodo de espera se expresaba con coma decimal, la orden de espera lo rechazaba y el muestreo se repetía cada 0,09~s en lugar de cada segundo, con el procesador ocupado; se corrigió el 30 de noviembre, al fijar la configuración regional del \textit{script}. \porcompletar{primera visita por punto: duración real, variación del contador de reintentos y prueba del procesamiento de principio a fin}. El protocolo queda fijo desde el 1 de diciembre de 2026, con la versión 1.5 de los \textit{scripts} de sesión y de monitoreo en los dos equipos; cualquier cambio posterior se documenta en esta sección con su versión.
 
 \section{Pruebas y Validación}
 \label{sec:pruebas_validacion}
@@ -313,7 +315,7 @@ En síntesis, el piloto anticipa tres condiciones que la campaña deberá caract
 
 \subsection{Cronograma}
 
-El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de enero de 2027, con las actividades y los productos de la Tabla~\ref{tab:cronograma_metodologia}. La Figura~\ref{fig:cronograma} presenta ese plan como un diagrama de Gantt y señala el estado de cada actividad a la fecha de corte del presente documento, el 29 de noviembre de 2026, para medir el avance frente a lo planificado.
+El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de enero de 2027, con las actividades y los productos de la Tabla~\ref{tab:cronograma_metodologia}. La Figura~\ref{fig:cronograma} presenta ese plan como un diagrama de Gantt y señala el estado de cada actividad a la fecha de corte del presente documento, el 30 de noviembre de 2026, para medir el avance frente a lo planificado.
 
 \begin{figure}[htbp]
   \centering
@@ -325,7 +327,7 @@ El trabajo se planificó en diez semanas, del 3 de noviembre de 2026 al 9 de ene
   \fuente{Elaboración propia}
 \end{figure}
 
-A la fecha de corte se completaron la revisión de la metodología de medición, con el Capítulo I, y la preparación de la semana 3: los destinos y los servidores públicos quedaron seleccionados y el equipo fijo, preparado. La semana 4 se ejecuta según lo previsto: la medición automática del componente A funciona desde el 24 de noviembre, y su piloto ha permitido ajustar el protocolo antes de fijarlo para la campaña. Durante esa semana se evaluó trasladar el componente B al equipo fijo, con un adaptador inalámbrico USB, para no depender de un portátil. La alternativa se descartó por dos razones: el adaptador disponible resultó ser solo Bluetooth, y un único punto inalámbrico renunciaba a la comparación entre espacios que el diseño muestral requiere y que la tercera revisión del tutor recomendó conservar. El componente B se mantiene, por tanto, con un portátil en los puntos P1, P2 y P3, cuya delimitación queda pendiente y se realiza en su piloto, al inicio de la semana 5. El calendario de la campaña se mantiene entre el 1 y el 19 de diciembre de 2026; la condición para cumplirlo en el componente B es disponer del portátil con un adaptador inalámbrico compatible al inicio de la semana 5: \porcompletar{portátil, adaptador y fecha de disponibilidad}.
+A la fecha de corte se completaron la revisión de la metodología de medición, con el Capítulo I, y la preparación de la semana 3: los destinos y los servidores públicos quedaron seleccionados y el equipo fijo, preparado. La semana 4 se ejecuta según lo previsto: la medición automática del componente A funciona desde el 24 de noviembre, y su piloto ha permitido ajustar el protocolo antes de fijarlo para la campaña. Durante esa semana se evaluó trasladar el componente B al equipo fijo, con un adaptador inalámbrico USB, para no depender de un portátil. La alternativa se descartó por dos razones: el adaptador disponible resultó ser solo Bluetooth, y un único punto inalámbrico renunciaba a la comparación entre espacios que el diseño muestral requiere y que la tercera revisión del tutor recomendó conservar. El componente B se mantiene, por tanto, con un portátil. El calendario de la campaña se mantiene entre el 1 y el 19 de diciembre de 2026, y la condición para cumplirlo en el componente B, disponer del portátil con un adaptador inalámbrico compatible al inicio de la semana 5, se cumplió: el portátil quedó preparado el 28 de noviembre y el adaptador USB de doble banda se verificó el 30, el mismo día en que el piloto del componente B delimitó P1 y P2. A la fecha de corte queda pendiente la definición de P3, que se acuerda con el tutor.
 
 \subsection{Presupuesto}
 
@@ -343,9 +345,9 @@ El presupuesto responde a una condición del alcance: el trabajo no adquiere equ
     \hline
     Hardware & Equipo fijo con acceso cableado para el componente A (equipo de la institución, uso autorizado) & Institucional & 0,00 \\
     \hline
-    Hardware & Portátil con Wi-Fi para el componente B & \porcompletar{valor; propio o prestado} & 0,00 \\
+    Hardware & Portátil con Wi-Fi para el componente B (HP Notebook, propio) & \porcompletar{valor} & 0,00 \\
     \hline
-    Hardware & Adaptador inalámbrico USB de doble banda para el portátil, \porcompletar{modelo} & \porcompletar{valor} & \porcompletar{valor} \\
+    Hardware & Adaptador inalámbrico USB de doble banda para el portátil, TP-Link \porcompletar{modelo según la etiqueta}, con circuito RTL8821AU & \porcompletar{valor} & \porcompletar{valor} \\
     \hline
     Hardware & Memoria USB para el sistema del portátil y el traslado de los datos & \porcompletar{valor} & \porcompletar{0,00 si es propia} \\
     \hline
