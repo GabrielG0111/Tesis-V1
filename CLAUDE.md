@@ -107,13 +107,25 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 - Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`, `<SGA-PUBLICA-2>`.
 - Los resultados ya procesados (tablas resumen y figuras) sí se pueden versionar.
 
-## Pendientes conocidos (al 30/11/2026)
+## Pendientes conocidos (al 01/12/2026)
 
 - **Mediciones Wi-Fi (componente B):** el portátil y el adaptador están listos, y el piloto B se hizo el 30/11 (Tabla 7, P1 y P2). Falta:
-  - que el tutor decida el tercer punto (opciones A, B o C, arriba);
+  - que el tutor decida el tercer punto (opciones A, B o C, arriba). Hay una cuarta que el Capítulo II ya prevé (Diseño muestral): si los espacios no cubren las tres regiones de señal, los puntos se clasifican por terciles de la RSSI observada. Con los datos del piloto daría Biblioteca = P1, Cafetería o Laboratorio Industrial = P2, y Pasillo de D o Patio Central = P3. Sea cual sea la decisión, esa frase del Capítulo II tiene que coincidir con ella. La Cafetería usa el canal 64, que es DFS: su punto de acceso puede cambiar de canal si detecta un radar;
   - hacer las visitas desde el 01/12, y confirmar en la primera que el contador de reintentos se mueve durante el iperf3;
   - confirmar en las etiquetas el modelo exacto del portátil y del adaptador;
-  - completar los `\porcompletar` del componente B en los Capítulos II y III (portátil, adaptador, red, Tabla 7, piloto B y puntos), en la computadora que tiene LaTeX y cuando el tutor decida el tercer punto. El portátil no tiene LaTeX.
+  - confirmar que «Pasillo de D» es el pasillo del **bloque D**, porque así se escribió en los Capítulos II y III.
+- **`\porcompletar` del componente B:** se llenaron el 01/12/2026 con los datos del piloto B (commit `d294c5e`). En el Capítulo II, el equipo, la red, la Tabla 7 y P1 y P2. En el Capítulo III, el piloto B, el cronograma y el presupuesto. La fecha de corte pasó al 30/11 (texto y Figura 11). Como el adaptador no informa la ocupación del canal, el Capítulo II tiene ahora una regla para ese caso: la ocupación no se calcula, y en su lugar se usan la tasa de reintentos y la ocupación aparente de la bitácora. Siguen en rojo:
+  - en el Capítulo II:
+    - el número de redes de estudiantes y su autenticación (Tabla `tab:condiciones_acceso`);
+    - los modelos según las etiquetas;
+    - los reintentos de la Tabla 7;
+    - P3;
+  - en el Capítulo III:
+    - P3;
+    - la primera visita por punto (duración real, reintentos y procesamiento);
+    - el modelo y los valores del presupuesto.
+
+  El portátil no tiene LaTeX: estas marcas se completan en la computadora de escritorio.
 - **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
