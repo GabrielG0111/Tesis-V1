@@ -1,24 +1,24 @@
 <section id="cierre">
 <p class="kicker">Cierre · 1/2</p>
 <h2 class="titulo">Hallazgos preliminares y siguientes pasos</h2>
-<div class="fila" style="gap:32px; align-items:flex-start;">
-<div class="col" style="flex:1.3; gap:20px;">
-<p class="etiqueta">Hallazgos preliminares del piloto por cable</p>
-<div class="fila entra" style="gap:20px; --i:0;"><p class="paso" style="width:40px; flex-shrink:0;">1</p><p class="txt">La red interna responde en menos de 0,5 ms y casi sin pérdida, salvo el segmento del SGA, con más retardo y cortes simultáneos.</p></div>
-<div class="fila entra" style="gap:20px; --i:1;"><p class="paso" style="width:40px; flex-shrink:0;">2</p><p class="txt">El RTT medio queda bajo el objetivo IPTD de Y.1541 hacia todos los destinos; la pérdida y la IPDV hacia los externos están cerca de sus límites.</p></div>
-<div class="fila entra" style="gap:20px; --i:2;"><p class="paso" style="width:40px; flex-shrink:0;">3</p><p class="txt">El goodput ronda 129 Mbit/s de bajada y 85 de subida, con eficiencia del 99,9 %: el límite está más allá del acceso cableado.</p></div>
-<div class="fila entra" style="gap:20px; --i:3;"><p class="paso" style="width:40px; flex-shrink:0;">4</p><p class="txt">La fase dominante cambia según el servicio: la espera del servidor en el LMS y la negociación TLS en el sitio institucional.</p></div>
+<div class="fila" style="gap:24px; align-items:stretch;">
+<div class="card entra" style="flex:1; --i:0; gap:12px;"><div class="disco" style="width:64px; height:64px; border-radius:32px;"><x-icon name="Activity" class="ico ico-claro"></x-icon></div><p class="palabra">Red interna rápida</p><p class="clave">Bajo 0,5 ms, salvo el segmento del SGA</p></div>
+<div class="card entra" style="flex:1; --i:1; gap:12px;"><div class="disco" style="width:64px; height:64px; border-radius:32px;"><x-icon name="CheckCircle" class="ico ico-claro"></x-icon></div><p class="palabra">RTT bajo el objetivo</p><p class="clave">Pérdida e IPDV externas, cerca del límite</p></div>
+<div class="card entra" style="flex:1; --i:2; gap:12px;"><div class="disco" style="width:64px; height:64px; border-radius:32px;"><x-icon name="Lightning" class="ico ico-claro"></x-icon></div><p class="palabra">129 y 85 Mbit/s</p><p class="clave">Eficiencia del 99,9 %: el límite está más allá del acceso</p></div>
+<div class="card entra" style="flex:1; --i:3; gap:12px;"><div class="disco" style="width:64px; height:64px; border-radius:32px;"><x-icon name="Clock" class="ico ico-claro"></x-icon></div><p class="palabra">La fase lenta cambia</p><p class="clave">Espera en el LMS; TLS en el sitio institucional</p></div>
 </div>
-<div class="card entra" style="flex:1; --i:4;">
-<p class="etiqueta" style="color:#4A2C77;">Calendario restante</p>
-<div class="col" style="gap:20px; border-left:3px solid #4A2C77; padding-left:24px; margin-top:8px;">
-<div><p class="etiqueta">Inicio de la semana 5</p><p class="chico">Piloto B: verificación del portátil y elección de P1, P2 y P3.</p></div>
-<div><p class="etiqueta">01 al 19/12</p><p class="chico">Campaña: el cable automático y unas 30 visitas con el portátil.</p></div>
-<div><p class="etiqueta">22 al 26/12</p><p class="chico">Línea base, disección de capturas, correlación y entrega de los datos al trabajo complementario.</p></div>
-<div><p class="etiqueta">29/12 al 09/01</p><p class="chico">Contraste con Y.1541, matriz de hallazgos, recomendaciones e informe final.</p></div>
-</div>
+<p class="etiqueta entra" style="margin:44px 0 20px; --i:4;">Calendario</p>
+<div class="entra" style="position:relative; --i:5;">
+<div class="tramo" style="left:216px; top:16px; width:376px; background:var(--naranja);"></div>
+<div class="tramo" style="left:644px; top:16px; width:376px;"></div>
+<div class="tramo" style="left:1072px; top:16px; width:376px;"></div>
+<div class="fila" style="gap:0; justify-content:space-between;">
+<div class="col" style="width:380px; align-items:center; gap:10px;"><x-shape kind="ellipse" style="width:36px; height:36px; background:#B04A08;"></x-shape><p class="etiqueta">30/11 · hecho</p><p class="clave" style="text-align:center;">Piloto B: P1, P2 y P3</p></div>
+<div class="col" style="width:380px; align-items:center; gap:10px;"><x-shape kind="ellipse" style="width:36px; height:36px; background:#4A2C77;"></x-shape><p class="etiqueta" style="color:var(--azul);">01 al 19/12 · en curso</p><p class="clave" style="text-align:center;">Campaña: cable y unas 30 visitas</p></div>
+<div class="col" style="width:380px; align-items:center; gap:10px;"><x-shape kind="ellipse" style="width:36px; height:36px; background:#F6F4F1; border:3px solid #4A2C77;"></x-shape><p class="etiqueta" style="color:var(--azul);">22 al 26/12</p><p class="clave" style="text-align:center;">Línea base, correlación y datos al Tema 2</p></div>
+<div class="col" style="width:380px; align-items:center; gap:10px;"><x-shape kind="ellipse" style="width:36px; height:36px; background:#F6F4F1; border:3px solid #4A2C77;"></x-shape><p class="etiqueta" style="color:var(--azul);">29/12 al 09/01</p><p class="clave" style="text-align:center;">Y.1541, matriz e informe final</p></div>
 </div>
 </div>
 <div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>Cuatro hallazgos preliminares, todos del piloto por cable y todavía sin valor de línea base. Primero, la red interna es rápida, salvo el segmento del sistema académico. Segundo, el retardo cumple la norma; la pérdida y la variación hacia afuera están cerca del límite. Tercero, la capacidad la limita algo más allá del acceso. Cuarto, la fase lenta cambia según el servicio, que es justo lo que el método permite ver. Lo que falta: el piloto del portátil y la elección de los tres puntos al inicio de la semana 5, la campaña de diciembre con unas 30 visitas, el análisis y el informe hasta el 9 de enero.</aside>
+<aside>Cuatro hallazgos preliminares, todos del piloto por cable y todavía sin valor de línea base. Primero, la red interna es rápida, salvo el segmento del sistema académico. Segundo, el retardo cumple la norma; la pérdida y la variación hacia afuera están cerca del límite. Tercero, la capacidad la limita algo más allá del acceso. Cuarto, la fase lenta cambia según el servicio, que es justo lo que el método permite ver. En el calendario: el piloto del portátil ya se hizo el 30 de noviembre y definió los tres puntos; la campaña corre del 1 al 19 de diciembre, con el cable automático y unas 30 visitas; del 22 al 26, la línea base, la correlación y la entrega de los datos al trabajo complementario; y hasta el 9 de enero, el contraste con Y.1541, la matriz de hallazgos y el informe final.</aside>
 </section>

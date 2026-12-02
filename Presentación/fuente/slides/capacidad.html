@@ -1,27 +1,31 @@
 <section id="capacidad">
-<p class="kicker">Resultados del piloto · 3/3</p>
-<h2 class="titulo">Capacidad TCP y tiempos de los servicios</h2>
-<div class="fila" style="gap:32px; align-items:flex-start;">
-<div class="card entra" style="flex:1; --i:0;">
-<p class="etiqueta">Goodput hacia el servidor público (mediana)</p>
-<div class="fila" style="gap:48px; margin:8px 0;">
-<div class="col" style="gap:8px;"><p class="num-grande">128,6</p><p class="txt">Mbit/s de bajada</p></div>
-<div class="col" style="gap:8px;"><p class="num-grande">85,3</p><p class="txt">Mbit/s de subida</p></div>
+<p class="kicker">Resultados del piloto · 3/4</p>
+<h2 class="titulo">Capacidad: el límite está más allá del acceso</h2>
+<div class="fila" style="gap:32px; align-items:stretch;">
+<div class="card entra" style="flex:1; --i:0; gap:18px;">
+<p class="etiqueta">Goodput mediano hacia el servidor público</p>
+<div class="col" style="gap:8px;">
+<div class="fila" style="justify-content:space-between; align-items:flex-end;"><p class="clave txt-tinta">Bajada</p><p class="cifra">128,6 <span style="font-size:28px;">Mbit/s</span></p></div>
+<div class="pista" style="background:var(--papel);"><div class="barra" style="width:12.9%;"></div></div>
 </div>
-<p class="txt">Eficiencia TCP del 99,9 %; retardo por búfer del 11 % y del 22 %.</p>
-<p class="nota">El primer segundo es unas tres veces más rápido: posible limitador con ráfaga inicial, por confirmar.</p>
+<div class="col" style="gap:8px;">
+<div class="fila" style="justify-content:space-between; align-items:flex-end;"><p class="clave txt-tinta">Subida</p><p class="cifra">85,3 <span style="font-size:28px;">Mbit/s</span></p></div>
+<div class="pista" style="background:var(--papel);"><div class="barra" style="width:8.5%;"></div></div>
 </div>
-<div class="col entra" style="flex:1; gap:16px; --i:1;">
-<table class="tabla-28">
-<tr class="tr-cab"><th style="width:46%;">Servicio</th><th style="width:34%;">Fase mayor</th><th style="width:20%; text-align:right;">Total</th></tr>
-<tr><td>SGA, interna</td><td>Espera</td><td style="text-align:right;">63 ms</td></tr>
-<tr><td>SGA, pública</td><td>Espera</td><td style="text-align:right;">72 ms</td></tr>
-<tr><td>CDN</td><td>TLS</td><td style="text-align:right;">287 ms</td></tr>
-<tr><td>LMS (nube)</td><td>Espera</td><td style="text-align:right;">331 ms</td></tr>
-<tr><td>Sitio institucional</td><td>TLS</td><td style="text-align:right;">594 ms</td></tr>
-</table>
+<div class="fila" style="justify-content:space-between;"><p class="chico">0</p><p class="chico">El enlace negocia 1000 Mbit/s</p></div>
+<div class="fila" style="gap:12px; flex-wrap:wrap;"><p class="pill">Eficiencia TCP: 99,9 %</p><p class="pill">Búfer: +11 % y +22 %</p></div>
+<p class="nota">El primer segundo es unas tres veces más rápido: un limitador con ráfaga inicial, cuya ubicación no puede determinarse desde el extremo.</p>
+</div>
+<div class="card entra" style="flex:1; --i:1; gap:18px;">
+<p class="etiqueta">Tiempo total por servicio y su fase más larga</p>
+<div class="fila" style="gap:12px;"><p class="pill">Espera del servidor</p><p class="pill pill-n">Negociación TLS</p></div>
+<div style="display:grid; grid-template-columns:250px 1fr 110px; gap:16px; align-items:center;"><p class="clave txt-tinta">SGA, interna</p><div class="pista" style="background:var(--papel);"><div class="barra" style="width:10.6%;"></div></div><p class="clave txt-tinta" style="text-align:right;">63 ms</p></div>
+<div style="display:grid; grid-template-columns:250px 1fr 110px; gap:16px; align-items:center;"><p class="clave txt-tinta">SGA, pública</p><div class="pista" style="background:var(--papel);"><div class="barra" style="width:12.1%;"></div></div><p class="clave txt-tinta" style="text-align:right;">72 ms</p></div>
+<div style="display:grid; grid-template-columns:250px 1fr 110px; gap:16px; align-items:center;"><p class="clave txt-tinta">CDN</p><div class="pista" style="background:var(--papel);"><div class="barra barra-n" style="width:48.3%;"></div></div><p class="clave txt-tinta" style="text-align:right;">287 ms</p></div>
+<div style="display:grid; grid-template-columns:250px 1fr 110px; gap:16px; align-items:center;"><p class="clave txt-tinta">LMS, en la nube</p><div class="pista" style="background:var(--papel);"><div class="barra" style="width:55.7%;"></div></div><p class="clave txt-tinta" style="text-align:right;">331 ms</p></div>
+<div style="display:grid; grid-template-columns:250px 1fr 110px; gap:16px; align-items:center;"><p class="clave txt-tinta">Sitio institucional</p><div class="pista" style="background:var(--papel);"><div class="barra barra-n" style="width:100%;"></div></div><p class="clave txt-tinta" style="text-align:right;">594 ms</p></div>
 </div>
 </div>
 <div class="pie"><p class="pie-texto">15 sesiones con iperf3 y 46 con pruebas web, 24 al 27/11/2026 · preliminar</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>Por cable, el enlace negocia 1 Gbit/s, pero el goodput hacia el servidor público ronda 129 Mbit/s de bajada (de 92 a 155, en 12 pruebas) y 85 de subida (de 54 a 125, en 15 pruebas), con una eficiencia TCP casi perfecta: el límite está más allá del acceso. La subida baja de unos 120 Mbit/s a las 07:00 a unos 66 a las 17:00. En el primer segundo de cada prueba la mediana es de 385 Mbit/s en bajada y 288 en subida, frente a unos 124 y 81 sostenidos, lo que sugiere un limitador con ráfaga; falta confirmar el ancho de banda contratado. En los servicios, la fase que domina cambia: en la plataforma de aprendizaje es la espera del servidor (205 ms) y en el sitio institucional, la negociación TLS (222 ms). La resolución DNS tarda 0 a 2 ms en los resolutores internos, 8 ms en 1.1.1.1 y 74 ms en 8.8.8.8. Once pruebas iperf3 fallaron porque el servidor público estaba ocupado o no respondía; se registran como no realizadas.</aside>
+<aside>Por cable, el enlace negocia 1 Gbit/s, pero el goodput hacia el servidor público ronda 129 Mbit/s de bajada (de 92 a 155, en 12 pruebas) y 85 de subida (de 54 a 125, en 15 pruebas): las barras muestran que se usa apenas un octavo del enlace. La eficiencia TCP es casi perfecta y el retardo por búfer, moderado: el límite está más allá del acceso. La subida baja de unos 120 Mbit/s a las 07:00 a unos 66 a las 17:00. En el primer segundo de cada prueba la mediana es de 385 Mbit/s en bajada y 288 en subida, unas tres veces el valor sostenido: es el comportamiento de un limitador de tráfico con ráfaga inicial, cuya ubicación no puede determinarse desde el extremo; falta conocer el ancho de banda contratado. En los servicios, la fase que domina cambia: en la plataforma de aprendizaje es la espera del servidor (205 ms) y en el sitio institucional, la negociación TLS (222 ms). La resolución DNS tarda de 0 a 2 ms en los resolutores internos, 8 ms en 1.1.1.1 y 74 ms en 8.8.8.8. Once pruebas iperf3 fallaron porque el servidor público estaba ocupado o no respondía; se registran como no realizadas.</aside>
 </section>

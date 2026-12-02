@@ -1,19 +1,30 @@
 <section id="sesion">
 <p class="kicker">Método · 2/3</p>
 <h2 class="titulo">Secuencia fija de una sesión de medición</h2>
-<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:24px;">
-<div class="card entra" style="--i:0;"><p class="paso">1</p><h3 class="h3">Contexto</h3><p class="mono">ip · resolvectl · timedatectl</p></div>
-<div class="card entra" style="--i:1;"><p class="paso">2</p><h3 class="h3">RTT y pérdida</h3><p class="mono">fping -C 30</p></div>
-<div class="card entra" style="--i:2;"><p class="paso">3</p><h3 class="h3">Saltos IP</h3><p class="mono">mtr --json -c 10</p></div>
-<div class="card entra" style="--i:3;"><p class="paso">4</p><h3 class="h3">MTU</h3><p class="mono">tracepath · ping -M do</p></div>
-<div class="card entra" style="--i:4;"><p class="paso">5</p><h3 class="h3">DNS</h3><p class="mono">dig ×3 · dumpcap</p></div>
-<div class="card entra" style="--i:5;"><p class="paso">6</p><h3 class="h3">Web por fase</h3><p class="mono">curl -w ×3 · dumpcap</p></div>
-<div class="card card-naranja entra" style="grid-column:3 / 5; --i:6;"><p class="paso">7</p><h3 class="h3">Transferencia</h3><p class="mono">iperf3 -t 30 -O 2: bajada, subida y simultánea</p><p class="mono">iperf3 -u -b 5M: variación y pérdida UDP</p></div>
+<div style="position:relative; margin-top:24px;">
+<div class="tramo" style="left:166px; top:46px; width:128px;"></div>
+<div class="tramo" style="left:407px; top:46px; width:128px;"></div>
+<div class="tramo" style="left:647px; top:46px; width:128px;"></div>
+<div class="tramo" style="left:888px; top:46px; width:128px;"></div>
+<div class="tramo" style="left:1129px; top:46px; width:128px;"></div>
+<div class="tramo" style="left:1370px; top:46px; width:128px;"></div>
+<div class="fila" style="gap:0; justify-content:space-between;">
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:0;"><div class="disco"><x-icon name="Settings" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">1</p><p class="palabra" style="font-size:28px; text-align:center;">Contexto</p><p class="mono" style="text-align:center;">ip, resolvectl</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:1;"><div class="disco"><x-icon name="Activity" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">2</p><p class="palabra" style="font-size:28px; text-align:center;">RTT y pérdida</p><p class="mono" style="text-align:center;">fping</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:2;"><div class="disco"><x-icon name="Link" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">3</p><p class="palabra" style="font-size:28px; text-align:center;">Saltos IP</p><p class="mono" style="text-align:center;">mtr</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:3;"><div class="disco"><x-icon name="Tool" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">4</p><p class="palabra" style="font-size:28px; text-align:center;">MTU</p><p class="mono" style="text-align:center;">tracepath</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:4;"><div class="disco"><x-icon name="Search" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">5</p><p class="palabra" style="font-size:28px; text-align:center;">DNS</p><p class="mono" style="text-align:center;">dig, dumpcap</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:5;"><div class="disco"><x-icon name="Globe" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">6</p><p class="palabra" style="font-size:28px; text-align:center;">Web por fase</p><p class="mono" style="text-align:center;">curl, dumpcap</p></div>
+<div class="col entra" style="width:220px; align-items:center; gap:10px; --i:6;"><div class="disco disco-n"><x-icon name="Lightning" class="ico ico-claro ico-g"></x-icon></div><p class="disco-num">7</p><p class="palabra" style="font-size:28px; text-align:center;">Transferencia</p><p class="mono" style="text-align:center;">iperf3 TCP y UDP</p></div>
 </div>
-<div class="card card-azul entra" style="margin-top:24px; padding:24px 32px; --i:7;">
-<p class="txt txt-tinta"><b>Monitoreo continuo en paralelo:</b> 1 sonda por segundo a 8 destinos, toda la franja en A y toda la visita en B.</p>
 </div>
-<p class="nota entra" style="margin-top:16px; --i:8;">En el componente B, la sesión corre en el portátil durante la visita, con iw cada segundo y el ahorro de energía desactivado.</p>
+<div class="fila entra" style="gap:14px; align-items:center; margin-top:36px; --i:7;"><p class="etiqueta" style="color:var(--azul);">Orden de la RFC 6349</p><p class="pill">MTU</p><x-shape kind="arrow-right" style="width:28px; height:16px; background:#CFC8DA;"></x-shape><p class="pill">RTT sin carga</p><x-shape kind="arrow-right" style="width:28px; height:16px; background:#CFC8DA;"></x-shape><p class="pill pill-n">Flujo TCP, al final</p></div>
+<div class="card card-azul entra" style="margin-top:28px; padding:24px 32px; flex-direction:row; align-items:center; gap:20px; --i:8;">
+<x-icon name="Clock" class="ico ico-g"></x-icon>
+<p class="palabra" style="flex:1;">En paralelo: 1 sonda por segundo a 8 destinos</p>
+<p class="pill" style="background:var(--papel);">A: toda la franja</p>
+<p class="pill pill-n">B: toda la visita</p>
+</div>
 <div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>Cada sesión ejecuta las pruebas en un orden fijo, igual en los dos componentes, que sigue los tres pasos de la RFC 6349: primero la MTU, luego el RTT sin carga y al final el flujo TCP. Las pruebas que saturan el enlace van al final para no alterar las demás. La captura con dumpcap se limita a la dirección propia y a las pruebas de servicios. En el equipo fijo, el paso 7 solo corre en cuatro sesiones por día; en el portátil, una vez por visita. En paralelo, el monitoreo envía una sonda por segundo: es el volumen que necesita el contraste con Y.1541. En el portátil, la misma secuencia se acompaña de la lectura de iw cada segundo, con el ahorro de energía desactivado, para relacionar el desempeño con la señal, los reintentos y la ocupación del canal.</aside>
+<aside>Cada sesión ejecuta las pruebas en un orden fijo, igual en los dos componentes, que sigue los tres pasos de la RFC 6349: primero la MTU, luego el RTT sin carga y al final el flujo TCP. Las pruebas que saturan el enlace, el paso 7, van al final para no alterar las demás: tres pruebas TCP de 30 segundos (bajada, subida y simultánea) y una UDP para la variación y la pérdida. La captura con dumpcap se limita a la dirección propia y a las pruebas de servicios. En el equipo fijo, el paso 7 solo corre en cuatro sesiones por día; en el portátil, una vez por visita. En paralelo, el monitoreo envía una sonda por segundo a ocho destinos: es el volumen que necesita el contraste con Y.1541. En el portátil, la misma secuencia se acompaña de la lectura de iw cada segundo, con el ahorro de energía desactivado, para relacionar el desempeño con la señal, el MCS y los reintentos.</aside>
 </section>

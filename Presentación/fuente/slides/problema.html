@@ -1,20 +1,20 @@
 <section id="problema" class="acento">
 <p class="kicker">Contexto · 2/3</p>
 <h2 class="titulo">Un síntoma con varias causas posibles</h2>
-<p class="txt claro">Cuando un usuario afirma que «la red está lenta», la causa puede estar en:</p>
-<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:24px 0 40px;">
-<div class="chip entra" style="--i:0;"><p class="chip-txt">Capacidad de la ruta</p></div>
-<div class="chip entra" style="--i:1;"><p class="chip-txt">Resolución de nombres (DNS)</p></div>
-<div class="chip entra" style="--i:2;"><p class="chip-txt">Negociación TLS</p></div>
-<div class="chip entra" style="--i:3;"><p class="chip-txt">Control de congestión TCP</p></div>
-<div class="chip entra" style="--i:4;"><p class="chip-txt">Enlace inalámbrico</p></div>
-<div class="chip entra" style="--i:5;"><p class="chip-txt">MTU efectiva de la ruta</p></div>
+<div class="entra" style="position:relative; width:1664px; height:340px; --i:0;">
+<svg aria-label="Seis causas posibles conectadas al síntoma central" viewBox="0 0 1664 340" width="1664" height="340" style="position:absolute; left:0; top:0;"><path d="M460 44 L602 140 M460 170 L602 170 M460 296 L602 200 M1062 140 L1204 44 M1062 170 L1204 170 M1062 200 L1204 296" stroke="#F39A5B" stroke-width="3" fill="none"/></svg>
+<div style="position:absolute; left:602px; top:110px; width:460px; height:120px; box-sizing:border-box; background:#3C235F; border:3px solid #F39A5B; border-radius:60px; display:flex; align-items:center; justify-content:center;"><p class="frase claro" style="text-align:center;">«La red está lenta»</p></div>
+<div class="chip" style="position:absolute; left:0; top:0; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><x-icon name="Activity" class="ico"></x-icon><p class="chip-txt">Capacidad de la ruta</p></div>
+<div class="chip" style="position:absolute; left:0; top:126px; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><x-icon name="Search" class="ico"></x-icon><p class="chip-txt">Resolución DNS</p></div>
+<div class="chip" style="position:absolute; left:0; top:252px; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><x-icon name="Lock" class="ico"></x-icon><p class="chip-txt">Negociación TLS</p></div>
+<div class="chip" style="position:absolute; left:1204px; top:0; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><x-icon name="Lightning" class="ico"></x-icon><p class="chip-txt">Congestión TCP</p></div>
+<div class="chip" style="position:absolute; left:1204px; top:126px; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><svg aria-label="Wi-Fi" viewBox="0 0 44 44" width="44" height="44"><path d="M6 18 a22 22 0 0 1 32 0 M12 24 a14 14 0 0 1 20 0 M18 30 a6 6 0 0 1 8 0" stroke="#4A2C77" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="22" cy="36" r="3" fill="#4A2C77"/></svg><p class="chip-txt">Enlace Wi-Fi</p></div>
+<div class="chip" style="position:absolute; left:1204px; top:252px; width:460px; height:88px; box-sizing:border-box; display:flex; align-items:center; gap:16px;"><x-icon name="Link" class="ico"></x-icon><p class="chip-txt">MTU de la ruta</p></div>
 </div>
-<div class="card entra" style="background:var(--noche); --i:6;">
+<div class="card entra" style="background:var(--noche); margin-top:28px; --i:1;">
 <p class="etiqueta" style="color:var(--noche-naranja);">Pregunta de investigación</p>
 <p class="frase claro">¿Qué desempeño entrega la red de datos de una IES en el extremo cliente, y a qué componentes de la ruta y de los protocolos puede atribuirse su degradación?</p>
 </div>
-<p class="chico" style="color:var(--azul-claro); margin-top:24px;">Sin evidencia medida desde el extremo, la degradación se atribuye por defecto a la capacidad, aunque ampliar el ancho de banda no corrige una resolución DNS lenta ni los reintentos del Wi-Fi.</p>
 <div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/459050552a16e33bb65cbe911730b6f5" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>«La red está lenta» describe un síntoma. Detrás puede haber seis causas distintas, y cada una tiene un remedio distinto. Sin medir desde el extremo, todo se atribuye a la capacidad y se compra más ancho de banda, que no corrige un DNS lento ni un Wi-Fi con muchos reintentos. De ahí la pregunta de investigación.</aside>
+<aside>«La red está lenta» describe un síntoma. Detrás puede haber seis causas distintas: la capacidad de la ruta, la resolución DNS, la negociación TLS, el control de congestión TCP, el enlace Wi-Fi o la MTU de la ruta. Cada una tiene un remedio distinto. Sin medir desde el extremo, todo se atribuye a la capacidad y se compra más ancho de banda, que no corrige un DNS lento ni un Wi-Fi con muchos reintentos. De ahí la pregunta de investigación.</aside>
 </section>

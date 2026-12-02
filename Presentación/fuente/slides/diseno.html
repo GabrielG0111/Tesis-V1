@@ -2,30 +2,48 @@
 <p class="kicker">Método · 1/3</p>
 <h2 class="titulo">Diseño mixto: equipo fijo por cable y portátil Wi-Fi</h2>
 <div class="fila" style="gap:16px; align-items:center;">
-<div class="col" style="width:430px; flex-shrink:0; gap:16px;">
-<div class="card card-azul entra" style="padding:20px 24px; gap:4px; --i:0;"><p class="etiqueta" style="color:#4A2C77;">A · Equipo fijo, cable</p><p class="chico">Automático, toda la jornada</p></div>
-<div class="card card-naranja entra" style="padding:20px 24px; gap:4px; --i:1;"><p class="etiqueta">B · Portátil, Wi-Fi</p><p class="chico">Visitas de 30 min en P1, P2 y P3</p></div>
+<div class="col" style="width:560px; flex-shrink:0; gap:12px;">
+<div class="card card-azul entra" style="padding:18px 24px; flex-direction:row; align-items:center; gap:20px; --i:0;">
+<svg aria-label="Equipo de escritorio" viewBox="0 0 96 76" width="96" height="76"><rect x="6" y="4" width="84" height="52" rx="6" fill="#4A2C77"/><rect x="13" y="11" width="70" height="38" fill="#E7E1F0"/><rect x="40" y="56" width="16" height="10" fill="#4A2C77"/><rect x="26" y="66" width="44" height="7" rx="3" fill="#4A2C77"/></svg>
+<div class="col" style="gap:4px;"><p class="etiqueta" style="color:var(--azul);">A · Equipo fijo, cable</p><p class="clave">Automático, toda la jornada</p></div>
 </div>
-<x-shape kind="arrow-right" style="width:64px; height:32px; background:#4F4860; flex-shrink:0;"></x-shape>
-<div class="card entra" style="flex:1; --i:2;">
+<div class="fila entra" style="gap:12px; align-items:center; padding-left:24px; --i:1;"><x-icon name="Clock" class="ico"></x-icon><p class="chico">Control: misma hora, mismos destinos</p></div>
+<div class="card card-naranja entra" style="padding:18px 24px; flex-direction:row; align-items:center; gap:20px; --i:2;">
+<svg aria-label="Portátil con Wi-Fi" viewBox="0 0 96 76" width="96" height="76"><rect x="16" y="4" width="64" height="44" rx="5" fill="#B04A08"/><rect x="22" y="10" width="52" height="32" fill="#FBE7D9"/><path d="M4 54 H92 L85 68 H11 Z" fill="#B04A08"/><path d="M37 30 a16 16 0 0 1 22 0 M42 35 a8 8 0 0 1 12 0" stroke="#B04A08" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="48" cy="38" r="2.5" fill="#B04A08"/></svg>
+<div class="col" style="gap:4px;"><p class="etiqueta">B · Portátil, Wi-Fi</p><p class="clave">Visitas de 30 min a P1, P2 y P3</p></div>
+</div>
+</div>
+<x-shape kind="arrow-right" style="width:56px; height:28px; background:#4F4860; flex-shrink:0;"></x-shape>
+<div class="card entra" style="flex:1; align-items:center; gap:10px; --i:3;">
+<svg aria-label="Edificio del campus" viewBox="0 0 96 80" width="96" height="80"><path d="M6 26 L48 4 L90 26 Z" fill="#4A2C77"/><rect x="12" y="26" width="72" height="52" fill="#4A2C77"/><rect x="20" y="34" width="12" height="10" fill="#E7E1F0"/><rect x="42" y="34" width="12" height="10" fill="#E7E1F0"/><rect x="64" y="34" width="12" height="10" fill="#E7E1F0"/><rect x="20" y="52" width="12" height="10" fill="#E7E1F0"/><rect x="64" y="52" width="12" height="10" fill="#E7E1F0"/><rect x="41" y="52" width="14" height="26" fill="#E7E1F0"/></svg>
 <h3 class="h3">Red del campus</h3>
-<p class="chico">Destinos internos: GW, DNS-A, DNS-B, DNS-C y SGA-I</p>
+<p class="clave" style="text-align:center;">GW, DNS-A, DNS-B, DNS-C y SGA-I</p>
 </div>
-<x-shape kind="arrow-right" style="width:64px; height:32px; background:#4F4860; flex-shrink:0;"></x-shape>
-<div class="card entra" style="flex:1; --i:3;">
+<x-shape kind="arrow-right" style="width:56px; height:28px; background:#4F4860; flex-shrink:0;"></x-shape>
+<div class="card entra" style="flex:1; align-items:center; gap:10px; --i:4;">
+<x-icon name="Globe" class="ico" style="width:80px; height:80px;"></x-icon>
 <h3 class="h3">Internet</h3>
-<p class="chico">Destinos externos: 1.1.1.1, 8.8.8.8, LMS, WEB y servidor iperf3</p>
+<p class="clave" style="text-align:center;">1.1.1.1, 8.8.8.8, LMS, web e iperf3</p>
 </div>
 </div>
-<table class="tabla entra" style="margin-top:32px; --i:4;">
-<tr class="tr-cab"><th style="width:18%;"></th><th style="width:41%;">Componente A · cable</th><th style="width:41%;">Componente B · Wi-Fi</th></tr>
-<tr><td>Dónde</td><td>Equipo fijo de la institución (punto C)</td><td>Portátil en tres espacios de uso común</td></tr>
-<tr><td>Cuándo</td><td>Una sesión cada hora: 12 por día hábil</td><td>Visitas de 30 min, en la mañana y en la tarde</td></tr>
-<tr><td>iperf3</td><td>07:00, 10:00, 14:00 y 17:00</td><td>Una sesión por visita, fuera de los 15 min de A</td></tr>
-<tr><td>Monitoreo</td><td>1 sonda/s durante toda la franja</td><td>1 sonda/s durante la visita, más iw cada segundo</td></tr>
-<tr><td>Muestra</td><td>≈ 170 sesiones y ≈ 140 h</td><td>≥ 5 visitas por punto y franja: ≈ 30 visitas</td></tr>
-</table>
-<p class="nota entra" style="margin-top:24px; --i:5;">Esquema ilustrativo. P1, P2 y P3 por RSSI mediana: ≥ −60, de −60 a −70 y &lt; −70 dBm. El cable, a la misma hora, es el control.</p>
+<div class="fila" style="gap:24px; margin-top:32px; align-items:stretch;">
+<div class="card entra" style="flex:1; --i:5; border-left:6px solid var(--azul);">
+<p class="etiqueta" style="color:var(--azul);">Componente A</p>
+<div class="fila" style="gap:24px; justify-content:space-between;">
+<div class="col" style="gap:6px;"><p class="cifra">12</p><p class="clave">sesiones por día</p></div>
+<div class="col" style="gap:6px;"><p class="cifra">≈ 170</p><p class="clave">sesiones</p></div>
+<div class="col" style="gap:6px;"><p class="cifra">≈ 140 h</p><p class="clave">de monitoreo</p></div>
+</div>
+</div>
+<div class="card entra" style="flex:1; --i:6; border-left:6px solid var(--naranja);">
+<p class="etiqueta">Componente B</p>
+<div class="fila" style="gap:24px; justify-content:space-between;">
+<div class="col" style="gap:6px;"><p class="cifra cifra-n">3 × 2</p><p class="clave">puntos × franjas</p></div>
+<div class="col" style="gap:6px;"><p class="cifra cifra-n">≥ 5</p><p class="clave">visitas por estrato</p></div>
+<div class="col" style="gap:6px;"><p class="cifra cifra-n">≈ 30</p><p class="clave">visitas</p></div>
+</div>
+</div>
+</div>
 <div class="pie"><p class="pie-texto">Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>El diseño tiene dos componentes con los mismos instrumentos. El A mide por cable, de forma automática, todas las horas de los días hábiles, y da la línea base de la ruta. El B mide por Wi-Fi con un portátil, en visitas de treinta minutos a tres espacios de uso común, elegidos por su señal: alta, media y baja. Cada visita tiene una observación por cable a la misma hora y hacia los mismos destinos, que sirve de control, y así la diferencia estima el aporte del acceso inalámbrico. Las visitas evitan los quince minutos en que el equipo fijo hace iperf3, para que las pruebas de saturación nunca coincidan. Se evaluó poner el Wi-Fi en el propio equipo fijo, pero se descartó: perdía la comparación entre lugares. Las unidades de análisis son la sesión y el intervalo de monitoreo: la franja en A y la visita en B.</aside>
+<aside>El diseño tiene dos componentes con los mismos instrumentos y los mismos destinos, internos y externos. El A mide por cable, de forma automática, todas las horas de los días hábiles: doce sesiones diarias, cuatro de ellas con iperf3, y monitoreo continuo; en la campaña suma unas 170 sesiones y 140 horas. El B mide por Wi-Fi con un portátil, en visitas de treinta minutos a tres espacios de uso común, P1, P2 y P3, en la mañana y en la tarde: seis estratos con al menos cinco visitas cada uno, unas treinta visitas. Cada visita tiene una observación por cable a la misma hora y hacia los mismos destinos, que sirve de control, y así la diferencia estima el aporte del acceso inalámbrico. Las visitas evitan los quince minutos en que el equipo fijo hace iperf3. Las unidades de análisis son la sesión y el intervalo de monitoreo: la franja en A y la visita en B.</aside>
 </section>

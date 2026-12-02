@@ -291,3 +291,102 @@ section {
   animation: subir 500ms ease-out both;
   animation-delay: calc(var(--i, 0) * 110ms);
 }
+
+/* Organizadores gráficos (rediseño de la cuarta revisión) */
+.ico { width: 44px; height: 44px; color: var(--azul); flex-shrink: 0; }
+.ico-n { color: var(--naranja); }
+.ico-claro { color: var(--papel); }
+.ico-g { width: 64px; height: 64px; }
+.palabra {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--tinta);
+  margin: 0;
+}
+.clave {
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--suave);
+  margin: 0;
+}
+.pill {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--azul);
+  background: var(--azul-claro);
+  border-radius: 40px;
+  padding: 10px 22px;
+  margin: 0;
+}
+.pill-n { color: var(--naranja); background: var(--naranja-claro); }
+.pill-gris { color: var(--suave); background: var(--tarjeta); }
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 40px;
+  padding: 8px 22px 8px 12px;
+  background: var(--azul-claro);
+}
+.ficha-n { background: var(--naranja-claro); }
+.ficha-gris { background: var(--tarjeta); }
+.ficha-txt {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--tinta);
+  margin: 0;
+}
+.disco {
+  width: 96px;
+  height: 96px;
+  border-radius: 48px;
+  background: var(--azul);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.disco-n { background: var(--naranja); }
+.disco-num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--naranja);
+  margin: 0;
+}
+.cifra {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--azul);
+  margin: 0;
+}
+.cifra-n { color: var(--naranja); }
+.tramo { position: absolute; height: 4px; background: var(--linea); }
+.pista {
+  flex: 1;
+  height: 28px;
+  background: var(--tarjeta);
+  border-radius: 6px;
+  display: flex;
+}
+.barra { height: 28px; min-width: 8px; background: var(--azul); border-radius: 6px; }
+.barra-n { background: var(--naranja); }
+.barra-c { background: #8F79B5; }
+.dot { width: 30px; height: 30px; }
+.dot-si { background: var(--azul); }
+.dot-medio { background: #B9A9D4; }
+.dot-no { background: var(--papel); border: 3px solid #B3AAC2; }
+.dot-este { background: var(--naranja); }
+.celda-cab {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--azul);
+  text-align: center;
+  margin: 0;
+}

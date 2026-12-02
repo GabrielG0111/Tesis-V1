@@ -1,19 +1,27 @@
 <section id="retardo">
-<p class="kicker">Resultados del piloto · 2/3</p>
-<h2 class="titulo">Retardo y pérdida por tipo de destino</h2>
-<table class="tabla-28 entra" style="--i:0;">
-<tr class="tr-cab"><th style="width:27%;">Destino</th><th style="width:22%;">Tipo</th><th style="width:15%; text-align:right;">RTT medio</th><th style="width:20%; text-align:right;">IPDV</th><th style="width:16%; text-align:right;">Pérdida</th></tr>
-<tr><td>Puerta de enlace (GW)</td><td>Interno</td><td style="text-align:right;">0,46 ms</td><td style="text-align:right;">18,2 ms</td><td style="text-align:right;">0,000 %</td></tr>
-<tr><td>DNS-A y DNS-B</td><td>Interno</td><td style="text-align:right;">0,32 ms</td><td style="text-align:right;">0,6 ms</td><td style="text-align:right;">0,001 %</td></tr>
-<tr class="tr-marca"><td>DNS-C y SGA-I</td><td>Interno, segmento SGA</td><td style="text-align:right;">4,9–5,0 ms</td><td style="text-align:right;">37,3–37,4 ms</td><td style="text-align:right;">0,23–0,29 %</td></tr>
-<tr><td>Resolutor 1.1.1.1</td><td>Externo</td><td style="text-align:right;">9,9 ms</td><td style="text-align:right;">33,0 ms</td><td style="text-align:right;">0,175 %</td></tr>
-<tr><td>Servidor iperf3</td><td>Externo</td><td style="text-align:right;">14,1 ms</td><td style="text-align:right;">59,0 ms</td><td style="text-align:right;">0,297 %</td></tr>
-<tr><td>LMS</td><td>Externo, nube</td><td style="text-align:right;">35,7 ms</td><td style="text-align:right;">48,0 ms</td><td style="text-align:right;">0,186 %</td></tr>
-</table>
-<div class="col" style="gap:12px; margin-top:28px;">
-<p class="txt entra" style="--i:1;"><b>Retardo (preliminar):</b> el RTT medio no supera 36 ms, por debajo del objetivo IPTD de 100 ms (clase 0).</p>
-<p class="txt entra" style="--i:2;"><b>Pérdida:</b> concentrada en cortes de 41 s, 33 s y 165 s (25, 26 y 27/11); la puerta de enlace no perdió sondas.</p>
+<p class="kicker">Resultados del piloto · 2/4</p>
+<h2 class="titulo">Retardo: todos los destinos, bajo el objetivo de 100 ms</h2>
+<div class="col entra" style="gap:14px; --i:0;">
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:end;">
+<p class="celda-cab" style="text-align:left;">Destino</p>
+<div class="fila" style="justify-content:space-between;"><p class="celda-cab" style="text-align:left;">RTT medio</p><p class="celda-cab" style="color:var(--naranja);">100 ms · IPTD clase 0</p></div>
+<p class="celda-cab" style="text-align:right;">RTT</p>
+<p class="celda-cab" style="text-align:right;">IPDV</p>
+<p class="celda-cab" style="text-align:right;">Pérdida</p>
+</div>
+<p class="etiqueta" style="color:var(--azul);">Internos</p>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave txt-tinta">Puerta de enlace (GW)</p><div class="pista"><div class="barra" style="width:0.5%;"></div></div><p class="clave txt-tinta" style="text-align:right;">0,46 ms</p><p class="clave" style="text-align:right;">18,2 ms</p><p class="clave" style="text-align:right;">0,000 %</p></div>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave txt-tinta">DNS-A y DNS-B</p><div class="pista"><div class="barra" style="width:0.3%;"></div></div><p class="clave txt-tinta" style="text-align:right;">0,32 ms</p><p class="clave" style="text-align:right;">0,6 ms</p><p class="clave" style="text-align:right;">0,001 %</p></div>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave" style="color:var(--naranja); font-weight:600;">DNS-C y SGA-I</p><div class="pista"><div class="barra barra-n" style="width:5%;"></div></div><p class="clave" style="text-align:right; color:var(--naranja); font-weight:600;">4,9–5,0 ms</p><p class="clave" style="text-align:right;">37,3–37,4 ms</p><p class="clave" style="text-align:right;">0,23–0,29 %</p></div>
+<p class="etiqueta" style="color:var(--azul); margin-top:8px;">Externos</p>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave txt-tinta">Resolutor 1.1.1.1</p><div class="pista"><div class="barra barra-c" style="width:9.9%;"></div></div><p class="clave txt-tinta" style="text-align:right;">9,9 ms</p><p class="clave" style="text-align:right;">33,0 ms</p><p class="clave" style="text-align:right;">0,175 %</p></div>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave txt-tinta">Servidor iperf3</p><div class="pista"><div class="barra barra-c" style="width:14.1%;"></div></div><p class="clave txt-tinta" style="text-align:right;">14,1 ms</p><p class="clave" style="text-align:right;">59,0 ms</p><p class="clave" style="text-align:right;">0,297 %</p></div>
+<div style="display:grid; grid-template-columns:360px 1fr 170px 200px 180px; gap:24px; align-items:center;"><p class="clave txt-tinta">LMS, en la nube</p><div class="pista"><div class="barra barra-c" style="width:35.7%;"></div></div><p class="clave txt-tinta" style="text-align:right;">35,7 ms</p><p class="clave" style="text-align:right;">48,0 ms</p><p class="clave" style="text-align:right;">0,186 %</p></div>
+</div>
+<div class="fila" style="gap:24px; margin-top:32px; align-items:stretch;">
+<div class="card entra" style="flex:1; --i:1; flex-direction:row; gap:18px; align-items:center; padding:24px 28px;"><x-icon name="CheckCircle" class="ico ico-g"></x-icon><div class="col" style="gap:4px;"><p class="palabra">RTT medio de 36 ms como máximo</p><p class="clave">Muy por debajo de 100 ms (preliminar)</p></div></div>
+<div class="card card-naranja entra" style="flex:1; --i:2; flex-direction:row; gap:18px; align-items:center; padding:24px 28px;"><x-icon name="Warning" class="ico ico-n ico-g"></x-icon><div class="col" style="gap:4px;"><p class="palabra">La pérdida llega en cortes</p><p class="clave">41 s, 33 s y 165 s; la GW no perdió sondas</p></div></div>
 </div>
 <div class="pie"><p class="pie-texto">Monitoreo por cable, 24 al 27/11/2026, sin las sondas a ±5 s de iperf3 · preliminar</p><div class="pie-der"><img class="pie-logo" src="/_blob/430cacc6464b7de4af605a2a80f5289d" alt="Universidad Tecnológica Indoamérica"><div class="pie-num"></div></div></div>
-<aside>El monitoreo continuo separa la red interna de la ruta externa. La puerta de enlace y dos de los resolutores responden en décimas de milisegundo y casi sin pérdida. El segmento del sistema académico (fila resaltada) tiene más retardo y cortes simultáneos: 41 segundos el 25, 33 el 26 y casi tres minutos el 27, cuando también cayeron los destinos externos pero no la puerta de enlace. La tabla usa la media del RTT, que es la medida que define el objetivo IPTD; la IPDV es el percentil 99,9 menos el mínimo. Todo es preliminar: el piloto no forma parte de la línea base. Con el criterio de tres valores, la IPDV del servidor iperf3 (59 ms) queda entre 50 y 100 ms, es decir, no concluyente, y la pérdida hacia los externos está cerca del objetivo de 1 por mil; se juzgarán con la campaña.</aside>
+<aside>Cada barra es el RTT medio hacia un destino, en una escala que termina en 100 ms, el objetivo IPTD de la clase 0: todas quedan muy lejos del final. La puerta de enlace y dos de los resolutores responden en décimas de milisegundo y casi sin pérdida. El segmento del sistema académico (en naranja) tiene más retardo y cortes simultáneos: 41 segundos el 25, 33 el 26 y casi tres minutos el 27, cuando también cayeron los destinos externos pero no la puerta de enlace. La tabla usa la media del RTT, que es la medida que define el objetivo IPTD; la IPDV es el percentil 99,9 menos el mínimo. Todo es preliminar: el piloto no forma parte de la línea base. Con el criterio de tres valores, la IPDV del servidor iperf3 (59 ms) queda entre 50 y 100 ms, es decir, no concluyente, y la pérdida hacia los externos está cerca del objetivo de 1 por mil; se juzgarán con la campaña.</aside>
 </section>
