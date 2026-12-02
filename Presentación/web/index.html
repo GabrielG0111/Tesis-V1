@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desempeño extremo a extremo de la red de una IES · Josué Gabriel Godoy Apolo</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- Íconos (trazos propios) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+  <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7v.5h6v-.5c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5z"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M15.5 7.5l3 3"/></symbol>
+  <symbol id="i-datos" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-usuarios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.8 3.5 2.9 3.5 5.7"/></symbol>
+  <symbol id="i-pulso" viewBox="0 0 24 24"><path d="M2.5 12h4l3-8 5 16 3-8h4"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5l1-8z"/></symbol>
+  <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.1 1.1M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.6-4.4 6.3-.8L12 2.8z"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-tamano" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a4.8 4.8 0 0 1 6.4 0"/><path d="M12 19.5h.01"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 34 20"><path d="M2 10h26M21 3l7 7-7 7"/></symbol>
+</svg>
+
+<header class="hud" id="hud">
+  <div class="hud-marca">
+    <img src="recursos/logo-uti-color.png" alt="Universidad Tecnológica Indoamérica">
+    <span class="hud-sep"></span>
+    <span class="hud-titulo">Desempeño extremo a extremo de la red de una IES · Josué Gabriel Godoy Apolo</span>
+  </div>
+  <nav class="hud-acciones">
+    <button class="hud-btn" id="btnPresentador" type="button" aria-pressed="false" title="Notas y cronómetro (P)"><svg class="ico" style="color:currentColor"><use href="#i-chat"/></svg>Notas</button>
+    <button class="hud-btn" id="btnMovimiento" type="button" aria-pressed="false" title="Pausar el movimiento (M)"><svg class="ico" style="color:currentColor"><use href="#i-pulso"/></svg>Pausar movimiento</button>
+    <button class="hud-btn" id="btnPantalla" type="button" title="Pantalla completa (F)"><svg class="ico" style="color:currentColor"><use href="#i-tamano"/></svg>Pantalla completa</button>
+    <button class="hud-btn" id="btnAyuda" type="button" aria-pressed="false" title="Atajos de teclado (?)">?</button>
+  </nav>
+  <div class="progreso" id="progreso"></div>
+</header>
+
+<div class="ayuda" id="ayuda">
+  <p><kbd>→</kbd> <kbd>Espacio</kbd> siguiente · <kbd>←</kbd> anterior</p>
+  <p><kbd>Inicio</kbd> primera · <kbd>Fin</kbd> última</p>
+  <p><kbd>F</kbd> pantalla completa · <kbd>P</kbd> notas y cronómetro</p>
+  <p><kbd>M</kbd> pausar movimiento · <kbd>H</kbd> ocultar la barra</p>
+  <p>Para abrir una diapositiva concreta: añade <b>?d=8</b> a la dirección.</p>
+</div>
+
+<button class="flecha izq" id="btnAnterior" type="button" aria-label="Diapositiva anterior"><svg class="ico" style="color:currentColor"><use href="#i-izq"/></svg></button>
+<button class="flecha der" id="btnSiguiente" type="button" aria-label="Diapositiva siguiente"><svg class="ico" style="color:currentColor"><use href="#i-der"/></svg></button>
+
+<main class="marco">
+<div id="escenario">
+
+  <!-- Fondo: galones diagonales, malla de red y siluetas del campus -->
+  <div class="ambiente" id="ambiente" aria-hidden="true">
+    <div class="halo"></div>
+    <svg class="galones" viewBox="0 0 520 1080" width="520" height="1080">
+      <path d="M0 80 L260 540 L0 1000 L-120 1000 L140 540 L-120 80 Z" fill="#F6C453" opacity=".22"/>
+      <path d="M40 0 L380 540 L40 1080 L-80 1080 L260 540 L-80 0 Z" fill="#EE8A3C" opacity=".16"/>
+      <path d="M-60 160 L170 540 L-60 920 L-140 920 L90 540 L-140 160 Z" fill="#5B2D8E" opacity=".12"/>
+    </svg>
+    <svg class="malla" viewBox="0 0 1920 1080" width="1920" height="1080">
+      <g stroke="#B8A8D3" stroke-width="1.2" opacity=".55" fill="none">
+        <path d="M1310 120 L1460 210 L1640 150 L1790 260 M1460 210 L1520 380 L1700 430 L1840 380 M1520 380 L1380 470 L1250 400 M1700 430 L1760 600 L1620 690 L1480 640 M1380 470 L1480 640 M1640 150 L1700 430"/>
+        <path d="M980 60 L1130 110 L1310 120 M1130 110 L1250 400"/>
+      </g>
+      <g fill="#B8A8D3">
+        <circle cx="1310" cy="120" r="5"/><circle cx="1460" cy="210" r="6"/><circle cx="1640" cy="150" r="4"/><circle cx="1790" cy="260" r="5"/>
+        <circle cx="1520" cy="380" r="7"/><circle cx="1700" cy="430" r="5"/><circle cx="1840" cy="380" r="4"/><circle cx="1380" cy="470" r="5"/>
+        <circle cx="1250" cy="400" r="4"/><circle cx="1760" cy="600" r="5"/><circle cx="1620" cy="690" r="4"/><circle cx="1480" cy="640" r="6"/>
+        <circle cx="980" cy="60" r="4"/><circle cx="1130" cy="110" r="5"/>
+      </g>
+      <circle cx="1520" cy="380" r="16" fill="none" stroke="#EE8A3C" stroke-width="2" opacity=".5"/>
+    </svg>
+    <svg class="skyline" viewBox="0 0 1100 330" width="1100" height="330">
+      <g fill="#DCD2EA">
+        <rect x="120" y="190" width="120" height="140"/><rect x="250" y="140" width="90" height="190"/><rect x="350" y="210" width="150" height="120"/>
+        <rect x="520" y="110" width="110" height="220"/><rect x="640" y="180" width="160" height="150"/><rect x="820" y="150" width="90" height="180"/><rect x="920" y="200" width="180" height="130"/>
+        <path d="M560 110 V40 M545 60 h30" stroke="#DCD2EA" stroke-width="6"/>
+      </g>
+      <g fill="#F4F1F8" opacity=".9">
+        <rect x="140" y="210" width="18" height="14"/><rect x="175" y="210" width="18" height="14"/><rect x="210" y="210" width="18" height="14"/>
+        <rect x="270" y="160" width="16" height="14"/><rect x="305" y="160" width="16" height="14"/><rect x="540" y="130" width="16" height="14"/><rect x="575" y="130" width="16" height="14"/>
+        <rect x="660" y="200" width="18" height="14"/><rect x="700" y="200" width="18" height="14"/><rect x="740" y="200" width="18" height="14"/>
+      </g>
+      <g fill="none" stroke="#C9BBE0" stroke-width="5" stroke-linecap="round">
+        <path d="M540 30 a26 26 0 0 1 40 0 M548 40 a14 14 0 0 1 24 0"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Transición de capítulo -->
+  <div class="capitulo" id="capitulo" aria-hidden="true">
+    <div class="cap-num" id="capNum">01</div>
+    <div class="cap-nombre" id="capNombre">Contexto</div>
+    <div class="cap-desc" id="capDesc"></div>
+    <div class="cap-raya" id="capRaya"></div>
+  </div>
+
+  <!-- ===================== 1. Portada ===================== -->
+  <section class="diapo" id="portada" data-titulo="Portada" style="justify-content:center; padding-top:80px;">
+    <svg data-in="arriba" aria-label="Ruta medida: portátil, campus e internet" viewBox="0 0 480 120" width="480" height="120" style="position:absolute; right:150px; top:110px;">
+      <path class="trazo" d="M108 62 H186 M296 62 H370" stroke="#EE8A3C" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
+      <rect x="14" y="26" width="76" height="50" rx="6" fill="#5B2D8E"/><rect x="21" y="33" width="62" height="36" fill="#EEE8F6"/><path d="M4 82 H100 L92 96 H12 Z" fill="#5B2D8E"/>
+      <path d="M38 52 a20 20 0 0 1 28 0 M45 59 a9 9 0 0 1 14 0" stroke="#5B2D8E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M196 30 L242 8 L288 30 Z" fill="#B5520F"/><rect x="202" y="30" width="80" height="66" fill="#B5520F"/>
+      <rect x="212" y="40" width="14" height="12" fill="#FFF0E4"/><rect x="235" y="40" width="14" height="12" fill="#FFF0E4"/><rect x="258" y="40" width="14" height="12" fill="#FFF0E4"/><rect x="234" y="62" width="16" height="34" fill="#FFF0E4"/>
+      <circle cx="422" cy="62" r="38" fill="none" stroke="#5B2D8E" stroke-width="5"/><ellipse cx="422" cy="62" rx="16" ry="38" fill="none" stroke="#5B2D8E" stroke-width="4"/><path d="M384 62 H460" stroke="#5B2D8E" stroke-width="4"/>
+    </svg>
+    <div style="position:absolute; right:150px; top:110px; width:480px; height:120px;"><div class="paquete" data-ruta="108,53,370,53"></div></div>
+    <img data-in="arriba" src="recursos/logo-uti-color.png" alt="Universidad Tecnológica Indoamérica" style="width:330px; height:auto; margin-bottom:40px;">
+    <p data-in="arriba" class="etiqueta" style="font-size:24px; margin-bottom:22px;">Trabajo de Integración Curricular · Ingeniería en Tecnologías de la Información</p>
+    <h1 data-in="arriba" class="titulo" style="font-size:72px; margin-bottom:28px;">Caracterización del desempeño <em>extremo a extremo</em> de la red de datos de una Institución de Educación Superior</h1>
+    <p data-in="arriba" class="clave" style="font-size:28px; max-width:1400px; margin-bottom:48px;">Medición activa con iperf3 y mtr (ITU-T Y.1540 y RFC 6349) y análisis pasivo de protocolos TCP/IP con Wireshark y tcpdump</p>
+    <div data-in="arriba" class="fila" style="gap:110px;">
+      <div class="col" style="gap:4px;"><p class="etiqueta morado">Autor</p><p class="palabra">Josué Gabriel Godoy Apolo</p></div>
+      <div class="col" style="gap:4px;"><p class="etiqueta morado">Tutor</p><p class="palabra">Ing. Franklin Marcelo Tandalla Quimbita, MSc.</p></div>
+    </div>
+    <aside class="notas">Saludo al tribunal y al tutor. Presento el trabajo: caracterizar el desempeño que la red de una institución de educación superior entrega en el equipo del usuario, sin acceso a la gestión de la red. El dibujo de arriba resume la idea: se mide la ruta completa, desde el equipo del usuario, por cable o por Wi-Fi, a través de la red del campus, hasta internet. El título nombra Wireshark y tcpdump; en la práctica capturo con dumpcap y analizo con tshark, las herramientas de línea de comandos de Wireshark.</aside>
+  </section>
+
+  <!-- ===================== 2. Recorrido ===================== -->
+  <section class="diapo" id="mapa" data-titulo="Recorrido de la presentación">
+    <h2 data-in="arriba" class="titulo">Recorrido de la <em>presentación</em></h2>
+    <div style="position:relative; margin-top:170px;">
+      <div data-in="barra" class="tramo" style="left:192px; top:62px; width:132px;"></div>
+      <div data-in="barra" class="tramo" style="left:468px; top:62px; width:132px;"></div>
+      <div data-in="barra" class="tramo" style="left:744px; top:62px; width:132px;"></div>
+      <div data-in="barra" class="tramo" style="left:1020px; top:62px; width:132px;"></div>
+      <div data-in="barra" class="tramo" style="left:1296px; top:62px; width:132px;"></div>
+      <div class="fila" style="gap:0; justify-content:space-between;">
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-buscar"/></svg></div><p class="num-paso">01</p><p class="palabra" style="text-align:center;">Contexto</p><p class="clave" style="text-align:center;">Problema, pregunta y vacío</p></div>
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-idea"/></svg></div><p class="num-paso">02</p><p class="palabra" style="text-align:center;">Propuesta</p><p class="clave" style="text-align:center;">Objetivos y normas de referencia</p></div>
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-ajustes"/></svg></div><p class="num-paso">03</p><p class="palabra" style="text-align:center;">Método</p><p class="clave" style="text-align:center;">Diseño mixto, sesión y validez</p></div>
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-grafico"/></svg></div><p class="num-paso">04</p><p class="palabra" style="text-align:center;">Pilotos</p><p class="clave" style="text-align:center;">Cable y Wi-Fi: primeros datos</p></div>
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-ok"/></svg></div><p class="num-paso">05</p><p class="palabra" style="text-align:center;">Cierre</p><p class="clave" style="text-align:center;">Hallazgos y calendario</p></div>
+        <div data-in="pop" class="col" style="width:240px; align-items:center; gap:14px;"><div class="disco naranja" style="width:128px; height:128px;"><svg class="ico" style="width:60px;height:60px"><use href="#i-chat"/></svg></div><p class="num-paso">06</p><p class="palabra" style="text-align:center;">Preguntas</p><p class="clave" style="text-align:center;">Observaciones del tribunal</p></div>
+      </div>
+    </div>
+    <aside class="notas">La presentación sigue el orden del documento: el problema y su contexto, la propuesta con sus objetivos, el método de medición, los primeros resultados de los dos pilotos (por cable y por Wi-Fi) y el cierre con los pasos que faltan.</aside>
+  </section>
+
+  <!-- ===================== 3. Dos planos ===================== -->
+  <section class="diapo" id="planos" data-titulo="Dos planos para observar una red" data-cap="01" data-cap-nombre="Contexto" data-cap-desc="El problema de investigación y el vacío en el estado del arte">
+    <p data-in="arriba" class="capitulo-tag"><b>01</b> Contexto</p>
+    <h2 data-in="arriba" class="titulo">Dos planos para observar <em>una red</em></h2>
+    <div class="fila" style="align-items:stretch; gap:32px;">
+      <div data-in="izq" class="tarjeta" style="flex:1; gap:14px;">
+        <svg aria-label="Equipo de red" viewBox="0 0 120 80" width="120" height="80"><rect x="6" y="40" width="108" height="32" rx="8" fill="#574F6B"/><circle cx="26" cy="56" r="5" fill="#EE8A3C"/><circle cx="44" cy="56" r="5" fill="#EE8A3C"/><circle cx="62" cy="56" r="5" fill="#D6CBE6"/><rect x="80" y="52" width="24" height="8" rx="2" fill="#D6CBE6"/><path d="M30 40 L22 8 M90 40 L98 8" stroke="#574F6B" stroke-width="6" stroke-linecap="round"/></svg>
+        <p class="etiqueta">Plano de gestión</p>
+        <h3 class="h3">Desde la infraestructura</h3>
+        <div class="fila" style="gap:16px; align-items:center; margin-top:6px;"><svg class="ico"><use href="#i-llave"/></svg><p class="clave">Credenciales administrativas</p></div>
+        <div class="fila" style="gap:16px; align-items:center;"><svg class="ico"><use href="#i-datos"/></svg><p class="clave">Enlaces, contadores y registros</p></div>
+        <div class="fila" style="gap:16px; align-items:center;"><svg class="ico naranja"><use href="#i-alerta"/></svg><p class="clave">No ve el servicio que recibe el usuario</p></div>
+      </div>
+      <div data-in="der" class="tarjeta morada" style="flex:1; gap:14px; border:3px solid var(--morado);">
+        <svg aria-label="Portátil conectado por Wi-Fi" viewBox="0 0 120 80" width="120" height="80"><rect x="22" y="4" width="76" height="52" rx="6" fill="#5B2D8E"/><rect x="29" y="11" width="62" height="38" fill="#FFFFFF"/><path d="M8 62 H112 L104 76 H16 Z" fill="#5B2D8E"/><path d="M46 34 a20 20 0 0 1 28 0 M52 40 a10 10 0 0 1 16 0" stroke="#5B2D8E" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        <p class="etiqueta">Plano del extremo · este trabajo</p>
+        <h3 class="h3">Desde el equipo del usuario</h3>
+        <div class="fila" style="gap:16px; align-items:center; margin-top:6px;"><svg class="ico"><use href="#i-usuarios"/></svg><p class="clave">Usuario autorizado, sin credenciales</p></div>
+        <div class="fila" style="gap:16px; align-items:center;"><svg class="ico"><use href="#i-pulso"/></svg><p class="clave">Retardo, pérdida, goodput y fases</p></div>
+        <div class="fila" style="gap:16px; align-items:center;"><svg class="ico naranja"><use href="#i-alerta"/></svg><p class="clave">No ve el interior de los equipos</p></div>
+      </div>
+    </div>
+    <p data-in="arriba" class="frase" style="margin-top:40px;">Un enlace troncal holgado <b>no garantiza</b> un buen servicio al usuario, y una sesión lenta <b>no prueba</b> que el enlace esté saturado.</p>
+    <aside class="notas">Una red se puede observar desde dos lugares. El plano de gestión, reservado al administrador, usa credenciales y describe cómo se usan los enlaces: utilización, contadores, registros y flujos; no ve el servicio que recibe el usuario. El plano del extremo, al alcance de cualquier usuario autorizado, mide el servicio que realmente llega al equipo: retardo, pérdida, goodput y tiempo por fase; no ve el estado interno de los equipos. Este trabajo se sitúa en el extremo: no usa credenciales ni toca los equipos de red.</aside>
+  </section>
+
+  <!-- ===================== 4. Síntoma ===================== -->
+  <section class="diapo" id="problema" data-titulo="Un síntoma con varias causas posibles">
+    <p data-in="arriba" class="capitulo-tag"><b>01</b> Contexto</p>
+    <h2 data-in="arriba" class="titulo">Un síntoma, <em>seis causas posibles</em></h2>
+    <div style="position:relative; width:1620px; height:340px;">
+      <svg viewBox="0 0 1620 340" width="1620" height="340" style="position:absolute; left:0; top:0;" aria-hidden="true">
+        <path data-in="dibujar" d="M450 44 L585 140" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+        <path data-in="dibujar" d="M450 170 L585 170" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+        <path data-in="dibujar" d="M450 296 L585 200" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+        <path data-in="dibujar" d="M1035 140 L1170 44" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+        <path data-in="dibujar" d="M1035 170 L1170 170" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+        <path data-in="dibujar" d="M1035 200 L1170 296" stroke="#EE8A3C" stroke-width="3" fill="none"/>
+      </svg>
+      <div data-in="pop" style="position:absolute; left:585px; top:110px; width:450px; height:120px; border-radius:60px; background:var(--morado-oscuro); border:3px solid var(--naranja-vivo); display:grid; place-items:center;"><p class="frase" style="color:#fff;">«La red está lenta»</p></div>
+      <div data-in="izq" class="tarjeta" style="position:absolute; left:0; top:0; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-pulso"/></svg><p class="palabra" style="font-size:28px;">Capacidad de la ruta</p></div>
+      <div data-in="izq" class="tarjeta" style="position:absolute; left:0; top:126px; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-buscar"/></svg><p class="palabra" style="font-size:28px;">Resolución DNS</p></div>
+      <div data-in="izq" class="tarjeta" style="position:absolute; left:0; top:252px; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-candado"/></svg><p class="palabra" style="font-size:28px;">Negociación TLS</p></div>
+      <div data-in="der" class="tarjeta" style="position:absolute; left:1170px; top:0; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-rayo"/></svg><p class="palabra" style="font-size:28px;">Congestión TCP</p></div>
+      <div data-in="der" class="tarjeta" style="position:absolute; left:1170px; top:126px; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-wifi"/></svg><p class="palabra" style="font-size:28px;">Enlace Wi-Fi</p></div>
+      <div data-in="der" class="tarjeta" style="position:absolute; left:1170px; top:252px; width:450px; height:88px; padding:0 24px; flex-direction:row; align-items:center; gap:16px;"><svg class="ico"><use href="#i-enlace"/></svg><p class="palabra" style="font-size:28px;">MTU de la ruta</p></div>
+    </div>
+    <div data-in="arriba" class="tarjeta oscura" style="margin-top:30px;">
+      <p class="etiqueta" style="color:var(--naranja-vivo);">Pregunta de investigación</p>
+      <p class="frase" style="color:#fff;">¿Qué desempeño entrega la red de datos de una IES en el extremo cliente, y a qué componentes de la ruta y de los protocolos puede atribuirse su degradación?</p>
+    </div>
+    <aside class="notas">«La red está lenta» describe un síntoma. Detrás puede haber seis causas distintas: la capacidad de la ruta, la resolución DNS, la negociación TLS, el control de congestión TCP, el enlace Wi-Fi o la MTU de la ruta. Cada una tiene un remedio distinto. Sin medir desde el extremo, todo se atribuye a la capacidad y se compra más ancho de banda, que no corrige un DNS lento ni un Wi-Fi con muchos reintentos. De ahí la pregunta de investigación.</aside>
+  </section>
+
+  <!-- ===================== 5. Estado del arte ===================== -->
+  <section class="diapo" id="estado-arte" data-titulo="Estado del arte">
+    <p data-in="arriba" class="capitulo-tag"><b>01</b> Contexto · estado del arte</p>
+    <h2 data-in="arriba" class="titulo">Ningún trabajo previo cubre <em>los seis criterios</em></h2>
+    <div class="col" style="gap:0;">
+      <div data-in="arriba" style="display:grid; grid-template-columns:420px repeat(6, 1fr); align-items:end; justify-items:center; padding-bottom:10px; border-bottom:2px solid var(--lila-borde);">
+        <p class="chico" style="justify-self:start; font-weight:700; color:var(--morado);">Trabajo</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Medición<br>activa</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Disección<br>pasiva</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Desglose<br>por fase</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Capa física<br>y enlace</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Lugar<br>y franja</p>
+        <p class="chico" style="text-align:center; font-weight:700; color:var(--morado);">Umbrales<br>normativos</p>
+      </div>
+      <div class="matriz" id="matriz"></div>
+    </div>
+    <div data-in="arriba" class="fila" style="gap:32px; align-items:center; margin-top:18px;">
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto si"></span><p class="chico">Lo aborda</p></div>
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto medio"></span><p class="chico">En parte</p></div>
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto no"></span><p class="chico">No lo aborda</p></div>
+      <p class="chico" style="margin-left:auto; color:var(--tenue);">Fuente: matriz de cobertura del Capítulo I</p>
+    </div>
+    <aside class="notas">La matriz resume el estado del arte del Capítulo I: cada fila es un trabajo y cada columna, un criterio del alcance. Unos observan desde la infraestructura, como Kotz y Essien o Sui y Pei; otros atribuyen la degradación, como Zhang o Sundaresan, pero lejos de un campus; en Ecuador, Moreno-Arteaga midió un campus con iperf3. Ninguno junta la medición activa y la disección pasiva desde el equipo del usuario, ni contrasta con una recomendación como Y.1541. La fila naranja, la de este trabajo, cubre los seis criterios.</aside>
+  </section>
+
+  <!-- ===================== 6. Objetivos ===================== -->
+  <section class="diapo" id="objetivos" data-titulo="Objetivos y alcance" data-cap="02" data-cap-nombre="Propuesta" data-cap-desc="Objetivos, alcance y parámetros de referencia">
+    <p data-in="arriba" class="capitulo-tag"><b>02</b> Propuesta</p>
+    <h2 data-in="arriba" class="titulo">Objetivos de la <em>investigación</em></h2>
+    <div data-in="arriba" class="tarjeta morada" style="flex-direction:row; align-items:center; gap:24px; padding:22px 30px;">
+      <svg class="ico" style="width:56px;height:56px"><use href="#i-estrella"/></svg>
+      <p class="frase" style="font-size:31px;">Caracterizar el desempeño de la red <b>desde el equipo del usuario</b>: línea base y matriz de hallazgos frente a Y.1541.</p>
+    </div>
+    <div class="fila" style="gap:8px; margin-top:24px; align-items:stretch;">
+      <div data-in="arriba" class="tarjeta" style="flex:1; padding:22px; gap:8px;"><div class="fila" style="gap:10px; align-items:center;"><svg class="ico"><use href="#i-ajustes"/></svg><p class="num-paso">OE1</p></div><p class="palabra">Diseñar</p><p class="clave">Protocolo: puntos, franjas, destinos y descarte</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="arriba" class="tarjeta" style="flex:1; padding:22px; gap:8px;"><div class="fila" style="gap:10px; align-items:center;"><svg class="ico"><use href="#i-pulso"/></svg><p class="num-paso">OE2</p></div><p class="palabra">Medir</p><p class="clave">Goodput, RTT, variación, pérdida y MTU</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="arriba" class="tarjeta" style="flex:1; padding:22px; gap:8px;"><div class="fila" style="gap:10px; align-items:center;"><svg class="ico"><use href="#i-buscar"/></svg><p class="num-paso">OE3</p></div><p class="palabra">Diseccionar</p><p class="clave">Fases DNS, TCP, TLS y transferencia</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="arriba" class="tarjeta" style="flex:1; padding:22px; gap:8px;"><div class="fila" style="gap:10px; align-items:center;"><svg class="ico"><use href="#i-enlace"/></svg><p class="num-paso">OE4</p></div><p class="palabra">Correlacionar</p><p class="clave">Con RSSI, MCS y reintentos del Wi-Fi</p><p class="pill naranja" style="align-self:flex-start; padding:5px 14px; font-size:20px;">Sin SNR</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="arriba" class="tarjeta" style="flex:1; padding:22px; gap:8px;"><div class="fila" style="gap:10px; align-items:center;"><svg class="ico"><use href="#i-ok"/></svg><p class="num-paso">OE5</p></div><p class="palabra">Evaluar</p><p class="clave">Frente a Y.1541 y 802.11: matriz de hallazgos</p></div>
+    </div>
+    <div data-in="arriba" class="tarjeta" style="margin-top:24px; padding:22px 30px; gap:14px;">
+      <div class="fila" style="gap:14px; align-items:center;"><svg class="ico"><use href="#i-ok"/></svg><p class="etiqueta morado" style="width:160px;">Incluye</p><p class="pill">Protocolo repetible</p><p class="pill">Medición y monitoreo</p><p class="pill">Solo tráfico propio</p><p class="pill">Línea base y matriz</p></div>
+      <div class="fila" style="gap:14px; align-items:center;"><svg class="ico naranja"><use href="#i-alerta"/></svg><p class="etiqueta" style="width:160px;">No incluye</p><p class="pill gris">Credenciales</p><p class="pill gris">Puertos espejo</p><p class="pill gris">Escaneo</p><p class="pill gris">Aplicar las recomendaciones</p></div>
+    </div>
+    <aside class="notas">El objetivo general es caracterizar el desempeño desde el extremo, sin plano de gestión. Se descompone en cinco objetivos con un solo verbo, en el orden en que se ejecutan: diseñar el protocolo, medir la ruta, diseccionar lo capturado, correlacionarlo con el Wi-Fi y evaluar frente a la norma. El cuarto se ajustó tras el piloto del portátil: el adaptador no informa el ruido del canal ni su ocupación, así que la SNR no se puede medir desde el extremo; la correlación usa la RSSI, el MCS y la tasa de reintentos, y el MCS ya refleja la SNR. El alcance excluye credenciales, puertos espejo, escaneo y aplicar las recomendaciones.</aside>
+  </section>
+
+  <!-- ===================== 7. Parámetros ===================== -->
+  <section class="diapo" id="fundamentos" data-titulo="Parámetros y objetivos de referencia">
+    <p data-in="arriba" class="capitulo-tag"><b>02</b> Propuesta</p>
+    <h2 data-in="arriba" class="titulo">Parámetros y objetivos <em>de referencia</em></h2>
+    <div class="fila" style="gap:24px; align-items:stretch;">
+      <div data-in="arriba" class="tarjeta morada" style="flex:1; gap:20px;">
+        <p class="etiqueta morado">ITU-T Y.1540 y Y.1541 · clase 0</p>
+        <div class="col" style="gap:4px;"><p class="cifra" data-in="contar" data-hasta="100" data-prefijo="≤ " data-sufijo=" ms">≤ 100 ms</p><p class="clave">IPTD · retardo</p></div>
+        <div class="col" style="gap:4px;"><p class="cifra" data-in="contar" data-hasta="50" data-prefijo="≤ " data-sufijo=" ms">≤ 50 ms</p><p class="clave">IPDV · variación del retardo</p></div>
+        <div class="col" style="gap:4px;"><p class="cifra" data-in="contar" data-hasta="0.1" data-dec="1" data-prefijo="≤ " data-sufijo=" %">≤ 0,1 %</p><p class="clave">IPLR · pérdida de paquetes</p></div>
+      </div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:24px;">
+        <p class="etiqueta">RFC 6349 y servicios</p>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-rayo"/></svg><div class="col" style="gap:4px;"><p class="palabra">Goodput TCP</p><p class="clave">Eficiencia y retardo por búfer</p></div></div>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-tamano"/></svg><div class="col" style="gap:4px;"><p class="palabra">MTU de 1500 B</p><p class="clave">Sin fragmentar en la ruta</p></div></div>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-reloj"/></svg><div class="col" style="gap:4px;"><p class="palabra">Fases del servicio</p><p class="clave">DNS, TCP, TLS, espera y transferencia</p></div></div>
+      </div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:24px;">
+        <p class="etiqueta">IEEE 802.11 · acceso Wi-Fi</p>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-wifi"/></svg><div class="col" style="gap:4px;"><p class="palabra">RSSI</p><p class="clave">Potencia de la señal recibida</p></div></div>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-grafico"/></svg><div class="col" style="gap:4px;"><p class="palabra">MCS y tasa</p><p class="clave">Modulación que negocia el enlace</p></div></div>
+        <div class="fila" style="gap:16px; align-items:flex-start;"><svg class="ico"><use href="#i-pulso"/></svg><div class="col" style="gap:4px;"><p class="palabra">Reintentos</p><p class="clave">Tramas que se repiten</p></div></div>
+        <p class="pill naranja" style="align-self:flex-start; white-space:normal;">SNR y ocupación: el adaptador no las informa</p>
+      </div>
+    </div>
+    <p data-in="arriba" class="frase" style="margin-top:30px; font-size:31px;">Un solo extremo mide el RTT: el veredicto frente a Y.1541 es <b>conservador</b> y se da siempre por tipo de destino, interno o externo.</p>
+    <aside class="notas">Los parámetros vienen de tres fuentes. La Y.1540 define el retardo (IPTD), su variación (IPDV) y la pérdida (IPLR); la Y.1541 fija sus objetivos para la clase 0: 100 ms, 50 ms y una pérdida de 1 por mil. Un solo extremo mide el RTT, que acota por exceso el retardo en un sentido, por eso el veredicto es conservador. La RFC 6349 da el método del goodput TCP; la relación de tiempos de transferencia necesita el ancho de banda contratado, que todavía no se conoce. Del Wi-Fi se registran la RSSI, el MCS y los reintentos; el adaptador no informa el ruido ni la ocupación del canal.</aside>
+  </section>
+
+  <!-- ===================== 8. Diseño mixto ===================== -->
+  <section class="diapo" id="diseno" data-titulo="Diseño mixto" data-cap="03" data-cap-nombre="Método" data-cap-desc="Diseño mixto, secuencia de una sesión y criterios de validez">
+    <p data-in="arriba" class="capitulo-tag"><b>03</b> Método</p>
+    <h2 data-in="arriba" class="titulo">Diseño mixto: <em>cable y Wi-Fi</em>, a la misma hora</h2>
+    <div class="fila" style="gap:14px; align-items:center;">
+      <div class="col" style="width:540px; flex:none; gap:12px;">
+        <div data-in="izq" class="tarjeta morada" style="padding:18px 24px; flex-direction:row; align-items:center; gap:20px; border:3px solid var(--morado);">
+          <svg aria-label="Equipo de escritorio" viewBox="0 0 96 76" width="96" height="76"><rect x="6" y="4" width="84" height="52" rx="6" fill="#5B2D8E"/><rect x="13" y="11" width="70" height="38" fill="#FFFFFF"/><rect x="40" y="56" width="16" height="10" fill="#5B2D8E"/><rect x="26" y="66" width="44" height="7" rx="3" fill="#5B2D8E"/></svg>
+          <div class="col" style="gap:4px;"><p class="etiqueta morado">A · Equipo fijo, cable</p><p class="clave">Automático, toda la jornada</p></div>
+        </div>
+        <div data-in="izq" class="fila" style="gap:12px; align-items:center; padding-left:24px;"><svg class="ico" style="width:32px;height:32px"><use href="#i-reloj"/></svg><p class="chico">Control: misma hora, mismos destinos</p></div>
+        <div data-in="izq" class="tarjeta naranja" style="padding:18px 24px; flex-direction:row; align-items:center; gap:20px; border:3px solid var(--naranja-vivo);">
+          <svg aria-label="Portátil con Wi-Fi" viewBox="0 0 96 76" width="96" height="76"><rect x="16" y="4" width="64" height="44" rx="5" fill="#B5520F"/><rect x="22" y="10" width="52" height="32" fill="#FFFFFF"/><path d="M4 54 H92 L85 68 H11 Z" fill="#B5520F"/><path d="M37 30 a16 16 0 0 1 22 0 M42 35 a8 8 0 0 1 12 0" stroke="#B5520F" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+          <div class="col" style="gap:4px;"><p class="etiqueta">B · Portátil, Wi-Fi</p><p class="clave">Visitas de 30 min a P1, P2 y P3</p></div>
+        </div>
+      </div>
+      <div data-in="arriba" style="position:relative; width:90px; height:30px; flex:none;"><svg viewBox="0 0 90 30" width="90" height="30"><path d="M4 15h70M64 5l12 10-12 10" stroke="#574F6B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="paquete" data-ruta="0,6,62,6"></div></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; align-items:center; gap:10px;">
+        <svg aria-label="Edificio del campus" viewBox="0 0 96 80" width="96" height="80"><path d="M6 26 L48 4 L90 26 Z" fill="#5B2D8E"/><rect x="12" y="26" width="72" height="52" fill="#5B2D8E"/><rect x="20" y="34" width="12" height="10" fill="#EEE8F6"/><rect x="42" y="34" width="12" height="10" fill="#EEE8F6"/><rect x="64" y="34" width="12" height="10" fill="#EEE8F6"/><rect x="20" y="52" width="12" height="10" fill="#EEE8F6"/><rect x="64" y="52" width="12" height="10" fill="#EEE8F6"/><rect x="41" y="52" width="14" height="26" fill="#EEE8F6"/></svg>
+        <h3 class="h3">Red del campus</h3>
+        <p class="clave" style="text-align:center;">GW, tres resolutores DNS y SGA-I</p>
+      </div>
+      <div data-in="arriba" style="position:relative; width:90px; height:30px; flex:none;"><svg viewBox="0 0 90 30" width="90" height="30"><path d="M4 15h70M64 5l12 10-12 10" stroke="#574F6B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="paquete" data-ruta="0,6,62,6" data-retraso="0.9"></div></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; align-items:center; gap:10px;">
+        <svg class="ico" style="width:80px;height:80px"><use href="#i-globo"/></svg>
+        <h3 class="h3">Internet</h3>
+        <p class="clave" style="text-align:center;">1.1.1.1, 8.8.8.8, LMS, web e iperf3</p>
+      </div>
+    </div>
+    <div class="fila" style="gap:24px; margin-top:34px; align-items:stretch;">
+      <div data-in="arriba" class="tarjeta" style="flex:1; border-left:6px solid var(--morado);">
+        <p class="etiqueta morado">Componente A</p>
+        <div class="fila" style="justify-content:space-between;">
+          <div class="col" style="gap:6px;"><p class="cifra" data-in="contar" data-hasta="12">12</p><p class="clave">sesiones por día</p></div>
+          <div class="col" style="gap:6px;"><p class="cifra" data-in="contar" data-hasta="170" data-prefijo="≈ ">≈ 170</p><p class="clave">sesiones</p></div>
+          <div class="col" style="gap:6px;"><p class="cifra" data-in="contar" data-hasta="140" data-prefijo="≈ " data-sufijo=" h">≈ 140 h</p><p class="clave">de monitoreo</p></div>
+        </div>
+      </div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; border-left:6px solid var(--naranja-vivo);">
+        <p class="etiqueta">Componente B</p>
+        <div class="fila" style="justify-content:space-between;">
+          <div class="col" style="gap:6px;"><p class="cifra naranja">3 × 2</p><p class="clave">puntos × franjas</p></div>
+          <div class="col" style="gap:6px;"><p class="cifra naranja" data-in="contar" data-hasta="5" data-prefijo="≥ ">≥ 5</p><p class="clave">visitas por estrato</p></div>
+          <div class="col" style="gap:6px;"><p class="cifra naranja" data-in="contar" data-hasta="30" data-prefijo="≈ ">≈ 30</p><p class="clave">visitas</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas">El diseño tiene dos componentes con los mismos instrumentos y los mismos destinos. El A mide por cable, de forma automática, todas las horas de los días hábiles: doce sesiones diarias, dos de ellas con iperf3, a las 10 y a las 17 h, y monitoreo continuo; suma unas 170 sesiones y 140 horas. El B mide por Wi-Fi con un portátil, en visitas de treinta minutos a tres espacios de uso común, en la mañana y en la tarde: seis estratos con al menos cinco visitas cada uno, unas treinta. Cada visita tiene una observación por cable a la misma hora y hacia los mismos destinos, que sirve de control. Las visitas evitan los quince minutos en que el equipo fijo hace iperf3.</aside>
+  </section>
+
+  <!-- ===================== 9. Sesión ===================== -->
+  <section class="diapo" id="sesion" data-titulo="Secuencia de una sesión">
+    <p data-in="arriba" class="capitulo-tag"><b>03</b> Método</p>
+    <h2 data-in="arriba" class="titulo">Una sesión, <em>siete pasos</em> en orden fijo</h2>
+    <div style="position:relative; margin-top:60px;">
+      <div data-in="barra" class="tramo" style="left:161px; top:46px; width:123px;"></div>
+      <div data-in="barra" class="tramo" style="left:396px; top:46px; width:123px;"></div>
+      <div data-in="barra" class="tramo" style="left:631px; top:46px; width:123px;"></div>
+      <div data-in="barra" class="tramo" style="left:866px; top:46px; width:123px;"></div>
+      <div data-in="barra" class="tramo" style="left:1101px; top:46px; width:123px;"></div>
+      <div data-in="barra" class="tramo" style="left:1336px; top:46px; width:123px;"></div>
+      <div class="fila" style="gap:0; justify-content:space-between;">
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-ajustes"/></svg></div><p class="num-paso">1</p><p class="palabra" style="font-size:27px; text-align:center;">Contexto</p><p class="mono" style="text-align:center;">ip, resolvectl</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-pulso"/></svg></div><p class="num-paso">2</p><p class="palabra" style="font-size:27px; text-align:center;">RTT y pérdida</p><p class="mono" style="text-align:center;">fping</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-enlace"/></svg></div><p class="num-paso">3</p><p class="palabra" style="font-size:27px; text-align:center;">Saltos IP</p><p class="mono" style="text-align:center;">mtr</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-tamano"/></svg></div><p class="num-paso">4</p><p class="palabra" style="font-size:27px; text-align:center;">MTU</p><p class="mono" style="text-align:center;">tracepath</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-buscar"/></svg></div><p class="num-paso">5</p><p class="palabra" style="font-size:27px; text-align:center;">DNS</p><p class="mono" style="text-align:center;">dig, dumpcap</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco"><svg class="ico"><use href="#i-globo"/></svg></div><p class="num-paso">6</p><p class="palabra" style="font-size:27px; text-align:center;">Web por fase</p><p class="mono" style="text-align:center;">curl, dumpcap</p></div>
+        <div data-in="pop" class="col" style="width:210px; align-items:center; gap:10px;"><div class="disco naranja"><svg class="ico"><use href="#i-rayo"/></svg></div><p class="num-paso">7</p><p class="palabra" style="font-size:27px; text-align:center;">Transferencia</p><p class="mono" style="text-align:center;">iperf3 TCP y UDP</p></div>
+      </div>
+    </div>
+    <div data-in="arriba" class="fila" style="gap:14px; align-items:center; margin-top:70px;"><p class="etiqueta morado">Orden de la RFC 6349</p><p class="pill">MTU</p><svg class="flechita"><use href="#i-flecha"/></svg><p class="pill">RTT sin carga</p><svg class="flechita"><use href="#i-flecha"/></svg><p class="pill naranja">Flujo TCP, al final</p></div>
+    <div data-in="arriba" class="tarjeta morada" style="margin-top:50px; padding:24px 32px; flex-direction:row; align-items:center; gap:22px;">
+      <span class="latido" title="una sonda por segundo"></span>
+      <p class="palabra" style="flex:1;">En paralelo: 1 sonda por segundo a 8 destinos</p>
+      <p class="pill" style="background:#fff;">A: toda la franja</p>
+      <p class="pill naranja">B: toda la visita</p>
+    </div>
+    <aside class="notas">Cada sesión ejecuta las pruebas en un orden fijo, igual en los dos componentes, que sigue los tres pasos de la RFC 6349: primero la MTU, luego el RTT sin carga y al final el flujo TCP, para que las pruebas que saturan el enlace no alteren las demás. En el equipo fijo, el paso 7 corre a las 10 y a las 17 h; en el portátil, una vez por visita. En paralelo, el monitoreo envía una sonda por segundo a ocho destinos (el punto naranja late a ese ritmo), y en el portátil se lee iw cada segundo. Sobre el UDP: el servidor de Miami dejó de atender el 27 de noviembre; desde el 2 de diciembre la prueba va a uno en Chile, con el mismo RTT, y los dos se analizan por separado.</aside>
+  </section>
+
+  <!-- ===================== 10. Validez ===================== -->
+  <section class="diapo" id="validez" data-titulo="Criterios de validez y análisis">
+    <p data-in="arriba" class="capitulo-tag"><b>03</b> Método</p>
+    <h2 data-in="arriba" class="titulo">Criterios de validez y <em>análisis</em></h2>
+    <div class="fila" style="gap:24px; align-items:stretch;">
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:14px; padding:26px;">
+        <div class="fila" style="gap:14px; align-items:center;"><svg class="ico"><use href="#i-wifi"/></svg><p class="palabra">Wi-Fi</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-1</p><p class="clave">Ahorro de energía activo</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-2</p><p class="clave">RSSI a más de 6 dB</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-3</p><p class="clave">Cambio de AP o de IP</p></div>
+      </div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:14px; padding:26px;">
+        <div class="fila" style="gap:14px; align-items:center;"><svg class="ico"><use href="#i-reloj"/></svg><p class="palabra">Sesión</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-4</p><p class="clave">Prueba incompleta</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-5</p><p class="clave">Reloj o incidente</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-6</p><p class="clave">Atípico: Tukey, 3 × RIC</p></div>
+      </div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:14px; padding:26px;">
+        <div class="fila" style="gap:14px; align-items:center;"><svg class="ico"><use href="#i-ajustes"/></svg><p class="palabra">Operación</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-7</p><p class="clave">Tráfico ajeno &gt; 10 MB</p></div>
+        <div class="fila" style="gap:14px; align-items:center;"><p class="pill mono" style="font-size:20px;">CV-8</p><p class="clave">±5 s de un iperf3</p></div>
+      </div>
+    </div>
+    <p data-in="arriba" class="etiqueta" style="margin:34px 0 14px;">Análisis, en cinco pasos</p>
+    <div class="fila" style="gap:8px; align-items:stretch;">
+      <div data-in="izq" class="tarjeta morada" style="flex:1; padding:22px; gap:8px;"><p class="num-paso">1</p><p class="palabra">Línea base</p><p class="clave">Mediana, RIC, p95 y p99,9</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="izq" class="tarjeta morada" style="flex:1; padding:22px; gap:8px;"><p class="num-paso">2</p><p class="palabra">Y.1541</p><p class="clave">Cumple, no concluyente o no cumple</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="izq" class="tarjeta morada" style="flex:1; padding:22px; gap:8px;"><p class="num-paso">3</p><p class="palabra">Aporte Wi-Fi</p><p class="clave">Visita menos cable, a la misma hora</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="izq" class="tarjeta morada" style="flex:1; padding:22px; gap:8px;"><p class="num-paso">4</p><p class="palabra">Correlación</p><p class="clave">Spearman con corrección de Holm</p></div>
+      <svg class="flechita"><use href="#i-flecha"/></svg>
+      <div data-in="izq" class="tarjeta naranja" style="flex:1; padding:22px; gap:8px;"><p class="num-paso">5</p><p class="palabra">Matriz</p><p class="clave">Probabilidad × impacto (NIST)</p></div>
+    </div>
+    <aside class="notas">Una sesión vale solo si se midió en las condiciones del diseño. Los ocho criterios se agrupan en tres familias: Wi-Fi, sesión y operación desatendida. Lo descartado se conserva con su motivo, y una visita descartada se repite otro día. El análisis tiene cinco pasos: la línea base, con mediana y percentiles; el contraste con Y.1541, en tres valores, porque se mide el RTT; el aporte del Wi-Fi, como diferencia entre cada visita y el cable a la misma hora; la correlación de Spearman entre RSSI, MCS y reintentos y el desempeño, con corrección de Holm; y la matriz de hallazgos, con probabilidad por impacto según NIST SP 800-30.</aside>
+  </section>
+
+  <!-- ===================== 11. Piloto A ===================== -->
+  <section class="diapo" id="piloto" data-titulo="Piloto A" data-cap="04" data-cap-nombre="Resultados de los pilotos" data-cap-desc="Piloto por cable del 24 al 27/11 y piloto del portátil del 30/11 · preliminares">
+    <p data-in="arriba" class="capitulo-tag"><b>04</b> Resultados · piloto por cable</p>
+    <h2 data-in="arriba" class="titulo">Piloto A: el instrumento <em>funcionó solo</em></h2>
+    <div class="fila" style="align-items:stretch;">
+      <div data-in="arriba" class="tarjeta" style="flex:1;"><p class="cifra" data-in="contar" data-hasta="46">46</p><p class="clave">sesiones automáticas, ninguna cortada</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1;"><p class="cifra" data-in="contar" data-hasta="34" data-sufijo=" h">34 h</p><p class="clave">de monitoreo continuo</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1;"><p class="cifra" data-in="contar" data-hasta="121000">121 000</p><p class="clave">sondas válidas por destino</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1;"><p class="cifra" data-in="contar" data-hasta="1500" data-sufijo=" B">1500 B</p><p class="clave">de MTU efectiva en todas</p></div>
+    </div>
+    <p data-in="arriba" class="etiqueta" style="margin:42px 0 16px;">Lo que ya se ve desde el extremo</p>
+    <div class="fila" style="gap:24px; align-items:stretch;">
+      <div data-in="izq" class="tarjeta morada" style="flex:1; flex-direction:row; gap:20px; align-items:flex-start;"><div class="disco" style="width:72px;height:72px;"><svg class="ico" style="width:36px;height:36px"><use href="#i-rayo"/></svg></div><div class="col" style="gap:6px;"><p class="palabra">Cortes de energía</p><p class="clave">El monitoreo se reanudó solo</p></div></div>
+      <div data-in="izq" class="tarjeta morada" style="flex:1; flex-direction:row; gap:20px; align-items:flex-start;"><div class="disco" style="width:72px;height:72px;"><svg class="ico" style="width:36px;height:36px"><use href="#i-buscar"/></svg></div><div class="col" style="gap:6px;"><p class="palabra">DNS dividido</p><p class="clave">El SGA, interno o público según el resolutor</p></div></div>
+      <div data-in="izq" class="tarjeta naranja" style="flex:1; flex-direction:row; gap:20px; align-items:flex-start;"><div class="disco naranja" style="width:72px;height:72px;"><svg class="ico" style="width:36px;height:36px"><use href="#i-candado"/></svg></div><div class="col" style="gap:6px;"><p class="palabra">Certificado TLS</p><p class="clave">Falla en 138 de 138 intentos</p></div></div>
+    </div>
+    <aside class="notas">El piloto por cable va del 24 al 27 de noviembre. Corrieron las 46 sesiones automáticas previstas, todas completas, y unas 34 horas de monitoreo, aun con cuatro cortes de luz: el equipo se reanudó solo. Quedaron unas 121 000 sondas válidas por destino y la MTU efectiva fue de 1500 bytes en las 46 sesiones. Dejó tres observaciones: el monitoreo se reanuda solo tras un corte de energía; hay un DNS dividido para el sistema académico, y por eso el protocolo fija la dirección; y la verificación del certificado de una plataforma de video falla siempre, cuya causa no se puede determinar desde el extremo. Estos datos no entran en la línea base.</aside>
+  </section>
+
+  <!-- ===================== 12. Retardo ===================== -->
+  <section class="diapo" id="retardo" data-titulo="Retardo y pérdida">
+    <p data-in="arriba" class="capitulo-tag"><b>04</b> Resultados · piloto por cable</p>
+    <h2 data-in="arriba" class="titulo">Retardo: todos los destinos, <em>bajo 100 ms</em></h2>
+    <div class="col" style="gap:12px;">
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:end;">
+        <p class="chico" style="font-weight:700; color:var(--morado);">Destino</p>
+        <div class="fila" style="justify-content:space-between;"><p class="chico" style="font-weight:700; color:var(--morado);">RTT medio</p><p class="chico" style="font-weight:700; color:var(--naranja);">100 ms · IPTD clase 0</p></div>
+        <p class="chico" style="text-align:right; font-weight:700; color:var(--morado);">RTT</p>
+        <p class="chico" style="text-align:right; font-weight:700; color:var(--morado);">IPDV</p>
+        <p class="chico" style="text-align:right; font-weight:700; color:var(--morado);">Pérdida</p>
+      </div>
+      <p data-in="arriba" class="etiqueta morado" style="font-size:20px;">Internos</p>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--tinta);">Puerta de enlace (GW)</p><div class="pista"><div data-in="barra" class="barra" style="width:0.5%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">0,46 ms</p><p class="clave" style="text-align:right;">18,2 ms</p><p class="clave" style="text-align:right;">0,000 %</p></div>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--tinta);">DNS-A y DNS-B</p><div class="pista"><div data-in="barra" class="barra" style="width:0.3%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">0,32 ms</p><p class="clave" style="text-align:right;">0,6 ms</p><p class="clave" style="text-align:right;">0,001 %</p></div>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--naranja); font-weight:600;">DNS-C y SGA-I</p><div class="pista"><div data-in="barra" class="barra naranja" style="width:5%;"></div></div><p class="clave" style="text-align:right; color:var(--naranja); font-weight:600;">4,9–5,0 ms</p><p class="clave" style="text-align:right;">37,3–37,4 ms</p><p class="clave" style="text-align:right;">0,23–0,29 %</p></div>
+      <p data-in="arriba" class="etiqueta morado" style="font-size:20px; margin-top:6px;">Externos</p>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--tinta);">Resolutor 1.1.1.1</p><div class="pista"><div data-in="barra" class="barra clara" style="width:9.9%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">9,9 ms</p><p class="clave" style="text-align:right;">33,0 ms</p><p class="clave" style="text-align:right;">0,175 %</p></div>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--tinta);">Servidor iperf3</p><div class="pista"><div data-in="barra" class="barra clara" style="width:14.1%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">14,1 ms</p><p class="clave" style="text-align:right;">59,0 ms</p><p class="clave" style="text-align:right;">0,297 %</p></div>
+      <div data-in="arriba" style="display:grid; grid-template-columns:360px 1fr 160px 190px 170px; gap:22px; align-items:center;"><p class="clave" style="color:var(--tinta);">LMS, en la nube</p><div class="pista"><div data-in="barra" class="barra clara" style="width:35.7%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">35,7 ms</p><p class="clave" style="text-align:right;">48,0 ms</p><p class="clave" style="text-align:right;">0,186 %</p></div>
+    </div>
+    <div class="fila" style="gap:24px; margin-top:30px; align-items:stretch;">
+      <div data-in="izq" class="tarjeta" style="flex:1; flex-direction:row; gap:18px; align-items:center; padding:22px 28px;"><svg class="ico" style="width:56px;height:56px"><use href="#i-ok"/></svg><div class="col" style="gap:4px;"><p class="palabra">RTT medio de 36 ms como máximo</p><p class="clave">Muy por debajo de 100 ms (preliminar)</p></div></div>
+      <div data-in="der" class="tarjeta naranja" style="flex:1; flex-direction:row; gap:18px; align-items:center; padding:22px 28px;"><svg class="ico naranja" style="width:56px;height:56px"><use href="#i-alerta"/></svg><div class="col" style="gap:4px;"><p class="palabra">La pérdida externa supera el 0,1 %</p><p class="clave">Más del 90 % llega en cortes; la GW no perdió sondas</p></div></div>
+    </div>
+    <div class="pie-fuente" style="display:none">Monitoreo por cable, 24 al 27/11/2026, sin las sondas a ±5 s de iperf3 · preliminar</div>
+    <aside class="notas">Cada barra es el RTT medio hacia un destino, en una escala que termina en 100 ms, el objetivo IPTD de la clase 0: todas quedan lejos del final. La red interna responde en décimas de milisegundo, salvo el segmento del sistema académico (en naranja). La pérdida hacia los externos, de 0,17 a 0,30 %, supera el objetivo de 1 por mil; como es de ida y vuelta, el veredicto es no concluyente hacia 1.1.1.1 y el LMS, y no cumple hacia el servidor iperf3. Más del 90 % de esa pérdida llega en cortes de 3 segundos o más, como los de 41, 33 y 165 segundos; en el servidor iperf3, algo más de la mitad, porque ese servidor tiene cortes propios. La puerta de enlace no perdió ninguna sonda. Si preguntan por su IPDV de 18 ms: en los mismos segundos en que su ping tarda más de 5 ms, DNS-A responde en 0,35 ms, así que el tráfico que la atraviesa no se retrasa; lo más probable es que el enrutador conteste el ping con baja prioridad. Todo es preliminar.</aside>
+  </section>
+
+  <!-- ===================== 13. Capacidad ===================== -->
+  <section class="diapo" id="capacidad" data-titulo="Capacidad y servicios">
+    <p data-in="arriba" class="capitulo-tag"><b>04</b> Resultados · piloto por cable</p>
+    <h2 data-in="arriba" class="titulo">Capacidad: el límite está <em>más allá del acceso</em></h2>
+    <div class="fila" style="gap:32px; align-items:stretch;">
+      <div data-in="izq" class="tarjeta" style="flex:1; gap:18px;">
+        <p class="etiqueta">Goodput mediano hacia el servidor público</p>
+        <div class="col" style="gap:8px;">
+          <div class="fila" style="justify-content:space-between; align-items:flex-end;"><p class="clave" style="color:var(--tinta);">Bajada</p><p class="cifra"><span data-in="contar" data-hasta="128.6" data-dec="1">128,6</span><small>Mbit/s</small></p></div>
+          <div class="pista"><div data-in="barra" class="barra" style="width:12.9%;"></div></div>
+        </div>
+        <div class="col" style="gap:8px;">
+          <div class="fila" style="justify-content:space-between; align-items:flex-end;"><p class="clave" style="color:var(--tinta);">Subida</p><p class="cifra"><span data-in="contar" data-hasta="85.3" data-dec="1">85,3</span><small>Mbit/s</small></p></div>
+          <div class="pista"><div data-in="barra" class="barra" style="width:8.5%;"></div></div>
+        </div>
+        <div class="fila" style="justify-content:space-between;"><p class="chico">0</p><p class="chico">El enlace negocia 1000 Mbit/s</p></div>
+        <div class="fila" style="gap:12px; flex-wrap:wrap;"><p class="pill">Eficiencia TCP: 99,9 %</p><p class="pill">Búfer: +11 % y +22 %</p></div>
+        <p class="chico" style="font-style:italic;">El primer segundo es unas tres veces más rápido: un limitador con ráfaga inicial, cuya ubicación no puede determinarse desde el extremo.</p>
+      </div>
+      <div data-in="der" class="tarjeta" style="flex:1; gap:18px;">
+        <p class="etiqueta">Tiempo total por servicio y su fase más larga</p>
+        <div class="fila" style="gap:12px;"><p class="pill">Espera del servidor</p><p class="pill naranja">Negociación TLS</p></div>
+        <div style="display:grid; grid-template-columns:240px 1fr 110px; gap:16px; align-items:center;"><p class="clave" style="color:var(--tinta);">SGA, interna</p><div class="pista"><div data-in="barra" class="barra" style="width:10.6%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">63 ms</p></div>
+        <div style="display:grid; grid-template-columns:240px 1fr 110px; gap:16px; align-items:center;"><p class="clave" style="color:var(--tinta);">SGA, pública</p><div class="pista"><div data-in="barra" class="barra" style="width:12.1%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">72 ms</p></div>
+        <div style="display:grid; grid-template-columns:240px 1fr 110px; gap:16px; align-items:center;"><p class="clave" style="color:var(--tinta);">CDN</p><div class="pista"><div data-in="barra" class="barra naranja" style="width:48.3%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">287 ms</p></div>
+        <div style="display:grid; grid-template-columns:240px 1fr 110px; gap:16px; align-items:center;"><p class="clave" style="color:var(--tinta);">LMS, en la nube</p><div class="pista"><div data-in="barra" class="barra" style="width:55.7%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">331 ms</p></div>
+        <div style="display:grid; grid-template-columns:240px 1fr 110px; gap:16px; align-items:center;"><p class="clave" style="color:var(--tinta);">Sitio institucional</p><div class="pista"><div data-in="barra" class="barra naranja" style="width:100%;"></div></div><p class="clave" style="text-align:right; color:var(--tinta);">594 ms</p></div>
+      </div>
+    </div>
+    <aside class="notas">El enlace negocia 1 Gbit/s, pero el goodput mediano es de 129 Mbit/s de bajada y 85 de subida: se usa un octavo del enlace. Con una eficiencia TCP del 99,9 %, el límite está más allá del acceso. El primer segundo de cada prueba es unas tres veces más rápido: es el comportamiento de un limitador con ráfaga inicial, cuya ubicación no puede determinarse desde el extremo. En los servicios, la fase lenta cambia: la espera del servidor en la plataforma de aprendizaje y la negociación TLS en el sitio institucional. Ampliar el ancho de banda no acortaría esos tiempos.</aside>
+  </section>
+
+  <!-- ===================== 14. Piloto B ===================== -->
+  <section class="diapo" id="piloto-b" data-titulo="Piloto B">
+    <p data-in="arriba" class="capitulo-tag"><b>04</b> Resultados · piloto del portátil</p>
+    <h2 data-in="arriba" class="titulo">Piloto B: tres puntos por <em>terciles de señal</em></h2>
+    <div style="position:relative; width:1620px; height:250px;">
+      <div data-in="barra" style="position:absolute; left:0; top:0; width:526px; height:250px; background:#DDD2EC; border-radius:14px 0 0 14px;"></div>
+      <div data-in="barra" style="position:absolute; left:526px; top:0; width:324px; height:250px; background:#E9E2F3;"></div>
+      <div data-in="barra" style="position:absolute; left:850px; top:0; width:770px; height:250px; background:#F2EEF7; border-radius:0 14px 14px 0;"></div>
+      <p data-in="arriba" class="etiqueta morado" style="position:absolute; left:20px; top:14px;">P1 · señal alta</p>
+      <p data-in="arriba" class="etiqueta morado" style="position:absolute; left:546px; top:14px;">P2 · media</p>
+      <p data-in="arriba" class="etiqueta morado" style="position:absolute; left:870px; top:14px;">P3 · baja</p>
+      <svg style="position:absolute; left:1416px; top:48px;" width="4" height="202" aria-hidden="true"><path data-in="dibujar" d="M2 0 V202" stroke="#B5520F" stroke-width="3" stroke-dasharray="8 7" fill="none"/></svg>
+      <p data-in="arriba" class="chico" style="position:absolute; left:1432px; top:56px; width:180px; color:var(--naranja);">Umbral original de P3: −70 dBm</p>
+      <span data-in="caer" class="punto este" style="position:absolute; left:267px; top:110px; width:32px; height:32px;"></span>
+      <span data-in="caer" class="punto no" style="position:absolute; left:348px; top:110px; width:32px; height:32px; border-color:#9A92AA;"></span>
+      <span data-in="caer" class="punto este" style="position:absolute; left:591px; top:110px; width:32px; height:32px;"></span>
+      <span data-in="caer" class="punto no" style="position:absolute; left:672px; top:110px; width:32px; height:32px; border-color:var(--morado);"></span>
+      <span data-in="caer" class="punto este" style="position:absolute; left:1158px; top:94px; width:32px; height:32px;"></span>
+      <span data-in="caer" class="punto no" style="position:absolute; left:1158px; top:134px; width:32px; height:32px; border-color:var(--morado);"></span>
+      <p data-in="arriba" class="chico" style="position:absolute; left:133px; top:66px; width:300px; text-align:center; color:var(--tinta); font-weight:700;">Biblioteca · −42</p>
+      <p data-in="arriba" class="chico" style="position:absolute; left:214px; top:156px; width:300px; text-align:center;">Entrada · −44 · descartada</p>
+      <p data-in="arriba" class="chico" style="position:absolute; left:457px; top:66px; width:300px; text-align:center; color:var(--tinta); font-weight:700;">Cafetería · −50</p>
+      <p data-in="arriba" class="chico" style="position:absolute; left:538px; top:156px; width:300px; text-align:center;">Laboratorio · −52</p>
+      <p data-in="arriba" class="chico" style="position:absolute; left:1024px; top:50px; width:300px; text-align:center; color:var(--tinta); font-weight:700;">Pasillo D · −64</p>
+      <p data-in="arriba" class="chico" style="position:absolute; left:1024px; top:176px; width:300px; text-align:center;">Patio central · −64</p>
+    </div>
+    <div style="position:relative; width:1620px; height:40px;">
+      <p class="chico" style="position:absolute; left:142px; top:8px; width:120px; text-align:center;">−40</p>
+      <p class="chico" style="position:absolute; left:466px; top:8px; width:120px; text-align:center;">−48</p>
+      <p class="chico" style="position:absolute; left:790px; top:8px; width:120px; text-align:center;">−56</p>
+      <p class="chico" style="position:absolute; left:1357px; top:8px; width:120px; text-align:center;">−70</p>
+      <p class="chico" style="position:absolute; left:1420px; top:8px; width:200px; text-align:right;">dBm, mediana</p>
+    </div>
+    <div data-in="arriba" class="fila" style="gap:28px; align-items:center; margin-top:22px;">
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto este" style="width:24px;height:24px;"></span><p class="chico">Punto elegido</p></div>
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto no" style="width:24px;height:24px; border-color:var(--morado);"></span><p class="chico">Reserva</p></div>
+      <div class="fila" style="gap:10px; align-items:center;"><span class="punto no" style="width:24px;height:24px; border-color:#9A92AA;"></span><p class="chico">Descartado: cambió de punto de acceso</p></div>
+    </div>
+    <p data-in="arriba" class="etiqueta" style="margin:30px 0 12px;">Adaptador USB verificado el 30/11 · 802.11ac en 5 GHz</p>
+    <div class="fila" style="gap:12px; flex-wrap:wrap;">
+      <p data-in="pop" class="pill"><svg class="ico" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-check"/></svg>RSSI</p>
+      <p data-in="pop" class="pill"><svg class="ico" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-check"/></svg>Canal y ancho</p>
+      <p data-in="pop" class="pill"><svg class="ico" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-check"/></svg>MCS y tasa</p>
+      <p data-in="pop" class="pill"><svg class="ico" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-check"/></svg>Ahorro de energía</p>
+      <p data-in="pop" class="pill gris"><svg class="ico" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px;color:var(--suave)"><use href="#i-reloj"/></svg>Reintentos: confirmar</p>
+      <p data-in="pop" class="pill naranja"><svg class="ico naranja" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-alerta"/></svg>Sin ruido: sin SNR</p>
+      <p data-in="pop" class="pill naranja"><svg class="ico naranja" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px"><use href="#i-alerta"/></svg>Sin ocupación</p>
+    </div>
+    <aside class="notas">El 30 de noviembre medí la señal en reposo en seis espacios de uso común, todos en 5 GHz, con un adaptador USB de doble banda. Ningún espacio bajó de −70 dBm: hay muchos puntos de acceso y el portátil se pasa a uno más cercano. Por eso apliqué la regla que el Capítulo II prevé para ese caso: terciles, con límites en −48 y −56 dBm. P1 es la biblioteca (−42), P2 la cafetería (−50) y P3 el pasillo del bloque D (−64); la comparación queda entre −42 y −64 dBm, y lo declaro como limitación. El adaptador no informa el ruido ni la ocupación: la SNR no se mide y el cuarto objetivo usa RSSI, MCS y reintentos.</aside>
+  </section>
+
+  <!-- ===================== 15. Cierre ===================== -->
+  <section class="diapo" id="cierre" data-titulo="Hallazgos y siguientes pasos" data-cap="05" data-cap-nombre="Cierre" data-cap-desc="Hallazgos preliminares, siguientes pasos y preguntas">
+    <p data-in="arriba" class="capitulo-tag"><b>05</b> Cierre</p>
+    <h2 data-in="arriba" class="titulo">Hallazgos preliminares y <em>siguientes pasos</em></h2>
+    <div class="fila" style="gap:24px; align-items:stretch;">
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:12px;"><div class="disco" style="width:64px;height:64px;"><svg class="ico" style="width:32px;height:32px"><use href="#i-pulso"/></svg></div><p class="palabra">Red interna rápida</p><p class="clave">Bajo 0,5 ms, salvo el segmento del SGA</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:12px;"><div class="disco" style="width:64px;height:64px;"><svg class="ico" style="width:32px;height:32px"><use href="#i-ok"/></svg></div><p class="palabra">RTT bajo el objetivo</p><p class="clave">Pérdida externa sobre el 0,1 %, casi toda por cortes</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:12px;"><div class="disco" style="width:64px;height:64px;"><svg class="ico" style="width:32px;height:32px"><use href="#i-rayo"/></svg></div><p class="palabra">129 y 85 Mbit/s</p><p class="clave">Eficiencia del 99,9 %: el límite está más allá del acceso</p></div>
+      <div data-in="arriba" class="tarjeta" style="flex:1; gap:12px;"><div class="disco" style="width:64px;height:64px;"><svg class="ico" style="width:32px;height:32px"><use href="#i-reloj"/></svg></div><p class="palabra">La fase lenta cambia</p><p class="clave">Espera en el LMS; TLS en el sitio institucional</p></div>
+    </div>
+    <p data-in="arriba" class="etiqueta" style="margin:46px 0 22px;">Calendario</p>
+    <div style="position:relative;">
+      <div data-in="barra" class="tramo naranja" style="left:206px; top:16px; width:368px;"></div>
+      <div data-in="barra" class="tramo" style="left:626px; top:16px; width:368px;"></div>
+      <div data-in="barra" class="tramo" style="left:1046px; top:16px; width:368px;"></div>
+      <div class="fila" style="gap:0; justify-content:space-between;">
+        <div data-in="pop" class="col" style="width:360px; align-items:center; gap:10px;"><span class="punto este" style="width:36px;height:36px;"></span><p class="etiqueta">30/11 · hecho</p><p class="clave" style="text-align:center;">Piloto B: P1, P2 y P3</p></div>
+        <div data-in="pop" class="col" style="width:360px; align-items:center; gap:10px;"><span class="punto si" style="width:36px;height:36px; box-shadow:0 0 0 8px rgba(91,45,142,.15);"></span><p class="etiqueta morado">01 al 19/12 · en curso</p><p class="clave" style="text-align:center;">Campaña: cable y unas 30 visitas</p></div>
+        <div data-in="pop" class="col" style="width:360px; align-items:center; gap:10px;"><span class="punto no" style="width:36px;height:36px; border-color:var(--morado);"></span><p class="etiqueta morado">22 al 26/12</p><p class="clave" style="text-align:center;">Línea base, correlación y datos al Tema 2</p></div>
+        <div data-in="pop" class="col" style="width:360px; align-items:center; gap:10px;"><span class="punto no" style="width:36px;height:36px; border-color:var(--morado);"></span><p class="etiqueta morado">29/12 al 09/01</p><p class="clave" style="text-align:center;">Y.1541, matriz e informe final</p></div>
+      </div>
+    </div>
+    <aside class="notas">Cuatro hallazgos preliminares, todos del piloto por cable y todavía sin valor de línea base. Primero, la red interna es rápida, salvo el segmento del sistema académico. Segundo, el retardo cumple la norma, pero la pérdida hacia afuera supera el 0,1 %, casi toda por cortes simultáneos, que se repitieron el 30 de noviembre y el 1 de diciembre. Tercero, la capacidad la limita algo más allá del acceso. Cuarto, la fase lenta cambia según el servicio. En el calendario: el piloto del portátil ya se hizo el 30 de noviembre; la campaña empezó el 1 de diciembre, día en que el equipo fijo completó sus doce sesiones, y sigue hasta el 19, con unas 30 visitas del portátil; del 22 al 26, la línea base, la correlación y la entrega de los datos al trabajo complementario; y hasta el 9 de enero, el contraste con Y.1541, la matriz de hallazgos y el informe final.</aside>
+  </section>
+
+  <!-- ===================== 16. Preguntas ===================== -->
+  <section class="diapo" id="preguntas" data-titulo="Preguntas" style="justify-content:center; align-items:center; text-align:center;">
+    <img data-in="pop" src="recursos/logo-uti-color.png" alt="Universidad Tecnológica Indoamérica" style="width:360px; height:auto; margin-bottom:56px;">
+    <h2 data-in="arriba" class="titulo" style="font-size:110px; margin-bottom:18px;"><em>Preguntas</em></h2>
+    <p data-in="arriba" class="frase" style="margin-bottom:46px;">Gracias por su atención.</p>
+    <p data-in="arriba" class="clave">Josué Gabriel Godoy Apolo · Trabajo de Integración Curricular · 2026</p>
+    <aside class="notas">Agradezco la atención y quedo a disposición del tribunal para las preguntas.</aside>
+  </section>
+
+  <div class="pie" id="pie"><span>Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES</span><span class="num" id="contador">1 / 16</span></div>
+</div>
+</main>
+
+<div class="presentador" id="presentador" aria-live="polite">
+  <div>
+    <h4>Tiempo</h4>
+    <div class="reloj" id="reloj">00:00</div>
+    <button type="button" id="btnReloj">Reiniciar</button>
+    <h4 style="margin-top:14px;">Diapositiva</h4>
+    <div class="actual" id="presActual"></div>
+  </div>
+  <div class="notas-texto" id="presNotas"></div>
+  <div>
+    <h4>Siguiente</h4>
+    <div class="siguiente" id="presSiguiente"></div>
+    <button type="button" id="btnPresAnt">← Anterior</button><button type="button" id="btnPresSig">Siguiente →</button>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="js/presentacion.js"></script>
+</body>
+</html>
