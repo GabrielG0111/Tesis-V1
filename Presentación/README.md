@@ -34,6 +34,17 @@ Para abrir una diapositiva concreta, añade `?d=8` al final de la dirección. Co
 
 El diseño y el código son propios: la referencia solo se usó como modelo de formato. No se copió su código ni su contenido.
 
+## Versión en línea (Vercel)
+
+Desde el 02/12/2026 la misma carpeta `web/` está publicada en **https://tfg-red-ies-g7k2.vercel.app**. Es el proyecto `tfg-red-ies-g7k2` de la cuenta de Vercel de Gabriel, en el plan gratuito. Solo la tienen Gabriel y el tutor: no se comparte en otros lugares.
+
+- Con el plan gratuito no se puede poner contraseña: cualquiera que tenga el enlace puede abrirla. Para que los buscadores no la indexen, lleva `<meta name="robots">`, `robots.txt` y la cabecera `X-Robots-Tag` en `vercel.json`.
+- Para actualizarla después de cambiar `web/`, ejecuta desde `Presentación/web/`:
+  `PATH=~/.local/opt/node/bin:$PATH npx --yes vercel@latest deploy --prod --yes`.
+  La primera vez en otra computadora hace falta `vercel login` y `vercel link --project tfg-red-ies-g7k2`.
+- `.vercelignore` y `.gitignore` dejan fuera `.vercel/` y los archivos `.env*`, que la herramienta de Vercel puede crear con credenciales.
+- Para la defensa, la copia más segura sigue siendo la de la memoria USB, que no depende de internet.
+
 ## Versión anterior: deck de Claude (`fuente/`)
 
 `fuente/` guarda el deck de 16 diapositivas publicado en Claude (https://claude.ai/artifact/JpGVV6t4nLD46QHMApSXqa), con el mismo contenido al 02/12/2026 pero sin el formato web. Ya no es la versión principal y no se actualizará.
