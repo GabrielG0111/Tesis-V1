@@ -285,7 +285,8 @@ El servidor UDP 195.181.162.195 (Miami) dejó de atender iperf3 el 27/11/2026:
 desde la sesión de las 14:00 rechaza la conexión ("Connection refused"); la
 última prueba UDP válida es la de las 10:00. El 30/11 tampoco atendían
 156.146.53.53 (Costa Rica) ni 79.127.209.1 (Santiago), de la misma lista.
-Desde la sesión del 02/12/2026 a las 07:00, el UDP va a
+Desde el 02/12/2026 (la primera prueba, en la sesión de las 10:00: ver MENOS
+SESIONES CON IPERF3), el UDP va a
 speedtest-mqui.grupogtd.com (Quilicura, Chile) por su IPv4, 152.230.192.3
 (fija, para que la ruta no cambie si el equipo llegara a tener IPv6), en los
 puertos 5201 a 5205. RTT ~74 ms y muy estable (±0,1 ms), como el de Miami.
@@ -370,5 +371,12 @@ RECOMENDACIONES
   reinicios o cambios a esas horas. Para encontrarlos:
   rachas de 3 o más sondas perdidas en datos/monitoreo/<bloque>.csv (columna
   cortes_3s_o_mas en monitoreo_bloques.csv).
+- MENOS SESIONES CON IPERF3 DESDE EL 02/12/2026: hasta el 01/12 eran 4 por
+  día hábil (07, 10, 14 y 17 h); desde el 02/12 son 2, a las 10 y a las 17 h
+  (una por franja, a mitad del bloque), a pedido del tutor (cuarta revisión,
+  C1) mientras no existan la autorización del equipo y la conformidad de TI
+  con el volumen. Son unos 4 GB por día en vez de ~8. Para comparar períodos,
+  usar solo las sesiones de las 10 y las 17 h, que existen en todos los días;
+  las de las 07 y las 14 h con iperf3 solo hay hasta el 01/12.
 - Los archivos .csv.bak son copias que el script hace automáticamente cuando
   una versión nueva agrega columnas a un CSV. Se pueden borrar.

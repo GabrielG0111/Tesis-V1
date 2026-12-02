@@ -110,9 +110,12 @@ tamano_max_mb = 50
 [iperf3]
 # Ancho de banda (goodput) TCP según la RFC 6349 + jitter/pérdida UDP (ITU-T Y.1540).
 activado = true
-# Horas de las sesiones automáticas que incluyen iperf3: 2 por bloque
-# (inicio y mitad). A mano:  python3 ~/TFG/medir.py --con-iperf3
-horas = [7, 10, 14, 17]
+# Horas de las sesiones automáticas que incluyen iperf3. Hasta el 01/12/2026
+# eran 2 por bloque (inicio y mitad): [7, 10, 14, 17]. Desde el 02/12/2026 es 1
+# por bloque, a mitad de cada uno (el tutor pidió reducirlas hasta que existan
+# la autorización del equipo y la conformidad de TI con el volumen).
+# A mano:  python3 ~/TFG/medir.py --con-iperf3
+horas = [10, 17]
 
 # Servidor TCP (elegido el 24/11/2026 de la lista pública iperf3serverlist.net):
 # el más cercano, Santa Ana (Ecuador), RTT ~13 ms, 1 Gbit/s. Atiende una
