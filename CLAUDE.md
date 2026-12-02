@@ -85,7 +85,12 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 - **Cortes de red reales (no excluirlos: son indisponibilidad que también sufrieron los usuarios):**
   - 25/11 17:56:57 (41 s) y 26/11 10:37:54 (33 s): solo `<DNS-C>` y el SGA.
   - 27/11 10:53:51-10:56:35 (unos 165 s), más cortes breves a las 11:08:58, 11:09:43, 11:10:12, 11:11:22 y 11:23:23 (3 a 15 s): a la vez `<DNS-C>`, el SGA, Canvas, 1.1.1.1 y masnet (cerca del 1,1 % de pérdida en el bloque `20261127-0700-mañana`).
-  - En los tres casos, el gateway, `<DNS-A>` y `<DNS-B>` siguieron sin pérdidas y el enlace del equipo no se cayó. La falla está más allá del gateway, en un punto común al segmento del SGA y a la salida a internet; desde el extremo no se atribuye a un equipo concreto (tercera revisión, M4). Los cortes se encuentran como rachas de 3 o más sondas perdidas (`monitoreo_bloques.cortes_3s_o_mas`).
+  - 30/11 09:23:06-09:25:21 (130 a 136 s) y 09:42:34-09:45:43 (26 s, 4 s y unos 120 s): los mismos destinos que el 27/11 (cerca del 1,6 % de pérdida en `20261130-0700-mañana`).
+  - 30/11 15:02-15:03: el ping siguió normal, pero `<DNS-B>`, `<DNS-C>` y el DNS del sistema no resolvieron nombres externos (sesión de las 15:00).
+  - 01/12 15:31:47-15:33:53 (117 a 127 s) y una racha de 16:10:22 a 16:20:35 (83, 16, 6, 4, 8, 35 y 5 s): los mismos destinos (cerca del 1,6 % de pérdida en `20261201-1400-tarde`).
+  - En todos los cortes, el gateway y los DNS de la red (`<DNS-A>` mientras respondió, `<DNS-B>` y, desde el 01/12, `<DNS-D>`) siguieron sin pérdidas y el enlace del equipo no se cayó. La falla está más allá del gateway, en un punto común al segmento del SGA y a la salida a internet; desde el extremo no se atribuye a un equipo concreto (tercera revisión, M4). Los cortes se encuentran como rachas de 3 o más sondas perdidas (`monitoreo_bloques.cortes_3s_o_mas`).
+- **Cambio de DNS de la red:** `<DNS-A>` dejó de responder (ping y DNS) el 30/11 a las 09:46 y no volvió; en `dns.csv` figura como `SIN_RESPUESTA` desde la sesión de las 10:00 del 30/11 hasta la de las 11:00 del 01/12 (esas sesiones duraron unos 4 min en vez de 3). El 01/12 a las 11:32, la renovación DHCP entregó otra lista: `<DNS-B>`, `<DNS-D>` (nuevo) y `<DNS-C>`. Los scripts la toman solos: `<DNS-D>` se consulta desde la sesión de las 12:00 y se monitorea desde el bloque `20261201-1400-tarde`; para el SGA devuelve `<SGA-PUBLICA-2>`, como `<DNS-B>`. Son servidores distintos: no unas sus series.
+- **Cambio del servidor UDP:** el de Miami (195.181.162.195) rechaza iperf3 desde el 27/11 a las 14:00, así que de esa sesión a la del 01/12 a las 17:00 **todas las filas UDP son errores**. Desde el 02/12 a las 07:00 se usa speedtest-mqui.grupogtd.com (Quilicura, Chile; IPv4 152.230.192.3, puertos 5201-5205, RTT de unos 74 ms). Separa los resultados por la columna `iperf3.servidor`: son rutas distintas. Ese servidor a veces no arranca una prueba de bajada en algún puerto; `medir.py` la corta a los 70 s y la repite una vez en otro puerto.
 - **Servidor iperf3 (speedtest.masnet.ec):** tuvo cortes y picos de RTT propios (por ejemplo, el 25/11 a las 09:12 y 09:38) mientras los demás destinos estaban normales. Es el servidor o su ruta, no la red de la institución.
 - **Observación por confirmar:** en todas las pruebas TCP, el primer segundo tiene una mediana de 385 Mbit/s en bajada y 288 en subida (piloto del 24 al 27/11), y luego baja a unos 124 y 81 Mbit/s. Podría ser un limitador con ráfaga inicial. El TTR (RFC 6349) necesita el ancho de banda contratado, que todavía no se conoce.
 - **Hallazgos ya documentados en `LEEME.txt`:**
@@ -104,7 +109,7 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
 ## Privacidad del repositorio
 
 - El repositorio es **privado**: solo Gabriel y sus tutores, que son colaboradores.
-- Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`, `<SGA-PUBLICA-2>`.
+- Aun así, nunca subas los datos, la configuración real (`configuracion.toml`), las capturas ni IPs internas reales. En `Práctica/medicion_automatica/` se usan seudónimos: `<DNS-A>`, `<DNS-B>`, `<DNS-C>`, `<DNS-D>`, `<SGA-INTERNA>`, `<SGA-PUBLICA>`, `<SGA-PUBLICA-2>`.
 - Los resultados ya procesados (tablas resumen y figuras) sí se pueden versionar.
 
 ## Pendientes conocidos (al 01/12/2026)
@@ -126,7 +131,8 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
     - el modelo y los valores del presupuesto.
 
   El portátil no tiene LaTeX: estas marcas se completan en la computadora de escritorio.
-- **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37 y el 27/11 entre las 10:53 y las 11:23 (ver la precaución de análisis).
+- **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37, el 27/11 entre las 10:53 y las 11:23, el 30/11 entre las 09:23 y las 09:46 (incluida la caída de `<DNS-A>`) y el 01/12 a las 15:31 y entre las 16:10 y las 16:20; y si el cambio de `<DNS-A>` por `<DNS-D>` del 01/12 es definitivo (ver las precauciones de análisis).
+- **Tesis, por los cambios del 01/12:** el Capítulo II (`02_Metodología.tex`, selección del servidor iperf3) nombra el servidor UDP de Miami y pone como criterio que se mantenga disponible durante el piloto: hay que decir que se reemplazó por el de Chile y desde cuándo. También nombra tres resolutores internos (DNS-A, DNS-B y DNS-C): falta añadir DNS-D. Gabriel lo ajusta con su tutor.
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
   - el ancho de banda contratado;

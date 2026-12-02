@@ -136,9 +136,13 @@ tasa_maxima = ""
 # 0 = no calcularla (se puede calcular después en el análisis).
 ancho_banda_referencia_mbps = 0
 
-# Servidor UDP: el de Ecuador no acepta UDP; este (Miami, RTT ~74 ms) sí.
-servidor_udp = "195.181.162.195"
-puertos_udp = [5201]
+# Servidor UDP: el de Ecuador no acepta UDP. Hasta el 01/12/2026 se usó
+# 195.181.162.195 (Miami), que dejó de atender iperf3 el 27/11/2026. Desde el
+# 02/12/2026: speedtest-mqui.grupogtd.com (Quilicura, Chile; RTT ~74 ms), por su
+# IPv4 fija. Si un puerto no arranca la prueba, medir.py la corta a los 70 s y
+# la repite una vez en otro puerto.
+servidor_udp = "152.230.192.3"
+puertos_udp = [5201, 5202, 5203, 5204, 5205]
 udp_ancho_banda = "5M"   # similar a una videollamada HD
 udp_duracion_s = 10
 sentidos_udp = ["bajada", "subida"]

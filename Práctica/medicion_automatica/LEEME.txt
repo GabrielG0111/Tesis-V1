@@ -1,6 +1,6 @@
 NOTA (copia del repositorio): las IP internas de la institución se reemplazaron
-por seudónimos <DNS-A>, <DNS-B>, <DNS-C>, <SGA-INTERNA>, <SGA-PUBLICA>,
-<SGA-PUBLICA-2> y <red del SGA>.
+por seudónimos <DNS-A>, <DNS-B>, <DNS-C>, <DNS-D>, <SGA-INTERNA>,
+<SGA-PUBLICA>, <SGA-PUBLICA-2> y <red del SGA>.
 
 PROTOCOLO DE MEDICIÓN — TFG TEMA 1
 ==================================
@@ -231,6 +231,23 @@ por <SGA-INTERNA>, por <SGA-PUBLICA> y por <SGA-PUBLICA-2>. Antes de esa hora, p
 la IP pública solo se midió la antigua; el camino que de verdad usaban los
 equipos con los DNS <DNS-A> y <DNS-B> lo indica dns.csv (ips_respuesta).
 
+CAMBIO DE LOS DNS DE LA RED (30/11 y 01/12/2026)
+El DNS <DNS-A> dejó de responder (ni ping ni consultas DNS) el 30/11/2026
+a las 09:46:06, 23 s después del final del segundo corte de esa mañana (ver
+CORTES DE RED REALES), y no volvió. En dns.csv figura como SIN_RESPUESTA desde
+la sesión del 30/11 a las 10:00 hasta la del 01/12 a las 11:00; esas sesiones
+duraron ~4 min en vez de ~3 por las esperas. En el monitoreo tiene 44,6 % de
+pérdida en el bloque 20261130-0700-mañana y 100 % en 20261130-1400-tarde y
+20261201-0700-mañana. El DNS del sistema siguió resolviendo con los demás.
+El 01/12 a las 11:32, al renovar la concesión DHCP, la red entregó otra lista
+de DNS: <DNS-B>, <DNS-D> (nuevo) y <DNS-C>; <DNS-A> ya no
+está. Los scripts toman esa lista solos: <DNS-D> se consulta desde la
+sesión de las 12:00 y se monitorea desde el bloque 20261201-1400-tarde.
+Responde sin pérdidas y, para el SGA, devuelve <SGA-PUBLICA-2>, igual que
+<DNS-B>. (En la copia local de ~/TFG figura con su IP real.)
+Para el análisis, las series de <DNS-A> (hasta el 30/11 09:46) y de
+<DNS-D> (desde el 01/12 12:00) son de servidores distintos: no se unen.
+
 
 ABRIR LOS CSV EN LIBREOFFICE CALC
 ---------------------------------
@@ -254,11 +271,38 @@ Fuente: lista pública iperf3serverlist.net (repositorio R0GGER/public-iperf3-se
        más cercano de la lista: reduce el peso de la ruta externa en el
        resultado. No acepta UDP ni el modo --bidir, así que la prueba
        "simultánea" se hace con dos clientes en puertos distintos.
-  UDP: 195.181.162.195 (Miami, 10 Gbit/s), RTT ~74 ms.
+  UDP: 195.181.162.195 (Miami, 10 Gbit/s), RTT ~74 ms, hasta el 01/12/2026;
+       desde el 02/12, grupogtd Chile (ver el apartado siguiente).
   Otros probados y alcanzables: Leaseweb Miami (speedtest.mia11.us.leaseweb.net,
   ~70 ms, TCP) y grupogtd Chile (~78 ms, TCP y UDP).
 Limitación a declarar: no hay un servidor iperf3 dentro de la institución, así
 que el goodput incluye siempre la ruta externa hasta el servidor.
+
+
+CAMBIO DEL SERVIDOR UDP (desde el 02/12/2026)
+-------------------------------------------
+El servidor UDP 195.181.162.195 (Miami) dejó de atender iperf3 el 27/11/2026:
+desde la sesión de las 14:00 rechaza la conexión ("Connection refused"); la
+última prueba UDP válida es la de las 10:00. El 30/11 tampoco atendían
+156.146.53.53 (Costa Rica) ni 79.127.209.1 (Santiago), de la misma lista.
+Desde la sesión del 02/12/2026 a las 07:00, el UDP va a
+speedtest-mqui.grupogtd.com (Quilicura, Chile) por su IPv4, 152.230.192.3
+(fija, para que la ruta no cambie si el equipo llegara a tener IPv6), en los
+puertos 5201 a 5205. RTT ~74 ms y muy estable (±0,1 ms), como el de Miami.
+Pruebas previas, fuera de los bloques y no guardadas en datos/ (30/11 entre
+las 13:12 y las 13:20, y 01/12 a las 23:00 con los mismos parámetros que
+medir.py): ~5 Mbit/s, 0 % de pérdida y jitter de 0,005 a 0,07 ms en los dos
+sentidos. Aviso: el 30/11 varias pruebas de bajada (-R) se quedaron detenidas
+antes de empezar, sin transferir datos, en algunos puertos. medir.py corta
+una prueba detenida a los 70 s y la repite una vez en otro puerto; si vuelve
+a fallar, la fila queda con error.
+Se descartó sp13.wom.cl (Concepción): funciona, pero su RTT es de ~200 ms y
+varía mucho (±17 ms), lo que contamina el jitter.
+Para el análisis:
+  - De 27/11 14:00 a 01/12 17:00 todas las filas UDP de iperf3.csv son
+    errores: esos días no hay jitter ni pérdida UDP.
+  - La columna servidor de iperf3.csv distingue los dos servidores; sus
+    resultados no se mezclan, porque las rutas son distintas.
 
 
 RECOMENDACIONES
@@ -306,7 +350,18 @@ RECOMENDACIONES
       (7 s), 11:09:43 (15 s), 11:10:12 (9 s), 11:11:22 (6 s) y 11:23:23 (3 s):
       a la vez <DNS-C>, el SGA, Canvas, 1.1.1.1 y speedtest.masnet.ec
       (~1,1 % de pérdida en el bloque 20261127-0700-mañana).
-  En los tres casos el gateway y los DNS <DNS-A> y <DNS-B> siguieron
+    30/11/2026 09:23:06-09:25:21 (130-136 s según el destino) y
+      09:42:34-09:45:43 (26 s, 4 s y ~120 s, con regresos breves): los mismos
+      destinos que el 27/11 (~1,6 % de pérdida en el bloque
+      20261130-0700-mañana).
+    30/11/2026 15:02-15:03: el ping siguió normal, pero <DNS-B>,
+      <DNS-C> y el DNS del sistema no resolvieron nombres externos
+      (SIN_RESPUESTA y un SERVFAIL en la sesión de las 15:00).
+    01/12/2026 15:31:47-15:33:53 (117-127 s) y una racha de 16:10:22 a
+      16:20:35 (83 s, 16 s, 6 s, 4 s, 8 s, 35 s y 5 s): los mismos destinos
+      (~1,6 % de pérdida en el bloque 20261201-1400-tarde).
+  En todos los cortes el gateway y los DNS de la red (<DNS-A> mientras
+  respondió, <DNS-B> y, desde el 01/12, <DNS-D>) siguieron
   respondiendo sin pérdidas y el enlace del equipo no se cayó (el 27/11,
   NetworkManager también marcó "sin internet" de 10:55:53 a 10:56:34). La
   falla está más allá del gateway, en un punto común al segmento del SGA y a
