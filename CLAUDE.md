@@ -135,7 +135,7 @@ El significado de cada columna está en `LEEME.txt` y, para el Wi-Fi, en `LEEME_
   - C2: enviar la versión 1 al Tema 2 con copia al tutor y registrar el acuerdo en el Capítulo II, con una fecha anterior al 26/12;
   - B1: datos personales y correo institucional en `main.tex`.
 - **Cortes de red:** preguntar al área de TI, por intermedio del tutor, si hubo reinicios o cambios en la red el 25/11 a las 17:56, el 26/11 a las 10:37, el 27/11 entre las 10:53 y las 11:23, el 30/11 entre las 09:23 y las 09:46 (incluida la caída de `<DNS-A>`) y el 01/12 a las 15:31 y entre las 16:10 y las 16:20; y si el cambio de `<DNS-A>` por `<DNS-D>` del 01/12 es definitivo (ver las precauciones de análisis).
-- **Tesis, por los cambios del 01/12:** el Capítulo II (`02_Metodología.tex`, selección del servidor iperf3) nombra el servidor UDP de Miami y pone como criterio que se mantenga disponible durante el piloto: hay que decir que se reemplazó por el de Chile y desde cuándo. También nombra tres resolutores internos (DNS-A, DNS-B y DNS-C): falta añadir DNS-D. Gabriel lo ajusta con su tutor.
+- **Tesis, por los cambios del 01/12:** hecho el 01/12. El Capítulo II (condiciones de acceso y destinos) dice que el servidor UDP de Miami dejó de atender el 27/11, que desde el 02/12 se usa el de Chile y que no hay UDP entre esas fechas. También dice que DNS-D reemplaza a DNS-A desde el 01/12 y que sus series no se unen. El Capítulo III (Proceso de Implementación) registra los dos cambios de configuración, sin cambio de versión. Falta que el tutor lo revise.
 - Confirmar con el tutor o el administrador:
   - que está bien el volumen de iperf3 (unos 8 GB al día);
   - el ancho de banda contratado;
