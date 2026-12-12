@@ -1,0 +1,56 @@
+% Perfil por hora del RTT mediano y de la pérdida (componente A, campaña parcial)
+% Datos: Capítulos/resultados/perfil_horario.csv, generado por Práctica/analisis/analizar.py
+\pgfplotstableread[col sep=comma]{Capítulos/resultados/perfil_horario.csv}\perfilhorario
+\definecolor{SerieSGA}{HTML}{257DE0}
+\definecolor{SerieCF}{HTML}{F47230}
+\definecolor{SerieIperf}{HTML}{00B894}
+\definecolor{SerieLMS}{HTML}{F2A600}
+\begin{tikzpicture}
+  \begin{groupplot}[
+    group style={group size=1 by 2, vertical sep=0.9cm, x descriptions at=edge bottom},
+    width=0.86\textwidth, height=4.6cm,
+    xmin=7, xmax=19, xtick={7,...,19},
+    xticklabels={07:00,08:00,09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00,17:00,18:00,19:00},
+    x tick label style={font=\tiny},
+    y tick label style={font=\tiny, /pgf/number format/use comma},
+    ylabel style={font=\scriptsize}, xlabel style={font=\scriptsize},
+    ymajorgrids, grid style={gray!20},
+    axis line style={gray!60}, tick style={gray!60},
+    unbounded coords=jump,
+    every axis plot/.append style={line width=1pt, mark size=1.6pt},
+    legend style={font=\scriptsize, draw=none, fill=none, legend columns=4,
+      /tikz/every even column/.append style={column sep=8pt}},
+  ]
+    % --- RTT mediano -----------------------------------------------------
+    \nextgroupplot[ylabel={RTT mediano (ms)}, ymin=0, ymax=45, clip=false,
+      legend to name=leyendaperfil]
+    \fill[gray!12] (axis cs:12,0) rectangle (axis cs:14,45);
+    \node[font=\tiny, text=gray!70!black, align=center] at (axis cs:13,22) {sin\\monitoreo};
+    \addplot[SerieSGA, mark=*] table[x expr=\thisrow{hora}+0.5, y=rttsga]{\perfilhorario};
+    \addlegendentry{SGA-I}
+    \addplot[SerieCF, mark=square*] table[x expr=\thisrow{hora}+0.5, y=rttcf]{\perfilhorario};
+    \addlegendentry{1.1.1.1}
+    \addplot[SerieIperf, mark=triangle*] table[x expr=\thisrow{hora}+0.5, y=rttiperf]{\perfilhorario};
+    \addlegendentry{Servidor iperf3 público}
+    \addplot[SerieLMS, mark=diamond*] table[x expr=\thisrow{hora}+0.5, y=rttlms]{\perfilhorario};
+    \addlegendentry{LMS}
+    % Etiquetas directas al final de cada línea, con el valor de las 18:00 (fila 11 del CSV)
+    \foreach \col/\txt in {rttsga/SGA-I, rttcf/1.1.1.1, rttiperf/iperf3, rttlms/LMS}{
+      \pgfplotstablegetelem{11}{\col}\of\perfilhorario
+      \edef\temp{\noexpand\node[font=\noexpand\tiny, anchor=west, inner sep=1pt]
+        at (axis cs:18.6,\pgfplotsretval) {\txt};}
+      \temp
+    }
+    % --- Pérdida ---------------------------------------------------------
+    \nextgroupplot[ylabel={Pérdida (\%)}, ymin=0, ymax=2.2, xlabel={Hora del día}]
+    \fill[gray!12] (axis cs:12,0) rectangle (axis cs:14,2.2);
+    \draw[gray!70!black, dashed, line width=0.6pt] (axis cs:7,0.1) -- (axis cs:19,0.1);
+    \node[font=\tiny, text=gray!70!black, anchor=south, align=center, inner sep=1pt] at (axis cs:13,0.1)
+      {objetivo de\\la Y.1541:\\0,1~\%};
+    \addplot[SerieSGA, mark=*] table[x expr=\thisrow{hora}+0.5, y=persga]{\perfilhorario};
+    \addplot[SerieCF, mark=square*] table[x expr=\thisrow{hora}+0.5, y=percf]{\perfilhorario};
+    \addplot[SerieIperf, mark=triangle*] table[x expr=\thisrow{hora}+0.5, y=periperf]{\perfilhorario};
+    \addplot[SerieLMS, mark=diamond*] table[x expr=\thisrow{hora}+0.5, y=perlms]{\perfilhorario};
+  \end{groupplot}
+  \node[anchor=south] at ([yshift=4pt]group c1r1.north) {\pgfplotslegendfromname{leyendaperfil}};
+\end{tikzpicture}

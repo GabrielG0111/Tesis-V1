@@ -1,0 +1,80 @@
+"""Matriz de hallazgos según la NIST SP 800-30 adaptada en el Capítulo II."""
+from __future__ import annotations
+
+import pandas as pd
+
+from .cargar import ZONA
+
+PROBABILIDADES = ["Muy baja", "Baja", "Moderada", "Alta", "Muy alta"]
+IMPACTOS = ["Muy bajo", "Bajo", "Moderado", "Alto", "Muy alto"]
+NIVELES = ["Muy bajo", "Bajo", "Moderado", "Alto", "Muy alto"]
+# Figura fig:matriz_riesgo: filas = probabilidad (muy baja → muy alta), columnas = impacto
+MATRIZ = [[1, 1, 1, 2, 2], [1, 2, 2, 2, 3], [1, 2, 3, 3, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]]
+ACCESO_MBPS = 1000.0
+
+
+def clase_probabilidad(p: float) -> str:
+    """Cortes del Capítulo II: <5 %, 5–20 %, 20–50 %, 50–80 % y >80 % (límite superior incluido)."""
+    for limite, clase in ((0.05, "Muy baja"), (0.20, "Baja"), (0.50, "Moderada"), (0.80, "Alta")):
+        if p < limite or (clase != "Muy baja" and p <= limite):
+            return clase
+    return "Muy alta"
+
+
+def criticidad(probabilidad: str, impacto: str) -> str:
+    return NIVELES[MATRIZ[PROBABILIDADES.index(probabilidad)][IMPACTOS.index(impacto)] - 1]
+
+
+def bloque_de(t: pd.Timestamp) -> str:
+    t = t.tz_convert(ZONA)
+    return t.strftime("%Y%m%d") + ("-0700-mañana" if t.hour < 13 else "-1400-tarde")
+
+
+def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd.DataFrame,
+                     web: pd.DataFrame) -> pd.DataFrame:
+    """Hallazgos preliminares con su probabilidad medida, impacto (escala del Capítulo II) y criticidad."""
+    bloques = sorted(por_bloque["bloque_id"].unique())
+    n_bloques = len(bloques)
+    externos = por_bloque[por_bloque["destino"].isin(["1.1.1.1", "IPERF", "LMS"])]
+    sga = por_bloque[por_bloque["destino"] == "SGA-I"].set_index("bloque_id")["rtt_mediano"]
+    dnsb = por_bloque[por_bloque["destino"] == "DNS-B"].set_index("bloque_id")["rtt_mediano"]
+    comunes = sga.index.intersection(dnsb.index)
+    eventos_sga = eventos[eventos["alcance"] == "SGA y externos"]
+    bloques_con_corte = {bloque_de(t) for t in eventos_sga["inicio"]} & set(bloques)
+    tcp = iperf3[(iperf3["protocolo"] == "TCP") & (iperf3["error"] == "")].dropna(subset=["goodput_mbps"])
+    yt = web[web["url"].str.contains("youtube", na=False)]
+
+    def fila(codigo, hallazgo, evidencia, p, impacto, recomendacion):
+        prob = clase_probabilidad(p)
+        return {"codigo": codigo, "hallazgo": hallazgo, "evidencia": evidencia, "probabilidad_pct": 100 * p,
+                "probabilidad": prob, "impacto": impacto, "criticidad": criticidad(prob, impacto),
+                "recomendacion": recomendacion}
+
+    p1 = len(bloques_con_corte) / n_bloques if n_bloques else 0.0
+    p2 = (float(externos.groupby("bloque_id")["iplr"].apply(lambda v: bool((v == "No cumple").any())).mean())
+          if len(externos) else 0.0)
+    p3 = float((sga[comunes] > 5 * dnsb[comunes]).mean()) if len(comunes) else 0.0
+    p4 = float((yt["verificacion_tls"] != 0).mean()) if len(yt) else 0.0
+    p5 = float((tcp["goodput_mbps"] < 0.2 * ACCESO_MBPS).mean()) if len(tcp) else 0.0
+    filas = [
+        fila("H1", "Cortes de conectividad más allá de la puerta de enlace",
+             f"{len(eventos_sga)} cortes simultáneos hacia el segmento del SGA y los destinos externos, "
+             f"en {len(bloques_con_corte)} de {n_bloques} franjas", p1, "Muy alto",
+             "Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados"),
+        fila("H2", "Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$",
+             "franjas en que algún destino externo no cumple el IPLR", float(p2), "Alto",
+             "Revisar la pérdida en la salida a internet y su relación con los cortes"),
+        fila("H3", "Segmento del SGA con más retardo que el resto de la red interna",
+             "franjas en que el RTT mediano de SGA-I supera cinco veces el de DNS-B", p3, "Muy bajo",
+             "Revisar la ruta hacia el segmento del SGA"),
+        fila("H4", "La verificación del certificado TLS de YouTube falla por el acceso cableado",
+             f"{int((yt['verificacion_tls'] != 0).sum())} de {len(yt)} intentos sin conexión establecida",
+             p4, "Muy alto",
+             "Revisar por qué el certificado que reciben los clientes del acceso cableado no supera la verificación"),
+        fila("H5", "\\textit{Goodput} sostenido muy por debajo del acceso de 1 Gbit/s",
+             "pruebas TCP con \\textit{goodput} inferior al 20~\\% de la velocidad negociada", p5, "Bajo",
+             "Confirmar el ancho de banda contratado y si existe un limitador por equipo"),
+    ]
+    orden = {n: i for i, n in enumerate(reversed(NIVELES))}
+    m = pd.DataFrame(filas)
+    return m.sort_values("criticidad", key=lambda s: s.map(orden), kind="stable").reset_index(drop=True)

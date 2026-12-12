@@ -33,6 +33,11 @@
 % Figuras vectoriales (diagramas en Capítulos/fig/*.tex)
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,shapes.geometric,positioning}
+% Gráficos de datos (Figura 12) y cifras de la campaña generadas por Práctica/analisis/analizar.py
+\usepackage{pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\input{Capítulos/resultados/cifras}
 \definecolor{FigAcento}{HTML}{1F4E79}
 \definecolor{FigSuave}{HTML}{DCE6F2}
 \tikzset{

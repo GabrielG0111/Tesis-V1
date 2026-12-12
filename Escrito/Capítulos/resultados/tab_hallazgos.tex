@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Matriz de hallazgos preliminar, hasta el 11 de diciembre de 2026.}
+  \label{tab:matriz_hallazgos}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.10\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Código} & \textbf{Hallazgo} & \textbf{Probabilidad} & \textbf{Impacto} & \textbf{Criticidad} & \textbf{Recomendación} \\
+    \hline
+    H4 & La verificación del certificado TLS de YouTube falla por el acceso cableado.\newline\textit{Evidencia: 135 de 135 intentos sin conexión establecida.} & 100~\%\newline(muy alta) & Muy alto & \textbf{Muy alto} & Revisar por qué el certificado que reciben los clientes del acceso cableado no supera la verificación \\
+    \hline
+    H1 & Cortes de conectividad más allá de la puerta de enlace.\newline\textit{Evidencia: 11 cortes simultáneos hacia el segmento del SGA y los destinos externos, en 2 de 8 franjas.} & 25~\%\newline(moderada) & Muy alto & \textbf{Alto} & Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados \\
+    \hline
+    H2 & Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$.\newline\textit{Evidencia: franjas en que algún destino externo no cumple el IPLR.} & 38~\%\newline(moderada) & Alto & \textbf{Moderado} & Revisar la pérdida en la salida a internet y su relación con los cortes \\
+    \hline
+    H5 & \textit{Goodput} sostenido muy por debajo del acceso de 1 Gbit/s.\newline\textit{Evidencia: pruebas TCP con \textit{goodput} inferior al 20~\% de la velocidad negociada.} & 100~\%\newline(muy alta) & Bajo & \textbf{Bajo} & Confirmar el ancho de banda contratado y si existe un limitador por equipo \\
+    \hline
+    H3 & Segmento del SGA con más retardo que el resto de la red interna.\newline\textit{Evidencia: franjas en que el RTT mediano de SGA-I supera cinco veces el de DNS-B.} & 100~\%\newline(muy alta) & Muy bajo & \textbf{Muy bajo} & Revisar la ruta hacia el segmento del SGA \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña y la escala de la Sección~\ref{sec:procesamiento}, adaptada de NIST SP 800-30 \cite{nist80030}}
+  \noindent\textit{Nota:} probabilidad medida como proporción de franjas, intentos o pruebas en que aparece la condición; impacto según la escala de cinco niveles del Capítulo~\ref{chap:metodologia}; criticidad según la Figura~\ref{fig:matriz_riesgo}. Preliminar: se recalcula al cerrar la campaña.
+\end{table}

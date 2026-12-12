@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Cortes de conectividad en la campaña del componente A, hasta el 11 de diciembre de 2026 (parcial).}
+  \label{tab:campana_cortes}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|c|c|>{\raggedright\arraybackslash}X|c|}
+    \hline
+    \textbf{Inicio} & \textbf{Duración} & \textbf{Destinos sin respuesta} & \textbf{Alcance} \\
+    \hline
+    01/12 15:31:47 & 127~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:10:22 & 83~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:12:09 & 16~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:13:05 & 6~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:17:11 & 4~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:19:13 & 8~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:19:35 & 35~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    01/12 16:20:31 & 5~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    03/12 11:37:13 & 10~s & LMS & solo externos \\
+    \hline
+    10/12 14:15:31 & 74~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    10/12 16:01:41 & 28~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    10/12 16:02:16 & 3~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    11/12 10:08:47 & 132~s & DNS-C & segmento SGA \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 11 de diciembre de 2026}
+  \noindent\textit{Nota:} un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos separadas por 2~s o menos forman un mismo corte. Se muestran los de 10~s o más y todos los que afectan a la vez al segmento del SGA y a los destinos externos. En ninguno dejaron de responder la puerta de enlace ni los DNS de la red.
+\end{table}

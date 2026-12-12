@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+  \centering
+  \caption{\textit{Goodput} hacia el servidor público en la campaña, hasta el 11 de diciembre de 2026 (parcial).}
+  \label{tab:campana_goodput}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Prueba TCP} & \textbf{Pruebas} & \textbf{Mediana} & \textbf{Rango intercuartílico (Mbit/s)} & \textbf{CV entre días} \\
+    \hline
+    Bajada & 7 & 114,6~Mbit/s & 107,2 a 136,1 & 0,18 \\
+    \hline
+    Subida & 7 & 104,7~Mbit/s & 70,1 a 126,4 & 0,18 \\
+    \hline
+    Simultánea, bajada & 7 & 118,7~Mbit/s & 116,3 a 138,6 & 0,13 \\
+    \hline
+    Simultánea, subida & 7 & 88,5~Mbit/s & 76,3 a 111,0 & 0,20 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 11 de diciembre de 2026}
+  \noindent\textit{Nota:} solo las sesiones de las 10:00 y las 17:00, las únicas con iperf3 durante toda la campaña. CV entre días: desviación estándar de las medianas diarias dividida por su media.
+\end{table}

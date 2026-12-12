@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Retardo y pérdida por destino en la campaña del componente A, hasta el 11 de diciembre de 2026 (parcial).}
+  \label{tab:campana_retardo}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.21\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Destino} & \textbf{RTT medio (ms)} & \textbf{RTT mediano (ms)} & \textbf{RTT p95 (ms)} & \textbf{IPDV (ms)} & \textbf{Pérdida (\%)} & \textbf{IPLR sup.} \\
+    \hline
+    \multicolumn{7}{|l|}{\textit{Destinos internos}} \\
+    \hline
+    Puerta de enlace (GW) & 0,38 & 0,12 & 0,20 & 18,0 & 0,002 & $5{,}6\times10^{-5}$ \\
+    \hline
+    DNS-B & 0,28 & 0,28 & 0,32 & 0,4 & 0,001 & $4{,}3\times10^{-5}$ \\
+    \hline
+    DNS-D & 0,39 & 0,33 & 0,44 & 11,2 & 0,000 & $2{,}7\times10^{-5}$ \\
+    \hline
+    DNS-C (segmento del SGA) & 4,54 & 3,07 & 15,00 & 35,4 & 0,410 & $4{,}5\times10^{-3}$ \\
+    \hline
+    SGA-I (segmento del SGA) & 4,57 & 3,13 & 14,90 & 36,1 & 0,308 & $3{,}4\times10^{-3}$ \\
+    \hline
+    \multicolumn{7}{|l|}{\textit{Destinos externos}} \\
+    \hline
+    Resolutor 1.1.1.1 & 9,37 & 7,67 & 20,40 & 31,1 & 0,420 & $4{,}6\times10^{-3}$ \\
+    \hline
+    Servidor iperf3 público & 12,43 & 10,90 & 23,50 & 41,9 & 0,569 & $6{,}1\times10^{-3}$ \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 36,71 & 36,40 & 43,60 & 52,9 & 0,464 & $5{,}0\times10^{-3}$ \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 11 de diciembre de 2026}
+  \noindent\textit{Nota:} monitoreo continuo por el acceso cableado, sin las sondas a $\pm5$~s de una prueba iperf3 (criterio CV-8). IPDV, percentil 99,9 del RTT menos el mínimo (Ecuación~\ref{eq:ipdv}); IPLR sup., límite superior de Clopper-Pearson al 95~\% de la pérdida. DNS-D reemplaza a DNS-A desde el 1 de diciembre a las 14:00; DNS-A, que dejó de responder el 30 de noviembre, no se incluye.
+\end{table}

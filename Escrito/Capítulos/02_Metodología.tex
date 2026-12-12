@@ -72,7 +72,7 @@ La Tabla~\ref{tab:area_estudio} sitúa el trabajo en su campo disciplinar y deli
     \hline
     \textbf{Objeto de estudio:} & El desempeño extremo a extremo que entrega la red de datos de una Institución de Educación Superior en el segmento de acceso del cliente, observado desde un equipo fijo con acceso cableado y desde un portátil con acceso inalámbrico en espacios de uso común. \\
     \hline
-    \textbf{Periodo de estudio:} & Del 3 de noviembre de 2026 al 9 de enero de 2027 (diez semanas); campaña piloto del 24 al 30 de noviembre y campaña de medición del 1 al 19 de diciembre de 2026. \\
+    \textbf{Periodo de estudio:} & Del 3 de noviembre de 2026 al 9 de enero de 2027 (diez semanas); campaña piloto del 24 al 30 de noviembre y campaña de medición del 1 al 22 de diciembre de 2026, extendida desde el 19 por la interrupción del equipo fijo entre el 3 y el 10 de diciembre. \\
     \hline
   \end{tabular}
   \vspace{2pt}
@@ -110,9 +110,9 @@ El trabajo se organiza en las fases de preparación y planificación del ciclo P
     \hline
     5--6 & 01/12 -- 14/12/2026 & Planificación & Campaña del componente A; piloto del componente B (verificación del portátil y clasificación de los puntos) y primeras visitas & Datos crudos y bitácoras \\
     \hline
-    7 & 15/12 -- 19/12/2026 & Planificación & Cierre de la campaña; visitas restantes y repetición de las descartadas & Conjunto de datos completo \\
+    7 & 15/12 -- 22/12/2026 & Planificación & Cierre de la campaña; visitas restantes y repetición de las descartadas & Conjunto de datos completo \\
     \hline
-    8 & 22/12 -- 26/12/2026 & Planificación & Consolidación, línea base, disección de capturas y correlación; entrega de datos al trabajo complementario & Línea base; diccionario de datos \\
+    8 & 23/12 -- 26/12/2026 & Planificación & Consolidación, línea base, disección de capturas y correlación; entrega de datos al trabajo complementario & Línea base; diccionario de datos \\
     \hline
     9--10 & 29/12/2026 -- 09/01/2027 & Planificación & Contraste con Y.1541 y IEEE 802.11; matriz de hallazgos; recomendaciones; informe & Capítulos III y IV \\
     \hline
@@ -196,7 +196,7 @@ La resolución temporal de cada indicador no es la misma. La intensidad de la se
     \hline
     MCS y tasa nominal & \texttt{station dump}: \textit{tx bitrate} & Instantánea, 1 s & Sí \\
     \hline
-    Reintentos & \texttt{station dump}: \textit{tx retries}, \textit{tx packets} & Contador; por sesión & El contador existe, pero no avanzó con el tráfico escaso de la verificación: \porcompletar{confirmar en la primera visita que avanza durante la prueba iperf3} \\
+    Reintentos & \texttt{station dump}: \textit{tx retries}, \textit{tx packets} & Contador; por sesión & No; el contador existe, pero permanece en 0, también en la primera visita, con 150\,528 paquetes enviados en la prueba iperf3 \\
     \hline
     Ocupación del canal & \texttt{survey dump}: \textit{channel active} y \textit{busy time} & Contador; por sesión & No; el controlador no la informa \\
     \hline
@@ -567,7 +567,7 @@ Los criterios CV-7 y CV-8 responden a la operación desatendida del componente A
 
 El procesamiento transforma las salidas crudas en las tablas del diccionario de datos, evalúa los criterios de validez y se ejecuta con \textit{scripts} versionados, de modo que cualquier cifra del informe pueda regenerarse a partir de los datos crudos. El análisis sigue cuatro pasos, uno por cada producto de la evaluación.
 
-La \textbf{línea base} se construye por estrato con las sesiones y los intervalos válidos, y siempre por separado para cada destino. Siguiendo el Capítulo~\ref{chap:introduccion}, se describe con medidas robustas: la mediana como tendencia central, el rango intercuartílico como dispersión y los percentiles 95 y 99,9 para la cola, además del coeficiente de variación del \textit{goodput} entre días. En el componente A se presenta, además, el perfil por hora del día, que identifica las horas de mayor carga; en el componente B, la mediana con su rango intercuartílico por punto y franja.
+La \textbf{línea base} se construye por estrato con las sesiones y los intervalos válidos, y siempre por separado para cada destino. Siguiendo el Capítulo~\ref{chap:introduccion}, se describe con medidas robustas: la mediana como tendencia central, el rango intercuartílico como dispersión y los percentiles 95 y 99,9 para la cola, además del coeficiente de variación del \textit{goodput} entre días. En el componente A se presenta, además, el perfil por hora del día, que identifica las horas de mayor carga; en el componente B, la mediana con su rango intercuartílico por punto y franja. Sobre el monitoreo se identifican, por último, dos tipos de anomalía. Un corte es una racha de tres o más sondas perdidas consecutivas hacia un destino, y las rachas de distintos destinos separadas por 2~s o menos se agrupan en un mismo corte, cuyo alcance ---la puerta de enlace, el segmento del SGA, los destinos externos o una combinación de ellos--- indica el tramo de la red en que se origina. Un minuto atípico es aquel cuyo RTT mediano supera la mediana de todos los minutos de la misma hora del día en más de 3,5 desviaciones robustas, estimadas con la desviación absoluta mediana, y en al menos 1~ms, de modo que una anomalía de centésimas de milisegundo, sin efecto para el usuario, no se informe como tal.
 
 El \textbf{contraste con la Recomendación ITU-T Y.1541} se realiza sobre los intervalos de monitoreo, por estrato y por destino, frente a la clase que corresponde a cada servicio: las clases 0 y 1 para la voz y la videoconferencia, las clases 2 y 3 para los servicios web y transaccionales, y la clase 4 para la transferencia de datos masivos. Como el extremo mide el RTT, el veredicto distingue tres casos. Si el RTT medio no supera el objetivo de IPTD, el retardo en cada sentido tampoco lo supera, y el estrato \textit{cumple}. Si el RTT medio supera el doble del objetivo, al menos uno de los dos sentidos lo excede, y el estrato \textit{no cumple}. Entre ambos valores, el resultado es \textit{no concluyente}. El mismo razonamiento conservador se aplica a la variación del retardo, bajo el supuesto de que el RTT mínimo de miles de sondas se obtiene cuando ambos sentidos están próximos a su retardo mínimo, y a la pérdida, porque la pérdida de ida y vuelta acota por exceso la de cada sentido; esta última se evalúa con el límite superior de la Ecuación~\ref{eq:iplr}. El contraste con IEEE 802.11 compara el \textit{goodput} de las visitas con la tasa nominal del MCS negociado, como fracción de esta.
 

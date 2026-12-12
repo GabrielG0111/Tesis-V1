@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Contraste con los objetivos de las clases 0 y 1 de la Recomendación ITU-T Y.1541, hasta el 11 de diciembre de 2026 (parcial).}
+  \label{tab:campana_y1541}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Destino} & \textbf{IPTD ($\leq 100$~ms)} & \textbf{IPDV ($\leq 50$~ms)} & \textbf{IPLR ($\leq 10^{-3}$)} & \textbf{Franjas que cumplen el IPLR} \\
+    \hline
+    \multicolumn{5}{|l|}{\textit{Destinos internos}} \\
+    \hline
+    Puerta de enlace (GW) & Cumple & Cumple & Cumple & 8 de 8 \\
+    \hline
+    DNS-B & Cumple & Cumple & Cumple & 8 de 8 \\
+    \hline
+    DNS-D & Cumple & Cumple & Cumple & 7 de 7 \\
+    \hline
+    DNS-C (segmento del SGA) & Cumple & Cumple & No cumple & 5 de 8 \\
+    \hline
+    SGA-I (segmento del SGA) & Cumple & Cumple & No cumple & 6 de 8 \\
+    \hline
+    \multicolumn{5}{|l|}{\textit{Destinos externos}} \\
+    \hline
+    Resolutor 1.1.1.1 & Cumple & Cumple & No cumple & 5 de 8 \\
+    \hline
+    Servidor iperf3 público & Cumple & Cumple & No cumple & 0 de 8 \\
+    \hline
+    Plataforma de aprendizaje (LMS) & Cumple & No concluyente & No cumple & 3 de 8 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña y los criterios de la Sección~\ref{sec:procesamiento}}
+  \noindent\textit{Nota:} veredicto conservador sobre el RTT de todo el periodo: cumple si el RTT medio, la IPDV o el límite superior de la pérdida no superan el objetivo; no cumple si superan el doble (para la pérdida, con el límite inferior de Clopper-Pearson); no concluyente en los demás casos. La última columna aplica el mismo veredicto a cada franja de monitoreo.
+\end{table}
