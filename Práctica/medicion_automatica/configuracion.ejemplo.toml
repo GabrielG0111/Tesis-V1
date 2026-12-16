@@ -144,8 +144,12 @@ ancho_banda_referencia_mbps = 0
 # 02/12/2026: speedtest-mqui.grupogtd.com (Quilicura, Chile; RTT ~74 ms), por su
 # IPv4 fija. Si un puerto no arranca la prueba, medir.py la corta a los 70 s y
 # la repite una vez en otro puerto.
+# Desde el 14/12/2026 a las 17:00 los puertos 5201 a 5204 se quedan detenidos
+# antes de empezar y el 5205 funciona. medir.py prueba los puertos en el orden
+# de esta lista y repite una sola vez, así que desde el 16/12/2026 (sesión de
+# las 10:00) la lista empieza por el 5205.
 servidor_udp = "152.230.192.3"
-puertos_udp = [5201, 5202, 5203, 5204, 5205]
+puertos_udp = [5205, 5201, 5202, 5203, 5204]
 udp_ancho_banda = "5M"   # similar a una videollamada HD
 udp_duracion_s = 10
 sentidos_udp = ["bajada", "subida"]
