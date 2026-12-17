@@ -305,6 +305,14 @@ medir.py prueba los puertos en el orden de la lista y repite una sola vez,
 intentaba el 5201 y el 5202 y nunca llegaba al 5205. Desde la sesión del
 16/12 a las 10:00 la lista es puertos_udp = [5205, 5201, 5202, 5203, 5204].
 Es el mismo servidor y la misma ruta: el puerto no cambia los resultados.
+Solo el puerto 5205 (desde el 17/12/2026): el 16/12 a las 10:00 la bajada
+UDP volvió a fallar. Por los tiempos del registro, el 5205 estaba ocupado
+por otro usuario y medir.py pasó al 5201 y al 5202, que seguían detenidos
+(el 16/12 a las 23:15 los cuatro, del 5201 al 5204, seguían sin responder y
+el 5205 funcionaba). Desde la sesión del 17/12 a las 10:00 la lista es
+puertos_udp = [5205]: si el puerto está ocupado, medir.py lo intenta hasta
+5 veces, con 30 s entre una y otra; si la prueba se queda detenida, la
+repite una vez a los 30 s.
 Se descartó sp13.wom.cl (Concepción): funciona, pero su RTT es de ~200 ms y
 varía mucho (±17 ms), lo que contamina el jitter.
 Para el análisis:
@@ -313,6 +321,8 @@ Para el análisis:
   - En las sesiones del 14/12 a las 17:00 y del 15/12 a las 10:00 y a las
     17:00, las filas UDP también son errores ("sin salida"): los puertos
     5201 y 5202 estaban detenidos (ver "Puerto 5205 primero").
+  - El 16/12 a las 10:00, la fila UDP de bajada también es error (ver "Solo
+    el puerto 5205").
   - La columna servidor de iperf3.csv distingue los dos servidores; sus
     resultados no se mezclan, porque las rutas son distintas.
 
@@ -372,7 +382,28 @@ RECOMENDACIONES
     01/12/2026 15:31:47-15:33:53 (117-127 s) y una racha de 16:10:22 a
       16:20:35 (83 s, 16 s, 6 s, 4 s, 8 s, 35 s y 5 s): los mismos destinos
       (~1,6 % de pérdida en el bloque 20261201-1400-tarde).
-  En todos los cortes el gateway y los DNS de la red (<DNS-A> mientras
+    (Los cortes del 02 al 15/12 no se anotaron aquí: los detecta el
+      programa de análisis de la tesis, Práctica/analisis/, y están
+      resumidos en el CLAUDE.md del repositorio.)
+    16/12/2026 11:32:21 (33 s): solo <DNS-C> y el SGA.
+    16/12/2026, tarde: CAÍDA DE DOS DNS DE LA RED (no es un corte como los
+      demás). Desde el comienzo del bloque 20261216-1400-tarde (14:00:35),
+      <DNS-B> no respondió al ping hasta las 14:38:56 (~38 min) y
+      <DNS-C> hasta las 16:05:00 (~2 h); pérdida en el bloque: 12,8 % y
+      42,2 %. No se sabe cuándo empezó: la sesión de las 12:00 resolvió bien
+      y entre las 12:00 y las 14:00 no hay monitoreo. Quedaron SIN_RESPUESTA:
+      en la sesión de las 14:00, <DNS-B>, <DNS-C> y el DNS del
+      sistema, y <DNS-D> en 3 consultas; en las de las 15:00 y las 16:00,
+      <DNS-C> (por eso esas sesiones duraron 430, 230 y 230 s, en vez de
+      ~175). Mientras tanto, el gateway, <DNS-D>, el SGA y los destinos
+      externos respondieron normal. Desde el extremo no se puede saber si
+      fallaron los servidores o el camino hacia ellos.
+    16/12/2026 17:00:25-17:27:34: cinco cortes de 28, 5, 31, 28 y 29 s, a la
+      vez <DNS-C>, el SGA, Canvas, 1.1.1.1 y speedtest.masnet.ec (~0,7 % de
+      pérdida en el bloque 20261216-1400-tarde). El iperf3 de las 17:00
+      (17:03-17:06) quedó entre dos cortes y salió bien.
+  En todos los cortes (salvo la caída de DNS del 16/12, que es otro tipo
+  de falla) el gateway y los DNS de la red (<DNS-A> mientras
   respondió, <DNS-B> y, desde el 01/12, <DNS-D>) siguieron
   respondiendo sin pérdidas y el enlace del equipo no se cayó (el 27/11,
   NetworkManager también marcó "sin internet" de 10:55:53 a 10:56:34). La
