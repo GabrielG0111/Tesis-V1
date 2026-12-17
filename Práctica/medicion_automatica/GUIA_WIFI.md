@@ -51,7 +51,7 @@ Verás una lista. Si dice que **faltan herramientas**, copia y pega el comando `
 
 Si dice que tu usuario **no puede capturar todavía**, pega el comando `sudo usermod ...` que te muestra.
 
-Vuelve a ejecutar `preparar` hasta que diga **«Todo listo»**.
+Vuelve a ejecutar `preparar` hasta que diga **«Todo listo»**. `preparar` también deja el UDP igual que en el equipo fijo: servidor de Chile y solo el puerto 5205 (desde el 14/12 los puertos 5201 a 5204 de ese servidor no inician las pruebas). Si cambia algo, guarda una copia en `~/TFG/configuracion.toml.antes-5205` y lo dice en pantalla.
 
 Desde aquí, el script queda en `~/TFG/visita_wifi.sh`.
 
@@ -99,32 +99,42 @@ Descarta un lugar si durante `clasificar` el portátil cambió de punto de acces
 
 ## 7. Hacer una visita
 
-Ve al punto, coloca el portátil en la posición marcada, conecta el cargador y cierra el navegador, Claude Code, AnyDesk y cualquier programa que use internet. Luego, por ejemplo para el punto P2:
+Ve al punto, coloca el portátil en la posición marcada, conecta el cargador y cierra el navegador, Claude Code, AnyDesk y cualquier programa que use internet. Luego usa el comando de ese punto:
 
 ```
-LUGAR="Pasillo de D" bash ~/TFG/visita_wifi.sh visita P2
+LUGAR="Biblioteca" bash ~/TFG/visita_wifi.sh visita P1
+LUGAR="Laboratorio Industrial" bash ~/TFG/visita_wifi.sh visita P2
+LUGAR="Pasillo de D" bash ~/TFG/visita_wifi.sh visita P3
 ```
 
-`LUGAR="..."` guarda el nombre del lugar en los datos de la visita (`sesion.env`). Escríbelo siempre igual para el mismo punto. Si lo omites, la visita queda sin lugar.
+**Desde el 15/12, P2 se mide en el Laboratorio Industrial** (la reserva de P2), porque en la Cafetería el adaptador no se mantiene en 5 GHz y cae a 2,4 GHz.
+
+`LUGAR="..."` guarda el nombre del lugar en los datos de la visita (`sesion.env`). Escríbelo **exactamente** como arriba: el script lo usa para comparar la señal con la del piloto de ese mismo lugar (criterio CV-2). Si lo omites o lo escribes distinto, no puede hacer esa comprobación.
 
 - Te pedirá la contraseña una vez, para desactivar el ahorro de energía del Wi-Fi.
 - Te preguntará si hay incidentes. Escribe algo, por ejemplo «clase de examen al lado», o pulsa Enter.
 - Después mide solo durante **30 minutos**. No muevas ni cierres el portátil: con la tapa cerrada cambian la señal (la antena interna va en el marco de la pantalla) y la temperatura. Sí puedes bloquear la pantalla (tecla Windows + L): la medición sigue.
-- Al final muestra la señal, los reintentos y la ocupación. Si sale en rojo «CV-1» o «CV-3», la visita no vale y hay que repetirla otro día.
+- Al final muestra la señal, la banda, el canal y el MCS, y revisa solo los criterios de validez:
+  - **en verde «Visita válida según CV-1, CV-2 y CV-3»:** listo;
+  - **en rojo «CV-1», «CV-2» o «CV-3»:** la visita no vale. Repítela en el horario de reserva de esa franja (11:15 en la mañana o 17:30 en la tarde) o el día siguiente. «CV-2» sale si la señal está lejos de la del piloto o si el portátil quedó en 2,4 GHz; «CV-3», si cambió de punto de acceso **durante** la sesión;
+  - si dice que el punto de acceso cambió **después** de la sesión, la visita vale: el análisis usa el monitoreo hasta ese cambio.
 
 **Cuándo hacer las visitas:**
 
 - **Franjas:** solo de 07:00 a 12:00 (mañana) o de 14:00 a 19:00 (tarde).
-- **Choque con el equipo fijo:** el script no te deja empezar si su prueba iperf3 chocaría con la del equipo fijo, que la hace de 07:00 a 07:15, de 10:00 a 10:15, de 14:00 a 14:15 y de 17:00 a 17:15. Si te lo dice, espera a la hora que te indica.
-- **Días distintos:** se necesitan **5 visitas en días distintos para cada combinación**, unas 30 en total, entre el 1 y el 19 de diciembre. Lo más cómodo son 2 visitas por día, una de mañana y otra de tarde, cambiando de punto de un día a otro.
+- **Choque con el equipo fijo:** el script no te deja empezar si su prueba iperf3 chocaría con la del equipo fijo, que desde el 02/12 la hace solo de 10:00 a 10:15 y de 17:00 a 17:15. Si te lo dice, espera a la hora que te indica.
+- **Días distintos:** se necesitan **5 visitas válidas en días distintos para cada punto y franja**. Cada punto y franja cuenta una sola visita válida por día. Si al 22/12 alguno queda en 4, se aplica el mínimo de 4 que propone el Capítulo II.
 
-Puedes llevar el control con esta tabla:
+**Calendario hasta el 22/12** (una visita por punto y franja cada día; el orden rota):
 
-| Punto | Mañana (fechas) | Tarde (fechas) |
+| Día | Mañana: 07:30, 08:30 y 10:30 | Tarde: 14:30, 15:30 y 16:30 |
 |---|---|---|
-| P1 | ☐ ☐ ☐ ☐ ☐ | ☐ ☐ ☐ ☐ ☐ |
-| P2 | ☐ ☐ ☐ ☐ ☐ | ☐ ☐ ☐ ☐ ☐ |
-| P3 | ☐ ☐ ☐ ☐ ☐ | ☐ ☐ ☐ ☐ ☐ |
+| Jueves 17/12 | P1, P2, P3; **prueba de control** a las 11:15 (ver la sección 9) | P2, P3, P1 |
+| Viernes 18/12 | P2, P3, P1 | P3, P1, P2 |
+| Lunes 21/12 | P3, P1, P2 | P1, P2, P3 |
+| Martes 22/12 | P1, P2, P3 | P2, P3, P1 |
+
+Reserva para repetir una visita que no valió: 11:15 en la mañana (desde el 18/12) y 17:30 en la tarde. El estado de las visitas está en `Práctica/REGISTRO_VISITAS.md`, que se regenera cada vez que se corre el análisis.
 
 ## 8. Guardar los datos
 
@@ -135,6 +145,39 @@ bash ~/TFG/visita_wifi.sh respaldar /media/$USER/NOMBRE_DE_LA_MEMORIA
 ```
 
 Copia todo a la carpeta `TFG-wifi` de la memoria. Trae la memoria a la computadora de la casa para analizar los datos junto con los del equipo fijo.
+
+## 9. Prueba de control del portátil (una sola vez, el 17/12)
+
+El tutor pidió comprobar cuánto retardo añade el propio portátil (quinta revisión, M1). La prueba tiene dos partes de 15 minutos, con la misma sesión y el mismo monitoreo de una visita. **Hazla dentro de una franja** (el equipo fijo solo monitorea de 07:00 a 12:00 y de 14:00 a 19:00) y fuera de 10:00-10:15 y 17:00-17:15. Lo previsto: el jueves 17/12, a las 11:15 la parte por cable y a las 11:35 la parte por Wi-Fi.
+
+**Parte 1, por cable (11:15).** Necesitas un punto de red libre **en la misma oficina que el equipo fijo** y el permiso de la persona responsable. **Nunca desconectes el cable del equipo fijo.**
+
+1. Conecta el cable de red al portátil y al punto de red libre. Espera a que el icono de red diga «Conectado» (cableado).
+2. Apaga el Wi-Fi, para que todo salga por el cable:
+   ```
+   nmcli radio wifi off
+   ```
+3. Cierra todo (navegador, AnyDesk, Claude Code) y lanza la prueba:
+   ```
+   bash ~/TFG/visita_wifi.sh control cable
+   ```
+   Si el portátil negocia menos de 1000 Mbit/s por cable, el script lo avisa: no pasa nada, la prueba sirve igual para el retardo, que es lo que importa.
+4. Espera 15 minutos sin tocar el portátil. Al final te dice el siguiente paso.
+
+**Parte 2, por Wi-Fi junto a un punto de acceso (11:35).**
+
+1. Desconecta el cable de red y vuelve a encender el Wi-Fi:
+   ```
+   nmcli radio wifi on
+   ```
+2. Conéctate a la red de estudiantes **con el adaptador USB** (como en las visitas) y siéntate a pocos metros de un punto de acceso, a la vista y sin obstáculos.
+3. Lanza la segunda parte:
+   ```
+   bash ~/TFG/visita_wifi.sh control wifi
+   ```
+4. Espera 15 minutos sin mover el portátil. Al final muestra la señal (debería ser muy alta, cerca de −30 dBm).
+
+Los datos quedan en `~/TFG/datos/visitas/<fecha-hora>_CTL-cable` y `_CTL-wifi`, aparte de las visitas, y salen con el respaldo normal (sección 8).
 
 ## Qué queda guardado
 

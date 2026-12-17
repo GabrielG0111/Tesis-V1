@@ -1,0 +1,13 @@
+fecha,hora,punto,franja,valida,motivo,banda,rssi_dbm,mcs,tasa_nominal_mbps,goodput_bajada_mbps,goodput_subida_mbps,rtt_gw_mediana_ms,rtt_gw_media_ms,ipdv_gw_ms,perdida_gw_pct
+2026-12-01,11:13,P1,mañana,si,,5 GHz,-42.0,4,108.0,21.9,31.6,25.9,70.55,947.9,0.36
+2026-12-14,10:10,P3,mañana,si,,5 GHz,-56.0,8,162.0,26.6,34.7,7.88,14.05,296.6,0.0
+2026-12-14,11:12,P2,mañana,no,"CV-2 (asociada en 2,4 GHz; el piloto, en 5 GHz)","2,4 GHz",-46.0,7,72.2,3.8,10.7,41.25,,,1.99
+2026-12-14,14:55,P1,tarde,si,,5 GHz,-38.0,4,108.0,16.6,17.0,15.0,30.41,439.5,0.0
+2026-12-14,15:32,P2,tarde,no,"CV-2 (asociada en 2,4 GHz; el piloto, en 5 GHz)","2,4 GHz",-42.0,7,72.2,12.7,10.3,21.35,,,6.47
+2026-12-15,07:53,P3,mañana,si,,5 GHz,-60.0,9,180.0,23.8,33.7,18.2,23.01,234.7,0.0
+2026-12-15,08:34,P2,mañana,no,"CV-2 (asociada en 2,4 GHz; el piloto, en 5 GHz); CV-3 (cambio de punto de acceso durante la sesión)","2,4 GHz",-44.0,7,72.2,16.8,16.7,21.3,,,10.69
+2026-12-15,09:11,P2,mañana,si,,5 GHz,-50.0,9,180.0,43.8,48.1,9.19,13.79,128.4,0.0
+2026-12-15,11:11,P1,mañana,si,,5 GHz,-40.0,8,162.0,26.4,24.5,7.49,16.7,211.9,0.0
+2026-12-15,14:29,P1,tarde,si,,5 GHz,-38.0,4,81.0,16.1,15.4,15.3,28.04,326.5,0.0
+2026-12-15,15:06,P3,tarde,si,,5 GHz,-64.0,9,162.0,34.8,27.0,12.3,16.99,195.6,0.0
+2026-12-15,15:47,P2,tarde,si,,5 GHz,-62.0,9,180.0,50.4,25.1,10.9,16.99,193.7,0.07

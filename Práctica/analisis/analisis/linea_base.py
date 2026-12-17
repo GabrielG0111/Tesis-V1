@@ -40,15 +40,30 @@ def resumen_destino(mon_valido: pd.DataFrame) -> pd.DataFrame:
 
 
 def perfil_horario(mon_valido: pd.DataFrame) -> pd.DataFrame:
-    m = mon_valido.assign(hora_dia=mon_valido["hora"].dt.tz_convert(ZONA).dt.hour)
+    """RTT mediano y pérdida por hora del día.
+
+    El RTT de cada hora es la mediana, entre días, de la diferencia entre la mediana
+    de esa hora y la del día completo, sumada a la mediana de las medianas diarias.
+    Así, un cambio de nivel entre días (una ruta nueva) no aparece como un patrón
+    horario. La pérdida es la proporción de sondas perdidas en esa hora.
+    """
+    tz = mon_valido["hora"].dt.tz_convert(ZONA)
+    m = mon_valido.assign(hora_dia=tz.dt.hour, dia=tz.dt.date)
+    rec = m.dropna(subset=["rtt_ms"])
+    med_dia = rec.groupby(["destino", "dia"], observed=True)["rtt_ms"].median().rename("med_dia")
+    med_hd = rec.groupby(["destino", "dia", "hora_dia"], observed=True)["rtt_ms"].median().rename("med_hd")
+    desvios = med_hd.reset_index().merge(med_dia.reset_index(), on=["destino", "dia"])
+    desvios["desvio"] = desvios["med_hd"] - desvios["med_dia"]
+    nivel = med_dia.groupby(level="destino", observed=True).median()
     filas = []
     for (destino, hora), grupo in m.groupby(["destino", "hora_dia"], observed=True):
         rtt = grupo["rtt_ms"]
-        rec = rtt.dropna()
+        r = rtt.dropna()
+        d = desvios[(desvios["destino"] == destino) & (desvios["hora_dia"] == hora)]["desvio"]
         filas.append({
             "destino": str(destino), "hora": int(hora),
-            "rtt_mediano": float(rec.median()) if len(rec) else float("nan"),
-            "rtt_p95": float(np.quantile(rec, 0.95)) if len(rec) else float("nan"),
+            "rtt_mediano": float(nivel[destino] + d.median()) if len(d) else float("nan"),
+            "rtt_p95": float(np.quantile(r, 0.95)) if len(r) else float("nan"),
             "perdida_pct": 100 * rtt.isna().mean(),
             "sondas": len(rtt),
         })

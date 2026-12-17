@@ -97,3 +97,57 @@ def test_afectan_red_interna():
     assert cortes.afectan_red_interna(ev2)
     ev3 = pd.DataFrame({"destinos": ["GW, 1.1.1.1"], "alcance": ["incluye GW"]})
     assert cortes.afectan_red_interna(ev3)
+
+
+def test_caida_larga_de_los_dns_de_la_red_tiene_su_propio_alcance():
+    # 16/12: DNS-B y DNS-C sin respuesta durante horas, con el gateway y los externos normales
+    m = pd.concat([serie([N] * 700, destino="DNS-B"), serie([N] * 900, destino="DNS-C"),
+                   serie([1] * 900, destino="GW"), serie([1] * 900, destino="1.1.1.1")])
+    ev = cortes.eventos(m)
+    assert len(ev) == 1
+    assert ev.iloc[0]["alcance"] == "DNS de la red"
+    assert not cortes.afectan_red_interna(ev)
+
+
+def test_corte_durante_una_caida_de_dns_no_se_une_a_ella():
+    sga = [1] * 300 + [N] * 30 + [1] * 570
+    m = pd.concat([serie([N] * 900, destino="DNS-C"), serie([N] * 700, destino="DNS-B"),
+                   serie(sga, destino="SGA-I"), serie(sga, destino="LMS")])
+    ev = cortes.eventos(m).set_index("alcance")
+    assert set(ev.index) == {"DNS de la red", "SGA y externos"}
+    assert ev.loc["SGA y externos", "duracion_s"] == 30
+    assert ev.loc["SGA y externos", "destinos"] == "LMS, SGA-I"
+
+
+def test_1111_tras_el_cambio_de_ruta_cuenta_como_externo():
+    ev = cortes.eventos(serie([1, N, N, N, 1], destino="1.1.1.1-R2"))
+    assert ev.iloc[0]["alcance"] == "solo externos"
+
+
+def test_cambio_de_nivel_de_todo_el_dia_no_son_minutos_atipicos():
+    # una ruta nueva sube el RTT 2 ms durante todo el día: es un cambio de nivel, no una degradación;
+    # un pico de un minuto en ese mismo día sí es atípico
+    rng = np.random.default_rng(3)
+    partes = []
+    for dia, base in (("2026-12-02", 10), ("2026-12-03", 10), ("2026-12-07", 10), ("2026-12-08", 12)):
+        rtts = base + rng.normal(0, 0.3, 3600)
+        if dia == "2026-12-08":
+            rtts[1200:1260] = 60.0     # el minuto 10:20 de ese día
+        partes.append(serie(list(rtts), f"{dia}T10:00:00-05:00", destino="IPERF"))
+    at = cortes.minutos_atipicos(pd.concat(partes))
+    assert list(at["minuto"]) == [pd.Timestamp("2026-12-08T10:20:00-05:00")]
+
+
+def test_episodios_agrupan_cortes_cercanos_del_mismo_alcance():
+    t = lambda h: pd.Timestamp(f"2026-12-14T{h}-05:00")
+    ev = pd.DataFrame({
+        "inicio": [t("09:34:33"), t("09:46:59"), t("10:44:24"), t("11:32:21"), t("14:00:35")],
+        "fin": [t("09:34:59"), t("09:48:21"), t("10:44:42"), t("11:32:53"), t("16:04:59")],
+        "duracion_s": [27.0, 83.0, 19.0, 33.0, 7465.0],
+        "destinos": ["1.1.1.1, LMS", "1.1.1.1, IPERF", "1.1.1.1, LMS", "DNS-C, SGA-I", "DNS-B, DNS-C"],
+        "alcance": ["SGA y externos"] * 3 + ["segmento SGA", "DNS de la red"]})
+    ep = cortes.episodios(ev)
+    assert list(ep["cortes"]) == [2, 1, 1, 1]          # 09:34 y 09:46 se unen; 10:44 queda a más de 30 min
+    assert ep.iloc[0]["duracion_total_s"] == 110 and ep.iloc[0]["duracion_max_s"] == 83
+    assert ep.iloc[0]["destinos"] == "1.1.1.1, IPERF, LMS"
+    assert ep.iloc[0]["fin"] == t("09:48:21")

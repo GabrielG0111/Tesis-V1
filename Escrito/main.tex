@@ -25,6 +25,7 @@
 % (Century Gothic no incluye estos símbolos: se toman de DejaVu Sans,
 % distribuida con TeX Live; requiere XeLaTeX)
 \usepackage{tabularx}
+\usepackage{xltabular}   % tablas generadas que se parten entre páginas (visitas, cortes)
 \newfontfamily\UTISimbolos{DejaVuSans.ttf}
 \newcommand{\Cumple}{{\UTISimbolos ●}}
 \newcommand{\Parcial}{{\UTISimbolos ◐}}
@@ -68,6 +69,8 @@
 % Géneros permitidos: masculino | femenino
 % \UTIDatosAutores solicita por cada autor: nombre, género, cédula,
 % dirección, correo electrónico y teléfono.
+% Hasta la versión final, los datos personales van como marcadores entre corchetes
+% (quinta revisión del tutor, B1); el correo debe ser el institucional.
 % Título en inglés utilizado en la página de Abstract:
 \UTIDatosTituloIngles{End-to-End Performance Characterization of the Data Network of a Higher Education Institution through Active Measurement with iperf3 and mtr (ITU-T Y.1540 and RFC 6349) and Passive TCP/IP Protocol Analysis with Wire\-shark and tcpdump}
 % Lectores: nombre y género de cada lector/a.
@@ -121,8 +124,8 @@
 {Trabajo de Integración Curricular previo a \UTIFraseTituloPortada} % Título según el género de los autores
 % Un autor:
 {\UTIDatosAutores
-  {Josué Gabriel Godoy Apolo}{masculino}{1750777052}
-  {Pichincha, Quito, Kennedy, La Luz}{josuegabrielgodoy2003@gmail.com}{0984297683}}
+  {Josué Gabriel Godoy Apolo}{masculino}{[cédula]}
+  {[provincia, ciudad, parroquia, barrio]}{[correo institucional]}{[teléfono]}}
 % Dos autores:
 %{\UTIDatosAutores
   %{Nombres Apellidos}{femenino}{0000000000}

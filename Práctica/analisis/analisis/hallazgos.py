@@ -30,19 +30,36 @@ def bloque_de(t: pd.Timestamp) -> str:
     return t.strftime("%Y%m%d") + ("-0700-mañana" if t.hour < 13 else "-1400-tarde")
 
 
+EXTERNOS = ["1.1.1.1", "1.1.1.1-R2", "IPERF", "LMS"]
+
+
+def contexto_youtube(web: pd.DataFrame) -> dict:
+    """Intentos hacia YouTube y cuántos no superaron la verificación TLS.
+
+    No entra en la matriz: al abrir el sitio con un navegador desde el acceso
+    cableado aparece una página de bloqueo, así que es una política de filtrado
+    de contenidos de la institución y no una condición del desempeño.
+    """
+    yt = web[web["url"].str.contains("youtube", na=False)]
+    return {"intentos": len(yt), "fallidos": int((yt["verificacion_tls"] != 0).sum())}
+
+
 def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd.DataFrame,
-                     web: pd.DataFrame) -> pd.DataFrame:
-    """Hallazgos preliminares con su probabilidad medida, impacto (escala del Capítulo II) y criticidad."""
+                     visitas: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Hallazgos preliminares con su probabilidad medida, impacto (escala del Capítulo II) y criticidad.
+
+    `visitas`: una fila por visita Wi-Fi válida, con el veredicto de la IPDV hacia
+    la puerta de enlace (columna `ipdv`).
+    """
     bloques = sorted(por_bloque["bloque_id"].unique())
     n_bloques = len(bloques)
-    externos = por_bloque[por_bloque["destino"].isin(["1.1.1.1", "IPERF", "LMS"])]
+    externos = por_bloque[por_bloque["destino"].isin(EXTERNOS)]
     sga = por_bloque[por_bloque["destino"] == "SGA-I"].set_index("bloque_id")["rtt_mediano"]
     dnsb = por_bloque[por_bloque["destino"] == "DNS-B"].set_index("bloque_id")["rtt_mediano"]
     comunes = sga.index.intersection(dnsb.index)
     eventos_sga = eventos[eventos["alcance"] == "SGA y externos"]
     bloques_con_corte = {bloque_de(t) for t in eventos_sga["inicio"]} & set(bloques)
     tcp = iperf3[(iperf3["protocolo"] == "TCP") & (iperf3["error"] == "")].dropna(subset=["goodput_mbps"])
-    yt = web[web["url"].str.contains("youtube", na=False)]
 
     def fila(codigo, hallazgo, evidencia, p, impacto, recomendacion):
         prob = clase_probabilidad(p)
@@ -54,8 +71,7 @@ def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd
     p2 = (float(externos.groupby("bloque_id")["iplr"].apply(lambda v: bool((v == "No cumple").any())).mean())
           if len(externos) else 0.0)
     p3 = float((sga[comunes] > 5 * dnsb[comunes]).mean()) if len(comunes) else 0.0
-    p4 = float((yt["verificacion_tls"] != 0).mean()) if len(yt) else 0.0
-    p5 = float((tcp["goodput_mbps"] < 0.2 * ACCESO_MBPS).mean()) if len(tcp) else 0.0
+    p4 = float((tcp["goodput_mbps"] < 0.2 * ACCESO_MBPS).mean()) if len(tcp) else 0.0
     filas = [
         fila("H1", "Cortes de conectividad más allá de la puerta de enlace",
              f"{len(eventos_sga)} cortes simultáneos hacia el segmento del SGA y los destinos externos, "
@@ -67,14 +83,18 @@ def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd
         fila("H3", "Segmento del SGA con más retardo que el resto de la red interna",
              "franjas en que el RTT mediano de SGA-I supera cinco veces el de DNS-B", p3, "Muy bajo",
              "Revisar la ruta hacia el segmento del SGA"),
-        fila("H4", "La verificación del certificado TLS de YouTube falla por el acceso cableado",
-             f"{int((yt['verificacion_tls'] != 0).sum())} de {len(yt)} intentos sin conexión establecida",
-             p4, "Muy alto",
-             "Revisar por qué el certificado que reciben los clientes del acceso cableado no supera la verificación"),
-        fila("H5", "\\textit{Goodput} sostenido muy por debajo del acceso de 1 Gbit/s",
-             "pruebas TCP con \\textit{goodput} inferior al 20~\\% de la velocidad negociada", p5, "Bajo",
+        fila("H4", "\\textit{Goodput} sostenido muy por debajo del acceso de 1 Gbit/s",
+             "pruebas TCP con \\textit{goodput} inferior al 20~\\% de la velocidad negociada", p4, "Bajo",
              "Confirmar el ancho de banda contratado y si existe un limitador por equipo"),
     ]
+    if visitas is not None and len(visitas):
+        no_cumple = int((visitas["ipdv"] == "No cumple").sum())
+        filas.append(fila(
+            "H5", "Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms",
+            f"{no_cumple} de {len(visitas)} visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo",
+            no_cumple / len(visitas), "Alto",
+            "Si la prueba de control descarta el portátil, revisar la carga y la configuración de radio de los "
+            "puntos de acceso de los espacios medidos"))
     orden = {n: i for i, n in enumerate(reversed(NIVELES))}
     m = pd.DataFrame(filas)
     return m.sort_values("criticidad", key=lambda s: s.map(orden), kind="stable").reset_index(drop=True)

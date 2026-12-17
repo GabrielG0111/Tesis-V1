@@ -1,44 +1,49 @@
-\begin{table}[htbp]
-  \centering
-  \caption{Cortes de conectividad en la campaña del componente A, hasta el 11 de diciembre de 2026 (parcial).}
-  \label{tab:campana_cortes}
+\begingroup
   \footnotesize
   \renewcommand{\arraystretch}{1.25}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{|c|c|>{\raggedright\arraybackslash}X|c|}
+  \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{0.16\textwidth}|c|>{\centering\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.14\textwidth}|}
+    \caption{Cortes de conectividad en la campaña del componente A, hasta el 16 de diciembre de 2026 (parcial).}
+    \label{tab:campana_cortes} \\
     \hline
-    \textbf{Inicio} & \textbf{Duración} & \textbf{Destinos sin respuesta} & \textbf{Alcance} \\
+    \textbf{Inicio} & \textbf{Cortes} & \textbf{Duración} & \textbf{Destinos sin respuesta} & \textbf{Alcance} \\
     \hline
-    01/12 15:31:47 & 127~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \endfirsthead
+    \multicolumn{5}{l}{\textit{(continuación)}} \\
     \hline
-    01/12 16:10:22 & 83~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \textbf{Inicio} & \textbf{Cortes} & \textbf{Duración} & \textbf{Destinos sin respuesta} & \textbf{Alcance} \\
     \hline
-    01/12 16:12:09 & 16~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \endhead
+    01/12 15:31 & 1 & 127~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    01/12 16:13:05 & 6~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    01/12 16:10 a 16:20 & 7 & 157~s (máx. 83) & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    01/12 16:17:11 & 4~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    03/12 11:37 a 11:44 & 2 & 19~s (máx. 10) & LMS & solo externos \\
     \hline
-    01/12 16:19:13 & 8~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    10/12 14:15 & 1 & 74~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    01/12 16:19:35 & 35~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    10/12 16:01 a 16:02 & 2 & 31~s (máx. 28) & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    01/12 16:20:31 & 5~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    11/12 10:08 & 1 & 132~s & DNS-C & segmento SGA \\
     \hline
-    03/12 11:37:13 & 10~s & LMS & solo externos \\
+    11/12 14:28 & 1 & 45~s & LMS & solo externos \\
     \hline
-    10/12 14:15:31 & 74~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    14/12 09:34 a 09:52 & 5 & 139~s (máx. 83) & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    10/12 16:01:41 & 28~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    14/12 10:44 a 10:47 & 2 & 117~s (máx. 98) & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    10/12 16:02:16 & 3~s & 1.1.1.1, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    15/12 18:41 & 1 & 38~s & 1.1.1.1-R2, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
-    11/12 10:08:47 & 132~s & DNS-C & segmento SGA \\
+    16/12 11:32 & 1 & 33~s & DNS-C, SGA-I & segmento SGA \\
     \hline
-  \end{tabularx}
-  \vspace{2pt}
+    16/12 14:00 & 1 & 7466~s & DNS-B, DNS-C & DNS de la red \\
+    \hline
+    16/12 17:00 a 17:28 & 5 & 123~s (máx. 31) & 1.1.1.1-R2, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+  \end{xltabular}
+  \vspace{-\baselineskip}
   \raggedright
   \elaboradopor{Josué Gabriel Godoy Apolo}
-  \fuente{Elaboración propia con los datos de la campaña, del 1 al 11 de diciembre de 2026}
-  \noindent\textit{Nota:} un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos separadas por 2~s o menos forman un mismo corte. Se muestran los de 10~s o más y todos los que afectan a la vez al segmento del SGA y a los destinos externos. En ninguno dejaron de responder la puerta de enlace ni los DNS de la red.
-\end{table}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 16 de diciembre de 2026}
+  \noindent\textit{Nota:} un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos separadas por 2~s o menos forman un mismo corte. Cada fila agrupa los cortes del mismo alcance separados por 30~min o menos; la duración es la suma de sus cortes. Se muestran los grupos con algún corte de 10~s o más y todos los que afectan a la vez al segmento del SGA y a los destinos externos. En ninguno dejaron de responder la puerta de enlace ni los DNS de la red. «DNS de la red»: caída de esos servidores de más de 10~min, con la puerta de enlace, el SGA y los destinos externos normales; se informa aparte.\par
+\endgroup

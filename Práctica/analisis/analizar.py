@@ -28,10 +28,12 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 NOMBRES = {
     "GW": "Puerta de enlace (GW)", "DNS-B": "DNS-B", "DNS-D": "DNS-D",
     "DNS-C": "DNS-C (segmento del SGA)", "SGA-I": "SGA-I (segmento del SGA)",
-    "1.1.1.1": "Resolutor 1.1.1.1", "IPERF": "Servidor iperf3 público", "LMS": "Plataforma de aprendizaje (LMS)",
+    "1.1.1.1": "Resolutor 1.1.1.1, hasta el 14/12", "1.1.1.1-R2": "Resolutor 1.1.1.1, desde el 15/12 (otra ruta)",
+    "IPERF": "Servidor iperf3 público", "LMS": "Plataforma de aprendizaje (LMS)",
 }
 INTERNOS = ["GW", "DNS-B", "DNS-D", "DNS-C", "SGA-I"]
-EXTERNOS = ["1.1.1.1", "IPERF", "LMS"]
+EXTERNOS = ["1.1.1.1", "1.1.1.1-R2", "IPERF", "LMS"]
+LUGAR_CORTO = {"Laboratorio Industrial": "Laboratorio", "Pasillo de D": "Pasillo D"}
 PERFIL = {"SGA-I": "sga", "1.1.1.1": "cf", "IPERF": "iperf", "LMS": "lms"}
 FUENTE_CAMPANA = "Elaboración propia con los datos de la campaña, del 1 al {corte}"
 
@@ -84,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--datos", type=Path, default=Path.home() / "TFG-mediciones/datos")
     ap.add_argument("--wifi", type=Path, default=Path.home() / "TFG-wifi-laptop/datos")
     ap.add_argument("--codigos", type=Path, default=Path.home() / "TFG-mediciones/codigos.toml")
-    ap.add_argument("--hasta", default="2026-12-11T12:30:00-05:00")
+    ap.add_argument("--hasta", default="2026-12-16T19:30:00-05:00")
     ap.add_argument("--salida", type=Path, default=AQUI / "../../Escrito/Capítulos/resultados")
     args = ap.parse_args(argv)
 
@@ -98,13 +100,13 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- Carga y exclusiones -------------------------------------------------
     codigos = cargar.cargar_codigos(args.codigos)
-    mon_cable = cargar.cargar_monitoreo(args.datos, codigos, DESDE)
+    mon_cable = cargar.separar_cambio_ruta(cargar.cargar_monitoreo(args.datos, codigos, DESDE))
     mon_cable = mon_cable[(mon_cable["hora"] >= DESDE) & (mon_cable["hora"] <= hasta)]
     ip_cable = cargar.cargar_iperf3(args.datos)
     ip_wifi = cargar.cargar_iperf3(args.wifi)
     ip_todos = pd.concat([ip_cable, ip_wifi], ignore_index=True)
     valido, excluidas = cargar.aplicar_exclusiones(mon_cable, ip_todos, DESDE, hasta)
-    mon_wifi = cargar.cargar_monitoreo(args.wifi, codigos, DESDE)
+    mon_wifi = cargar.separar_cambio_ruta(cargar.cargar_monitoreo(args.wifi, codigos, DESDE))
     valido_wifi, _ = cargar.aplicar_exclusiones(mon_wifi, ip_todos, DESDE, hasta)
     sesiones = cargar.cargar_sesiones(args.datos)
     web = cargar.cargar_web(args.datos)
@@ -134,6 +136,27 @@ def main(argv: list[str] | None = None) -> int:
         "cuentan como monitoreo válido ni como pérdida de la red.",
         alineacion="|c|c|c|c|")
 
+    cob_dia = validez.cobertura_dia_franja(mon_cable, excluidas, DESDE, hasta)
+    filas = []
+    for dia in validez.DIAS_SEMANA:
+        m, t = cob_dia.loc[(dia, "mañana")], cob_dia.loc[(dia, "tarde")]
+        filas.append([dia.capitalize(), str(int(m.dias)),
+                      f"{num(m.horas_validas, 1)} de {num(m.horas_programadas, 1)} ({num(m.pct, 0)}~\\%)",
+                      f"{num(t.horas_validas, 1)} de {num(t.horas_programadas, 1)} ({num(t.pct, 0)}~\\%)"])
+    tot_m, tot_t = cob_dia.xs("mañana", level="franja").sum(), cob_dia.xs("tarde", level="franja").sum()
+    filas.append(["\\textbf{Total}", f"\\textbf{{{int(tot_m.dias)}}}",
+                  f"\\textbf{{{num(tot_m.horas_validas, 1)} de {num(tot_m.horas_programadas, 1)} "
+                  f"({num(100 * tot_m.horas_validas / tot_m.horas_programadas, 0)}~\\%)}}",
+                  f"\\textbf{{{num(tot_t.horas_validas, 1)} de {num(tot_t.horas_programadas, 1)} "
+                  f"({num(100 * tot_t.horas_validas / tot_t.horas_programadas, 0)}~\\%)}}"])
+    t_cob_dia = tabla_latex(
+        pd.DataFrame(filas), ["Día", "Días hábiles", "Mañana, 07:00 a 12:00 (h)", "Tarde, 14:00 a 19:00 (h)"],
+        f"Cobertura del monitoreo del componente A por día de la semana y franja, hasta el {corte_txt} (parcial).",
+        "tab:campana_cobertura", fuente,
+        "horas de monitoreo válido de las programadas. Las horas sin datos se deben al equipo apagado del 3 al "
+        "10 de diciembre y a los cortes de luz; ninguna se imputa.",
+        alineacion="|l|c|c|c|")
+
     # --- Línea base y Y.1541 -------------------------------------------------
     resumen = linea_base.resumen_destino(valido)
     contraste = y1541.contraste(resumen)
@@ -150,7 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         "monitoreo continuo por el acceso cableado, sin las sondas a $\\pm5$~s de una prueba iperf3 (criterio "
         "CV-8). IPDV, percentil 99,9 del RTT menos el mínimo (Ecuación~\\ref{eq:ipdv}); IPLR sup., límite "
         "superior de Clopper-Pearson al 95~\\% de la pérdida. DNS-D reemplaza a DNS-A desde el 1 de diciembre "
-        "a las 14:00; DNS-A, que dejó de responder el 30 de noviembre, no se incluye.",
+        "a las 14:00; DNS-A, que dejó de responder el 30 de noviembre, no se incluye. Desde el 15 de diciembre, "
+        "la ruta hacia 1.1.1.1 tiene tres saltos más y unos 63~ms más de RTT, así que su serie se divide.",
         alineacion=columnas(7, 0.21))
 
     franjas_iplr = por_bloque.groupby("destino")["iplr"].agg(lambda v: f"{(v == 'Cumple').sum()} de {len(v)}")
@@ -185,40 +209,108 @@ def main(argv: list[str] | None = None) -> int:
     # --- Cortes y anomalías --------------------------------------------------
     ev = cortes.eventos(valido)
     atipicos = cortes.minutos_atipicos(valido)
-    ev_tabla = ev[(ev["duracion_s"] >= 10) | ev["alcance"].isin(["SGA y externos", "incluye GW"])]
+    caidas_dns = ev[ev["alcance"] == "DNS de la red"]
+    ep_cortes = cortes.episodios(ev)
+    ep_tabla = ep_cortes[(ep_cortes["duracion_max_s"] >= 10) | ep_cortes["alcance"].isin(["SGA y externos", "incluye GW", "DNS de la red"])]
+
+    def hora_ep(r):
+        ini = r.inicio.strftime("%d/%m %H:%M")
+        return ini if r.cortes == 1 else f"{ini} a {r.fin.strftime('%H:%M')}"
+
+    def dur_ep(r):
+        if r.cortes == 1:
+            return f"{num(r.duracion_total_s, 0)}~s"
+        return f"{num(r.duracion_total_s, 0)}~s (máx. {num(r.duracion_max_s, 0)})"
+
     t_cortes = tabla_latex(
-        pd.DataFrame([[r.inicio.strftime("%d/%m %H:%M:%S"), f"{num(r.duracion_s, 0)}~s", r.destinos, r.alcance]
-                      for r in ev_tabla.itertuples()]),
-        ["Inicio", "Duración", "Destinos sin respuesta", "Alcance"],
+        pd.DataFrame([[hora_ep(r), str(r.cortes), dur_ep(r), r.destinos, r.alcance] for r in ep_tabla.itertuples()]),
+        ["Inicio", "Cortes", "Duración", "Destinos sin respuesta", "Alcance"],
         f"Cortes de conectividad en la campaña del componente A, hasta el {corte_txt} (parcial).",
         "tab:campana_cortes", fuente,
         "un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos "
-        "separadas por 2~s o menos forman un mismo corte. Se muestran los de 10~s o más y todos los que afectan a "
-        "la vez al segmento del SGA y a los destinos externos. "
+        "separadas por 2~s o menos forman un mismo corte. Cada fila agrupa los cortes del mismo alcance separados "
+        "por 30~min o menos; la duración es la suma de sus cortes. Se muestran los grupos con algún corte de 10~s "
+        "o más y todos los que afectan a la vez al segmento del SGA y a los destinos externos. "
         + ("Al menos un corte incluyó la puerta de enlace o los DNS de la red." if cortes.afectan_red_interna(ev)
-           else "En ninguno dejaron de responder la puerta de enlace ni los DNS de la red."),
-        alineacion="|c|c|>{\\raggedright\\arraybackslash}X|c|")
+           else "En ninguno dejaron de responder la puerta de enlace ni los DNS de la red.")
+        + (" «DNS de la red»: caída de esos servidores de más de 10~min, con la puerta de enlace, el SGA y los "
+           "destinos externos normales; se informa aparte." if len(caidas_dns) else ""),
+        alineacion="|>{\\raggedright\\arraybackslash}p{0.16\\textwidth}|c|>{\\centering\\arraybackslash}p{0.13\\textwidth}|"
+                   ">{\\raggedright\\arraybackslash}X|>{\\raggedright\\arraybackslash}p{0.14\\textwidth}|", largo=True)
 
-    # --- Primera visita Wi-Fi ------------------------------------------------
+    # --- Visitas Wi-Fi (componente B) ----------------------------------------
     res_vis = visitas.resumen_visitas(args.wifi, valido_wifi)
-    comp = visitas.comparar_con_cable(res_vis.iloc[0], valido, valido_wifi) if len(res_vis) else pd.DataFrame()
+    res_vis = res_vis[res_vis["inicio"] <= hasta].reset_index(drop=True)
+    validas = res_vis[res_vis["valida"]] if len(res_vis) else res_vis
+    cob_vis = visitas.cobertura(res_vis)
+    y_vis = visitas.contraste_visitas(res_vis, valido_wifi) if len(res_vis) else pd.DataFrame(columns=["visita", "ipdv"])
+    comp = visitas.comparar_visitas_con_cable(res_vis, valido, valido_wifi) if len(res_vis) else pd.DataFrame()
+    y_idx = y_vis.set_index("visita")
+
+    def motivo_corto(r):
+        if r.valida:
+            return "Sí"
+        partes = []
+        codigos = [c for c in ("CV-1", "CV-2", "CV-3") if c in r.motivo]
+        return "No: " + ", ".join(codigos)
+
+    filas = []
+    for r in res_vis.itertuples():
+        ipdv = num(y_idx.loc[r.visita, "ipdv_ms"], 0) if r.visita in y_idx.index else "--"
+        filas.append([r.inicio.strftime("%d/%m %H:%M"), f"{r.punto} {LUGAR_CORTO.get(r.lugar, r.lugar)}",
+                      f"{r.banda.replace(' GHz', '')} ({r.canal})", num(r.rssi, 0).replace("-", "$-$"), str(r.mcs),
+                      f"{num(r.goodput_bajada, 1)} / {num(r.goodput_subida, 1)}", num(r.rtt_gw_mediano, 1), ipdv,
+                      num(r.perdida_gw_pct, 2), motivo_corto(r)])
+    t_visitas = tabla_latex(
+        pd.DataFrame(filas),
+        ["Inicio", "Punto", "GHz (canal)", "RSSI (dBm)", "MCS", "\\textit{Goodput} (Mbit/s)", "RTT GW (ms)",
+         "IPDV GW (ms)", "Pérd. GW (\\%)", "Válida"],
+        f"Visitas Wi-Fi del componente B, hasta el {corte_txt}.", "tab:visitas",
+        "Elaboración propia con los datos de las visitas del portátil",
+        "\\textit{goodput} TCP de bajada / subida hacia el servidor público; RTT GW, mediana hacia la puerta de "
+        "enlace de la red Wi-Fi; IPDV, solo en las visitas válidas. Si el punto de acceso cambia después de la "
+        "sesión, el monitoreo se corta en el cambio. Validez según los criterios CV-1 a CV-3 de la "
+        "Tabla~\\ref{tab:criterios_validez}; en CV-2, la RSSI y la banda se comparan con las del piloto B.",
+        alineacion="|>{\\raggedright\\arraybackslash}p{0.085\\textwidth}|>{\\raggedright\\arraybackslash}X|"
+                   + "".join(f">{{\\centering\\arraybackslash}}p{{{w}\\textwidth}}|"
+                             for w in (0.065, 0.05, 0.035, 0.10, 0.05, 0.05, 0.05))
+                   + ">{\\raggedright\\arraybackslash}p{0.085\\textwidth}|",
+        tamano="scriptsize", largo=True)
+
+    lugares_punto = res_vis[res_vis["valida"]].groupby("punto")["lugar"].agg(lambda v: ", ".join(sorted(set(v))))
+    filas = []
+    for punto in visitas.PUNTOS:
+        m, t = cob_vis.loc[(punto, "mañana")], cob_vis.loc[(punto, "tarde")]
+        filas.append([f"{punto} ({lugares_punto.get(punto, '--')})",
+                      f"{int(m.validas)} de {int(m.realizadas)}", f"{int(t.validas)} de {int(t.realizadas)}",
+                      str(int(m.faltan + t.faltan))])
+    t_cob_vis = tabla_latex(
+        pd.DataFrame(filas), ["Punto (lugar de las visitas válidas)", "Mañana (válidas de realizadas)",
+                              "Tarde (válidas de realizadas)", "Faltan para 5 por franja"],
+        f"Visitas válidas por punto y franja frente al diseño de cinco por estrato, hasta el {corte_txt}.",
+        "tab:cobertura_visitas", "Elaboración propia con los datos de las visitas del portátil",
+        "mañana, inicio antes de las 13:00. Cada estrato necesita cinco visitas válidas en días distintos "
+        "(Sección~\\ref{sec:diseno_muestral}).",
+        alineacion="|>{\\raggedright\\arraybackslash}X|c|c|c|")
+
     nombres_vis = {**NOMBRES, "GW": "Puerta de enlace de cada red"}
     t_vis = tabla_latex(
-        pd.DataFrame([[nombres_vis[r.destino], num(r.rtt_wifi, 1), num(r.rtt_cable, 2), num(r.aporte_wifi, 1),
+        pd.DataFrame([[nombres_vis[r.destino], str(int(r.visitas)), num(r.rtt_wifi, 1), num(r.rtt_cable, 2),
+                       f"{num(r.aporte_mediano, 1)} ({num(r.aporte_min, 1)} a {num(r.aporte_max, 1)})",
                        num(r.perdida_wifi, 2), num(r.perdida_cable, 2)] for r in comp.itertuples()]),
-        ["Destino", "RTT Wi-Fi (ms)", "RTT cable (ms)", "Aporte del Wi-Fi (ms)", "Pérdida Wi-Fi (\\%)",
+        ["Destino", "Visitas", "RTT Wi-Fi (ms)", "RTT cable (ms)", "Aporte del Wi-Fi (ms)", "Pérdida Wi-Fi (\\%)",
          "Pérdida cable (\\%)"],
-        "RTT mediano y pérdida de la primera visita (P1) frente al acceso cableado en la misma ventana.",
-        "tab:primera_visita",
-        "Elaboración propia con los datos de la visita del 1 de diciembre de 2026, de 11:13 a 11:43",
-        "monitoreo continuo de ambos equipos, sin las sondas a $\\pm5$~s de una prueba iperf3. Aporte del "
-        "Wi-Fi: diferencia entre las medianas (Sección~\\ref{sec:procesamiento}). Una sola visita: cifras de "
-        "referencia, no de línea base.",
-        alineacion=columnas(6, 0.25))
+        f"Aporte del tramo Wi-Fi al RTT en las visitas válidas, hasta el {corte_txt}.",
+        "tab:wifi_vs_cable", "Elaboración propia con los datos de las visitas y del equipo fijo en las mismas ventanas",
+        "por cada visita, RTT mediano por Wi-Fi y por cable en la misma ventana, sin las sondas a $\\pm5$~s de una "
+        "prueba iperf3; la tabla da la mediana entre visitas y, para el aporte del Wi-Fi (diferencia entre las "
+        "medianas, Sección~\\ref{sec:procesamiento}), también el mínimo y el máximo.",
+        alineacion=columnas(7, 0.25))
 
     # --- Matriz de hallazgos -------------------------------------------------
     ip_publico = ip_campana[ip_campana["servidor"].astype(str).str.contains("masnet")]
-    matriz = hallazgos.matriz_hallazgos(por_bloque, ev, ip_publico, web)
+    matriz = hallazgos.matriz_hallazgos(por_bloque, ev, ip_publico, y_vis)
+    yt = hallazgos.contexto_youtube(web)
     t_h = tabla_latex(
         pd.DataFrame([[r.codigo, f"{r.hallazgo}.\\newline\\textit{{Evidencia: {r.evidencia}.}}",
                        f"{num(r.probabilidad_pct, 0)}~\\%\\newline({r.probabilidad.lower()})",
@@ -229,7 +321,8 @@ def main(argv: list[str] | None = None) -> int:
         "adaptada de NIST SP 800-30 \\cite{nist80030}",
         "probabilidad medida como proporción de franjas, intentos o pruebas en que aparece la condición; impacto "
         "según la escala de cinco niveles del Capítulo~\\ref{chap:metodologia}; criticidad según la "
-        "Figura~\\ref{fig:matriz_riesgo}. Preliminar: se recalcula al cerrar la campaña.",
+        "Figura~\\ref{fig:matriz_riesgo}. H5 es preliminar hasta la prueba de control del portátil. "
+        "Preliminar: se recalcula al cerrar la campaña.",
         alineacion="|c|>{\\raggedright\\arraybackslash}X|>{\\centering\\arraybackslash}p{0.15\\textwidth}|"
                    ">{\\centering\\arraybackslash}p{0.10\\textwidth}|>{\\centering\\arraybackslash}p{0.13\\textwidth}|"
                    ">{\\raggedright\\arraybackslash}X|",
@@ -249,7 +342,6 @@ def main(argv: list[str] | None = None) -> int:
     sga_ev = ev[ev["alcance"] == "SGA y externos"]
     franjas_corte = {hallazgos.bloque_de(t) for t in sga_ev["inicio"]}
     gpi = goodput.set_index(["modo", "sentido"])
-    vis = res_vis.iloc[0] if len(res_vis) else None
     pico = atipicos.assign(dia=atipicos["minuto"].dt.strftime("%d/%m")).groupby("dia").size()
     cifras = {
         "FechaCorte": corte_txt, "FechaCorteCorta": hasta.strftime("%d/%m/%Y"),
@@ -275,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
         "CortesSGATotalDur": num(sga_ev["duracion_s"].sum(), 0) if len(sga_ev) else "0",
         "CortesSoloExternos": str(int((ev["alcance"] == "solo externos").sum())),
         "CortesSegmentoSGA": str(int((ev["alcance"] == "segmento SGA").sum())),
+        "EpisodiosSGA": str(int((ep_cortes["alcance"] == "SGA y externos").sum())),
         "MinutosAtipicos": str(len(atipicos)),
         "MinutosAtipicosDiaPico": pico.idxmax() if len(pico) else "--",
         "MinutosAtipicosPicoN": str(int(pico.max())) if len(pico) else "0",
@@ -293,37 +386,82 @@ def main(argv: list[str] | None = None) -> int:
             "EpisodioRTTcf": num(ep["rtt_cf"], 1), "EpisodioRTTcfRef": num(ep["rtt_cf_ref"], 1),
             "EpisodioPerdidaExt": num(ep["perdida_ext"], 1), "EpisodioPerdidaInt": num(ep["perdida_int"], 2),
         })
-    if vis is not None:
-        gw = comp.set_index("destino").loc["GW"]
+    if len(res_vis):
+        gw = comp.set_index("destino").loc["GW"] if len(comp) else None
+        no_cumple = int((y_vis["ipdv"] == "No cumple").sum())
+        cafe = res_vis[res_vis["motivo"].str.contains("2,4 GHz")]
         cifras.update({
-            "VisitaLugar": str(vis["lugar"]), "VisitaDuracion": num(vis["duracion_min"], 0),
-            "VisitaRSSI": num(vis["rssi"], 0).replace("-", "$-$"), "VisitaCanal": str(vis["canal"]),
-            "VisitaAncho": str(vis["ancho"]), "VisitaMCS": str(vis["mcs"]), "VisitaTasa": num(vis["tasa_nominal"], 0),
-            "VisitaGoodputBajada": num(vis["goodput_bajada"], 1), "VisitaGoodputSubida": num(vis["goodput_subida"], 1),
-            "VisitaPaquetes": entero(vis["tx_paquetes"]), "VisitaReintentos": str(vis["tx_reintentos"]),
-            "VisitaRTTgw": num(gw["rtt_wifi"], 1), "VisitaRTTgwCable": num(gw["rtt_cable"], 2),
-            "VisitaRTTgwPnn": num(vis["rtt_gw_p99"], 0), "VisitaPerdidaGW": num(vis["perdida_gw_pct"], 2),
-            "VisitaAporteMin": num(comp["aporte_wifi"].min(), 0), "VisitaAporteMax": num(comp["aporte_wifi"].max(), 0),
+            "VisitasRealizadas": str(len(res_vis)), "VisitasValidas": str(len(validas)),
+            "VisitasInvalidas": str(len(res_vis) - len(validas)),
+            "VisitasDias": str(res_vis["inicio"].dt.date.nunique()),
+            "VisitasFaltan": str(int(cob_vis["faltan"].sum())),
+            "VisitasBandaDos": str(len(cafe)),
+            "VisitasCVtres": str(int(res_vis["cambio_en_sesion"].sum())),
+            "VisitasCambioFuera": str(int((validas["cambio_ap"].notna() & ~validas["cambio_en_sesion"]).sum())),
+            "VisitasPaquetes": entero(int(res_vis["tx_paquetes"].sum())),
+            "VisitasReintentos": str(int(res_vis["tx_reintentos"].sum())),
+            "VisitasRSSIMin": num(validas["rssi"].min(), 0).replace("-", "$-$"),
+            "VisitasRSSIMax": num(validas["rssi"].max(), 0).replace("-", "$-$"),
+            "VisitasGoodputBajadaMin": num(validas["goodput_bajada"].min(), 1),
+            "VisitasGoodputBajadaMax": num(validas["goodput_bajada"].max(), 1),
+            "VisitasGoodputSubidaMin": num(validas["goodput_subida"].min(), 1),
+            "VisitasGoodputSubidaMax": num(validas["goodput_subida"].max(), 1),
+            "VisitasRTTgwMin": num(validas["rtt_gw_mediano"].min(), 1),
+            "VisitasRTTgwMax": num(validas["rtt_gw_mediano"].max(), 1),
+            "VisitasRTTgw": num(gw["rtt_wifi"], 1) if gw is not None else "--",
+            "VisitasRTTgwCable": num(gw["rtt_cable"], 2) if gw is not None else "--",
+            "VisitasAporteMin": num(comp["aporte_mediano"].min(), 0) if len(comp) else "--",
+            "VisitasAporteMax": num(comp["aporte_mediano"].max(), 0) if len(comp) else "--",
+            "VisitasIPDVNoCumple": str(no_cumple), "VisitasIPDVN": str(len(y_vis)),
+            "VisitasIPDVMin": num(y_vis["ipdv_ms"].min(), 0), "VisitasIPDVMax": num(y_vis["ipdv_ms"].max(), 0),
+            "CafeGoodputMin": num(cafe["goodput_bajada"].min(), 1) if len(cafe) else "--",
+            "CafeGoodputMax": num(cafe["goodput_bajada"].max(), 1) if len(cafe) else "--",
+            "CafePerdidaMin": num(cafe["perdida_gw_pct"].min(), 1) if len(cafe) else "--",
+            "CafePerdidaMax": num(cafe["perdida_gw_pct"].max(), 1) if len(cafe) else "--",
         })
+    cifras.update({
+        "YoutubeIntentos": str(yt["intentos"]), "YoutubeFallidos": str(yt["fallidos"]),
+        "CaidasDNS": str(len(caidas_dns)),
+        "CaidaDNSInicio": caidas_dns["inicio"].iloc[0].strftime("%H:%M") if len(caidas_dns) else "--",
+        "CaidaDNSFin": caidas_dns["fin"].iloc[0].strftime("%H:%M") if len(caidas_dns) else "--",
+        "CaidaDNSDia": caidas_dns["inicio"].iloc[0].strftime("%d/%m") if len(caidas_dns) else "--",
+    })
+    r_idx = resumen.set_index("destino")
+    if "1.1.1.1-R2" in r_idx.index:
+        cifras.update({"RttCfAntes": num(r_idx.loc["1.1.1.1", "rtt_mediano"], 1),
+                       "RttCfDespues": num(r_idx.loc["1.1.1.1-R2", "rtt_mediano"], 1)})
+    m_dia = cob_dia.groupby(level="franja")[["horas_validas", "horas_programadas"]].sum()
+    cifras.update({"CoberturaMananaPct": num(100 * m_dia.loc["mañana", "horas_validas"]
+                                             / m_dia.loc["mañana", "horas_programadas"], 0),
+                   "CoberturaTardePct": num(100 * m_dia.loc["tarde", "horas_validas"]
+                                            / m_dia.loc["tarde", "horas_programadas"], 0)})
     escribir_cifras(cifras, salida / "cifras.tex")
 
     # --- Escritura y verificación de privacidad ------------------------------
     tablas = {"tab_validez.tex": t_validez, "tab_linea_base.tex": t_lb, "tab_y1541.tex": t_y,
-              "tab_goodput.tex": t_gp, "tab_cortes.tex": t_cortes, "tab_visita.tex": t_vis,
+              "tab_goodput.tex": t_gp, "tab_cortes.tex": t_cortes, "tab_cobertura.tex": t_cob_dia,
+              "tab_visitas.tex": t_visitas, "tab_cobertura_visitas.tex": t_cob_vis, "tab_wifi_cable.tex": t_vis,
               "tab_hallazgos.tex": t_h}
     for nombre, texto in tablas.items():
         (salida / nombre).write_text(texto, encoding="utf-8")
     resumen.to_csv(intermedias / "resumen_destino.csv", index=False)
     por_bloque.to_csv(intermedias / "contraste_por_bloque.csv", index=False)
     ev.to_csv(intermedias / "cortes.csv", index=False)
+    ep_cortes.to_csv(intermedias / "episodios_cortes.csv", index=False)
     atipicos.to_csv(intermedias / "minutos_atipicos.csv", index=False)
     tabla_val.to_csv(intermedias / "validez.csv", index=False)
     res_vis.to_csv(intermedias / "visitas.csv", index=False)
-    comp.to_csv(intermedias / "primera_visita_vs_cable.csv", index=False)
+    comp.to_csv(intermedias / "visitas_vs_cable.csv", index=False)
+    y_vis.to_csv(intermedias / "visitas_y1541.csv", index=False)
+    cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
+    cob_dia.to_csv(intermedias / "cobertura_dia_franja.csv")
     matriz.to_csv(intermedias / "hallazgos.csv", index=False)
 
+    registro = AQUI.parent / "REGISTRO_VISITAS.md"
+    registro.write_text(visitas.registro_markdown(res_vis, cob_vis, corte_txt), encoding="utf-8")
+
     fugas = {}
-    for archivo in list(salida.glob("*")) + list(intermedias.glob("*")):
+    for archivo in list(salida.glob("*")) + list(intermedias.glob("*")) + [registro]:
         encontradas = buscar_fugas(archivo.read_text(encoding="utf-8"))
         if encontradas:
             fugas[archivo.name] = sorted(set(encontradas))

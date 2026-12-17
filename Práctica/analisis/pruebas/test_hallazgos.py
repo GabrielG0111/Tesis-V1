@@ -32,13 +32,13 @@ def test_matriz_con_datos_minimos():
     })
     eventos = pd.DataFrame(columns=["inicio", "fin", "duracion_s", "destinos", "alcance"])
     iperf3 = pd.DataFrame({"protocolo": ["TCP"], "error": [""], "goodput_mbps": [120.0]})
-    web = pd.DataFrame({"url": ["https://www.youtube.com/"], "verificacion_tls": [20]})
-    m = hallazgos.matriz_hallazgos(por_bloque, eventos, iperf3, web).set_index("codigo")
+    m = hallazgos.matriz_hallazgos(por_bloque, eventos, iperf3).set_index("codigo")
     # H3 no excede ningún objetivo: impacto muy bajo según la escala del Capítulo II
     assert m.loc["H3", "impacto"] == "Muy bajo" and m.loc["H3", "criticidad"] == "Muy bajo"
     assert "$10^{-3}$" in m.loc["H2", "hallazgo"]
-    assert m.index[0] == "H4"
-    assert m.loc["H5", "hallazgo"].startswith("\\textit{Goodput}")
+    assert m.loc["H4", "hallazgo"].startswith("\\textit{Goodput}")
+    # sin visitas Wi-Fi no hay hallazgo del componente B
+    assert list(m.index) == ["H1", "H2", "H4", "H3"]
 
 
 def test_textos_de_la_matriz_son_seguros_para_latex():
@@ -47,7 +47,42 @@ def test_textos_de_la_matriz_son_seguros_para_latex():
                                "perdida_pct": 0.0, "enviadas": 100, "iptd": "Cumple", "ipdv": "Cumple", "iplr": "Cumple"})
     eventos = pd.DataFrame(columns=["inicio", "fin", "duracion_s", "destinos", "alcance"])
     iperf3 = pd.DataFrame({"protocolo": ["TCP"], "error": [""], "goodput_mbps": [120.0]})
-    web = pd.DataFrame({"url": ["https://www.youtube.com/"], "verificacion_tls": [20]})
-    m = hallazgos.matriz_hallazgos(por_bloque, eventos, iperf3, web)
+    visitas = pd.DataFrame({"visita": ["v1"], "ipdv": ["No cumple"]})
+    m = hallazgos.matriz_hallazgos(por_bloque, eventos, iperf3, visitas)
     for texto in pd.concat([m["hallazgo"], m["evidencia"], m["recomendacion"]]):
         assert not re.search(r"(?<!\\)%", texto), texto
+
+
+def _minimos():
+    por_bloque = pd.DataFrame({
+        "bloque_id": ["20261215-0700-mañana"] * 3, "destino": ["SGA-I", "DNS-B", "1.1.1.1-R2"],
+        "rtt_mediano": [3.1, 0.3, 70.0], "perdida_pct": 0.0, "enviadas": 100,
+        "iptd": "Cumple", "ipdv": "Cumple", "iplr": ["Cumple", "Cumple", "No cumple"]})
+    eventos = pd.DataFrame(columns=["inicio", "fin", "duracion_s", "destinos", "alcance"])
+    iperf3 = pd.DataFrame({"protocolo": ["TCP"], "error": [""], "goodput_mbps": [120.0]})
+    return por_bloque, eventos, iperf3
+
+
+def test_youtube_ya_no_esta_en_la_matriz():
+    m = hallazgos.matriz_hallazgos(*_minimos())
+    assert not m["hallazgo"].str.contains("YouTube").any()
+
+
+def test_1111_tras_el_cambio_de_ruta_cuenta_en_la_perdida_externa():
+    m = hallazgos.matriz_hallazgos(*_minimos()).set_index("codigo")
+    assert m.loc["H2", "probabilidad_pct"] == 100
+
+
+def test_hallazgo_wifi_con_la_ipdv_de_las_visitas_validas():
+    visitas = pd.DataFrame({"visita": [f"v{i}" for i in range(10)],
+                            "ipdv": ["No cumple"] * 9 + ["Cumple"]})
+    m = hallazgos.matriz_hallazgos(*_minimos(), visitas).set_index("codigo")
+    h5 = m.loc["H5"]
+    assert "Wi-Fi" in h5["hallazgo"] and "9 de 10" in h5["evidencia"]
+    assert h5["probabilidad"] == "Muy alta" and h5["impacto"] == "Alto" and h5["criticidad"] == "Alto"
+
+
+def test_contexto_youtube_cuenta_los_intentos_fallidos():
+    web = pd.DataFrame({"url": ["https://www.youtube.com/"] * 3 + ["https://sga/"],
+                        "verificacion_tls": [20, 20, 0, 20]})
+    assert hallazgos.contexto_youtube(web) == {"intentos": 3, "fallidos": 2}

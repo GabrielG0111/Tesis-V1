@@ -73,6 +73,35 @@ def cobertura_monitoreo(mon_crudo: pd.DataFrame, excluidas: pd.DataFrame, desde:
     return pd.DataFrame(filas)
 
 
+DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes"]
+
+
+def cobertura_dia_franja(mon_crudo: pd.DataFrame, excluidas: pd.DataFrame, desde: pd.Timestamp,
+                         hasta: pd.Timestamp) -> pd.DataFrame:
+    """Horas de monitoreo programadas y válidas por día de la semana y franja (cuarta y quinta revisión, A1)."""
+    hasta = hasta.tz_convert(ZONA)
+    medidos = _segundos_unicos(mon_crudo["hora"])
+    sin_cable = excluidas.loc[excluidas["motivo"] == "cable_desconectado", "hora"]
+    validos = medidos[~medidos.isin(_segundos_unicos(sin_cable))] if len(sin_cable) else medidos
+    filas = {(d, f): {"dias": 0, "horas_programadas": 0.0, "horas_validas": 0.0}
+             for d in DIAS_SEMANA for f in ("mañana", "tarde")}
+    for fecha in dias_habiles(desde, hasta):
+        dia = DIAS_SEMANA[fecha.weekday()]
+        for (ini, fin), franja in zip(FRANJAS, ("mañana", "tarde")):
+            a, b = _hora_del_dia(fecha, ini), min(_hora_del_dia(fecha, fin), hasta)
+            prog = max((b - a).total_seconds(), 0.0)
+            if prog == 0:
+                continue
+            f = filas[(dia, franja)]
+            f["dias"] += 1
+            f["horas_programadas"] += prog / 3600
+            f["horas_validas"] += int(((validos >= a) & (validos < b)).sum()) / 3600
+    cob = pd.DataFrame.from_dict(filas, orient="index")
+    cob.index = pd.MultiIndex.from_tuples(cob.index, names=["dia", "franja"])
+    cob["pct"] = 100 * cob["horas_validas"] / cob["horas_programadas"].where(cob["horas_programadas"] > 0)
+    return cob
+
+
 def activaciones_cv(sesiones: pd.DataFrame, iperf3: pd.DataFrame, excluidas: pd.DataFrame,
                     desde: pd.Timestamp, hasta: pd.Timestamp) -> pd.DataFrame:
     """Casos en que se activó cada criterio de validez en la campaña (componente A)."""

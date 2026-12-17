@@ -46,3 +46,14 @@ def test_goodput_solo_sesiones_de_las_10_y_las_17():
     g = linea_base.resumen_goodput(ip, pd.Timestamp("2026-12-01T00:00-05:00"), pd.Timestamp("2026-12-11T12:30-05:00"))
     fila = g[(g["modo"] == "individual") & (g["sentido"] == "bajada")].iloc[0]
     assert fila["n"] == 2 and fila["mediana"] == 120.0
+
+
+def test_perfil_horario_no_convierte_un_cambio_de_nivel_entre_dias_en_patron_horario():
+    # el 14/12 el RTT hacia el servidor iperf3 subió de forma persistente: un día a 10 ms y otro a 13 ms,
+    # con distinta cantidad de sondas por hora, no deben dar una hora «más lenta» que otra
+    m = pd.concat([mon("IPERF", [10.0] * 3, "2026-12-11T08:00:00-05:00"),
+                   mon("IPERF", [10.0] * 5, "2026-12-11T15:00:00-05:00"),
+                   mon("IPERF", [13.0] * 5, "2026-12-14T08:00:00-05:00"),
+                   mon("IPERF", [13.0] * 3, "2026-12-14T15:00:00-05:00")])
+    p = linea_base.perfil_horario(m).set_index("hora")
+    assert p.loc[8, "rtt_mediano"] == p.loc[15, "rtt_mediano"] == 11.5

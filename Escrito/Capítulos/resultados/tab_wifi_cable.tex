@@ -1,0 +1,34 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Aporte del tramo Wi-Fi al RTT en las visitas válidas, hasta el 16 de diciembre de 2026.}
+  \label{tab:wifi_vs_cable}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Destino} & \textbf{Visitas} & \textbf{RTT Wi-Fi (ms)} & \textbf{RTT cable (ms)} & \textbf{Aporte del Wi-Fi (ms)} & \textbf{Pérdida Wi-Fi (\%)} & \textbf{Pérdida cable (\%)} \\
+    \hline
+    Puerta de enlace de cada red & 9 & 12,3 & 0,12 & 12,2 (7,4 a 25,8) & 0,00 & 0,00 \\
+    \hline
+    DNS-B & 9 & 16,8 & 0,34 & 16,5 (7,3 a 26,5) & 0,00 & 0,00 \\
+    \hline
+    DNS-C (segmento del SGA) & 9 & 34,1 & 3,12 & 31,0 (17,7 a 53,2) & 0,00 & 0,00 \\
+    \hline
+    SGA-I (segmento del SGA) & 9 & 31,9 & 3,16 & 28,8 (12,5 a 43,2) & 0,00 & 0,00 \\
+    \hline
+    Resolutor 1.1.1.1, hasta el 14/12 & 3 & 37,2 & 7,17 & 30,1 (23,2 a 30,5) & 0,06 & 0,00 \\
+    \hline
+    Resolutor 1.1.1.1, desde el 15/12 (otra ruta) & 6 & 83,0 & 70,80 & 12,2 (9,8 a 17,0) & 0,10 & 0,00 \\
+    \hline
+    Servidor iperf3 público & 9 & 44,0 & 12,80 & 31,7 (18,1 a 53,9) & 0,25 & 0,13 \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 9 & 51,9 & 34,80 & 17,1 (8,4 a 33,1) & 0,00 & 0,00 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de las visitas y del equipo fijo en las mismas ventanas}
+  \noindent\textit{Nota:} por cada visita, RTT mediano por Wi-Fi y por cable en la misma ventana, sin las sondas a $\pm5$~s de una prueba iperf3; la tabla da la mediana entre visitas y, para el aporte del Wi-Fi (diferencia entre las medianas, Sección~\ref{sec:procesamiento}), también el mínimo y el máximo.
+\end{table}

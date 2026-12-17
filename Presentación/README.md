@@ -1,6 +1,6 @@
 # Presentación
 
-Presentación del Trabajo de Integración Curricular: 16 diapositivas en formato 16:9. Sigue el orden del documento: contexto, propuesta, método, resultados de los pilotos y cierre.
+Presentación del Trabajo de Integración Curricular: 16 diapositivas en formato 16:9. Sigue el orden del documento: contexto, propuesta, método, resultados parciales de la campaña y cierre.
 
 ## Versión principal: la presentación web (`web/`)
 
@@ -34,16 +34,9 @@ Para abrir una diapositiva concreta, añade `?d=8` al final de la dirección. Co
 
 El diseño y el código son propios: la referencia solo se usó como modelo de formato. No se copió su código ni su contenido.
 
-## Versión en línea (Vercel)
+## Versión en línea (Vercel): pausada
 
-Desde el 02/12/2026 la misma carpeta `web/` está publicada en **https://tfg-red-ies-g7k2.vercel.app**. Es el proyecto `tfg-red-ies-g7k2` de la cuenta de Vercel de Gabriel, en el plan gratuito. Solo la tienen Gabriel y el tutor: no se comparte en otros lugares.
-
-- Con el plan gratuito no se puede poner contraseña: cualquiera que tenga el enlace puede abrirla. Para que los buscadores no la indexen, lleva `<meta name="robots">`, `robots.txt` y la cabecera `X-Robots-Tag` en `vercel.json`.
-- Para actualizarla después de cambiar `web/`, ejecuta desde `Presentación/web/`:
-  `PATH=~/.local/opt/node/bin:$PATH npx --yes vercel@latest deploy --prod --yes`.
-  La primera vez en otra computadora hace falta `vercel login` y `vercel link --project tfg-red-ies-g7k2`.
-- `.vercelignore` y `.gitignore` dejan fuera `.vercel/` y los archivos `.env*`, que la herramienta de Vercel puede crear con credenciales.
-- Para la defensa, la copia más segura sigue siendo la de la memoria USB, que no depende de internet.
+Del 02/12 al 17/12/2026 la carpeta `web/` estuvo publicada en Vercel (proyecto `tfg-red-ies-g7k2`, plan gratuito). El tutor pidió retirarla o restringirla (quinta revisión, P1), y como el plan gratuito no permite poner contraseña, el proyecto está **pausado** desde el 17/12/2026: los enlaces responden con un error 503. **No la vuelvas a publicar** sin el visto bueno del tutor. Para mostrarla, usa la carpeta `web/` en una memoria USB o envía `presentacion.pdf`.
 
 ## Versión anterior: deck de Claude (`fuente/`)
 
@@ -51,13 +44,12 @@ Desde el 02/12/2026 la misma carpeta `web/` está publicada en **https://tfg-red
 
 ## Datos
 
-- Las diapositivas 11 a 13 usan el piloto por cable completo, del 24/11/2026 a las 09:00 al 27/11/2026 a las 19:00: 46 sesiones automáticas, 15 de ellas con iperf3, y unas 34 h de monitoreo. Son las mismas cifras del Capítulo III y de la entrega al Tema 2 (`Práctica/entrega_tema2/`).
-- La diapositiva 14 usa el piloto del componente B del 30/11/2026: la RSSI mediana en reposo de seis espacios, los puntos P1 a P3 por terciles (límites en −48 y −56 dBm, como el Capítulo II) y la verificación del adaptador USB.
-- La pérdida hacia los destinos externos (0,17 a 0,30 %) **supera** el objetivo de 0,1 %; hacia 1.1.1.1 y el LMS, más del 90 % llega en cortes de 3 s o más (revisado con el monitoreo del piloto).
-- Son resultados **preliminares**: los pilotos no forman parte de la línea base. Hay que actualizarlos con la campaña del 01 al 19/12/2026.
+- Las diapositivas 11 a 13 y la 15 usan la **campaña** del 01 al 16/12/2026: 87 sesiones de 144, 71 h de monitoreo válido y 14 sesiones con iperf3 (10 y 17 h). Son las cifras del Capítulo III, que salen de `Práctica/analisis/` (`Escrito/Capítulos/resultados/`), salvo tres que se calcularon aparte con los mismos datos: los tiempos por servicio, la eficiencia TCP con el retardo por búfer, y la parte de la pérdida que cae en cortes de 3 s o más (99 % en SGA-I, del 76 al 81 % en 1.1.1.1 y el LMS, 58 % en el servidor iperf3).
+- La diapositiva 14 usa el piloto del componente B del 30/11/2026: la RSSI mediana en reposo de seis espacios, los puntos P1 a P3 por terciles (límites en −48 y −56 dBm, como el Capítulo II) y la verificación del adaptador USB. Desde el 15/12, P2 se mide en el laboratorio.
+- Son resultados **preliminares**: hay que actualizarlos al cerrar la campaña, el 22/12/2026.
 - Los destinos aparecen con los códigos de la tesis (GW, DNS-A a DNS-D, SGA-I, LMS), sin direcciones internas.
 
 ## Pendiente
 
 - Confirmar con la coordinación el tiempo de exposición. El guion de la guía de predefensa dura unos 13 a 14 minutos.
-- Al cerrar la campaña, añadir los resultados del Wi-Fi.
+- Al cerrar la campaña, actualizar las diapositivas 11 a 13 y la 15, y añadir los resultados del Wi-Fi y de la prueba de control.

@@ -1,0 +1,47 @@
+\begingroup
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{0.085\textwidth}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{0.065\textwidth}|>{\centering\arraybackslash}p{0.05\textwidth}|>{\centering\arraybackslash}p{0.035\textwidth}|>{\centering\arraybackslash}p{0.1\textwidth}|>{\centering\arraybackslash}p{0.05\textwidth}|>{\centering\arraybackslash}p{0.05\textwidth}|>{\centering\arraybackslash}p{0.05\textwidth}|>{\raggedright\arraybackslash}p{0.085\textwidth}|}
+    \caption{Visitas Wi-Fi del componente B, hasta el 16 de diciembre de 2026.}
+    \label{tab:visitas} \\
+    \hline
+    \textbf{Inicio} & \textbf{Punto} & \textbf{GHz (canal)} & \textbf{RSSI (dBm)} & \textbf{MCS} & \textbf{\textit{Goodput} (Mbit/s)} & \textbf{RTT GW (ms)} & \textbf{IPDV GW (ms)} & \textbf{Pérd. GW (\%)} & \textbf{Válida} \\
+    \hline
+    \endfirsthead
+    \multicolumn{10}{l}{\textit{(continuación)}} \\
+    \hline
+    \textbf{Inicio} & \textbf{Punto} & \textbf{GHz (canal)} & \textbf{RSSI (dBm)} & \textbf{MCS} & \textbf{\textit{Goodput} (Mbit/s)} & \textbf{RTT GW (ms)} & \textbf{IPDV GW (ms)} & \textbf{Pérd. GW (\%)} & \textbf{Válida} \\
+    \hline
+    \endhead
+    01/12 11:13 & P1 Biblioteca & 5 (36) & $-$42 & 4 & 21,9 / 31,6 & 25,9 & 948 & 0,36 & Sí \\
+    \hline
+    14/12 10:10 & P3 Pasillo D & 5 (44) & $-$56 & 8 & 26,6 / 34,7 & 7,9 & 297 & 0,00 & Sí \\
+    \hline
+    14/12 11:12 & P2 Cafetería & 2,4 (1) & $-$46 & 7 & 3,8 / 10,7 & 41,3 & -- & 1,99 & No: CV-2 \\
+    \hline
+    14/12 14:55 & P1 Biblioteca & 5 (36) & $-$38 & 4 & 16,6 / 17,0 & 15,0 & 439 & 0,00 & Sí \\
+    \hline
+    14/12 15:32 & P2 Cafetería & 2,4 (1) & $-$42 & 7 & 12,7 / 10,3 & 21,4 & -- & 6,47 & No: CV-2 \\
+    \hline
+    15/12 07:53 & P3 Pasillo D & 5 (44) & $-$60 & 9 & 23,8 / 33,7 & 18,2 & 235 & 0,00 & Sí \\
+    \hline
+    15/12 08:34 & P2 Cafetería & 2,4 (1) & $-$44 & 7 & 16,8 / 16,7 & 21,3 & -- & 10,69 & No: CV-2, CV-3 \\
+    \hline
+    15/12 09:11 & P2 Laboratorio & 5 (48) & $-$50 & 9 & 43,8 / 48,1 & 9,2 & 128 & 0,00 & Sí \\
+    \hline
+    15/12 11:11 & P1 Biblioteca & 5 (36) & $-$40 & 8 & 26,4 / 24,5 & 7,5 & 212 & 0,00 & Sí \\
+    \hline
+    15/12 14:29 & P1 Biblioteca & 5 (36) & $-$38 & 4 & 16,1 / 15,4 & 15,3 & 326 & 0,00 & Sí \\
+    \hline
+    15/12 15:06 & P3 Pasillo D & 5 (40) & $-$64 & 9 & 34,8 / 27,0 & 12,3 & 196 & 0,00 & Sí \\
+    \hline
+    15/12 15:47 & P2 Laboratorio & 5 (48) & $-$62 & 9 & 50,4 / 25,1 & 10,9 & 194 & 0,07 & Sí \\
+    \hline
+  \end{xltabular}
+  \vspace{-\baselineskip}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de las visitas del portátil}
+  \noindent\textit{Nota:} \textit{goodput} TCP de bajada / subida hacia el servidor público; RTT GW, mediana hacia la puerta de enlace de la red Wi-Fi; IPDV, solo en las visitas válidas. Si el punto de acceso cambia después de la sesión, el monitoreo se corta en el cambio. Validez según los criterios CV-1 a CV-3 de la Tabla~\ref{tab:criterios_validez}; en CV-2, la RSSI y la banda se comparan con las del piloto B.\par
+\endgroup

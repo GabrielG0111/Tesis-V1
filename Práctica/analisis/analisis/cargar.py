@@ -23,6 +23,9 @@ def _ts(texto: str) -> pd.Timestamp:
 SGA_IP_PUBLICA = (_ts("2026-11-24T11:00:00-05:00"), _ts("2026-11-25T13:41:00-05:00"))
 CABLE_DESCONECTADO = (_ts("2026-12-03T15:05:13-05:00"), _ts("2026-12-03T18:59:59.999-05:00"))
 DNS_A_RETIRADO = _ts("2026-11-30T09:46:00-05:00")  # dejó de responder y DHCP lo reemplazó por DNS-D
+# Entre el 14/12 a las 19:00 y el 15/12 a las 07:00 la ruta hacia 1.1.1.1 cambió (de 10 a 13 saltos y de unos
+# 7 a unos 71 ms), sin cambio hacia 8.8.8.8 ni en la red interna: desde entonces es otra serie.
+CAMBIO_RUTA_1111 = _ts("2026-12-15T00:00:00-05:00")
 MARGEN_CV8 = pd.Timedelta(seconds=5)
 
 
@@ -58,12 +61,23 @@ def cargar_monitoreo(datos: Path, codigos: dict[str, str], desde: pd.Timestamp |
     if not partes:
         return pd.DataFrame(columns=["hora", "bloque_id", "destino", "tipo_destino", "rtt_ms"])
     mon = pd.concat(partes, ignore_index=True)
+    # Un mismo bloque puede llegar dos veces (un .zip que cambia la «ñ» del nombre): cada sonda cuenta una vez
+    mon = mon.drop_duplicates(subset=["hora", "destino"], keep="first")
     mon["hora"] = _a_zona(mon["hora"])
     mon["destino"] = _codificar(mon["destino"], codigos)
     mon["rtt_ms"] = pd.to_numeric(mon["rtt_ms"], errors="coerce")
     for col in ("bloque_id", "destino", "tipo_destino"):
         mon[col] = mon[col].astype("category")
     return mon[["hora", "bloque_id", "destino", "tipo_destino", "rtt_ms"]]
+
+
+def separar_cambio_ruta(mon: pd.DataFrame) -> pd.DataFrame:
+    """Desde el cambio de ruta del 15/12, las sondas a 1.1.1.1 pasan a la serie «1.1.1.1-R2»."""
+    mon = mon.copy()
+    destino = mon["destino"].astype(str)
+    destino[(destino == "1.1.1.1") & (mon["hora"] >= CAMBIO_RUTA_1111)] = "1.1.1.1-R2"
+    mon["destino"] = destino.astype("category")
+    return mon
 
 
 def cargar_sesiones(datos: Path) -> pd.DataFrame:

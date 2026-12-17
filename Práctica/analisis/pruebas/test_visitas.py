@@ -1,0 +1,204 @@
+"""Visitas Wi-Fi: criterios de validez CV-1, CV-2 y CV-3 y resumen por visita."""
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from analisis import visitas
+
+ZONA = "America/Guayaquil"
+AP1, AP2 = "00:00:5e:00:53:01", "00:00:5e:00:53:02"
+
+
+def unix(texto: str) -> float:
+    return pd.Timestamp(texto).timestamp()
+
+
+def iw_log(ruta: Path, lecturas: list[tuple[str, str, int, int]], psm: str = "off") -> None:
+    """lecturas: (hora, bssid, frecuencia, señal)."""
+    bloques = []
+    for hora, bssid, freq, senal in lecturas:
+        bloques.append(f"### {unix(hora):.6f}\nConnected to {bssid} (on wlx0)\n\tSSID: red\n\tfreq: {freq}.0\n"
+                       f"\tsignal: {senal} dBm\nPower save: {psm}\n")
+    ruta.write_text("".join(bloques), encoding="utf-8")
+
+
+def carpeta_clasificacion(wifi: Path, nombre: str, lugar: str, mediana: float, umbral: float, freq: int) -> None:
+    d = wifi / "visitas" / nombre
+    d.mkdir(parents=True)
+    (d / "sesion.env").write_text(f"punto=por clasificar\nlugar={lugar}\n", encoding="utf-8")
+    (d / "estabilidad.csv").write_text(
+        "punto,lugar,lecturas,rssi_mediana,rssi_min,rssi_max,p95_desviacion,clase,umbral_cv2\n"
+        f"por clasificar,{lugar},116,{mediana},-60,-40,6.0,P1 (señal alta),{umbral}\n", encoding="utf-8")
+    iw_log(d / "iw.log", [("2026-11-30T14:00:00-05:00", AP1, freq, int(mediana))])
+
+
+def visita(wifi: Path, nombre: str, punto: str, lugar: str, inicio: str, lecturas, rssi: float, canal: int,
+           ancho: str = "40", psm: str = "off", sesion_id: str = "", sesion_inicio: str = "",
+           duracion_s: int = 600) -> None:
+    d = wifi / "visitas" / nombre
+    d.mkdir(parents=True)
+    fin = (pd.Timestamp(inicio) + pd.Timedelta(minutes=30)).isoformat()
+    (d / "sesion.env").write_text(
+        f"visita={nombre}\npunto={punto}\nlugar={lugar}\nbssid_inicio={lecturas[0][1]}\ninicio={inicio}\n"
+        f"fin={fin}\nbssid_fin={lecturas[-1][1]}\n", encoding="utf-8")
+    (d / "resumen_wifi.csv").write_text(
+        "rssi,ruido,snr,canal,ancho,mcs,tasa_nominal,reintentos,ocupacion,psm,bssids\n"
+        f"{rssi},,,{canal},{ancho},7,72.2,0.0,,{psm},{AP1}\n", encoding="utf-8")
+    iw_log(d / "iw.log", lecturas, psm)
+    with open(wifi / "sesiones.csv", "a", encoding="utf-8") as f:
+        f.write(f"{sesion_id},{sesion_inicio},{duracion_s},{punto},visita\n")
+    with open(wifi / "wifi.csv", "a", encoding="utf-8") as f:
+        f.write(f"{sesion_id},{'20' if canal <= 14 else ancho},150000,0\n")
+
+
+@pytest.fixture
+def wifi(tmp_path):
+    (tmp_path / "sesiones.csv").write_text("sesion_id,inicio_local,duracion_s,punto,nota\n", encoding="utf-8")
+    (tmp_path / "wifi.csv").write_text("sesion_id,ancho_canal_mhz,tx_paquetes_sesion,tx_reintentos_sesion\n",
+                                       encoding="utf-8")
+    (tmp_path / "iperf3.csv").write_text(
+        "sesion_id,hora_inicio,hora_fin,servidor,protocolo,modo,sentido,goodput_mbps,error\n", encoding="utf-8")
+    carpeta_clasificacion(tmp_path, "clasificacion_1", "Biblioteca", -42, 16.0, 5180)
+    carpeta_clasificacion(tmp_path, "clasificacion_2", "Cafetería", -50, 16.0, 5320)
+    carpeta_clasificacion(tmp_path, "clasificacion_3", "Pasillo de D", -64, 12.0, 5220)
+    return tmp_path
+
+
+def lecturas_fijas(inicio: str, bssid=AP1, freq=5180, senal=-42, minutos=30):
+    t0 = pd.Timestamp(inicio)
+    return [((t0 + pd.Timedelta(seconds=s)).isoformat(), bssid, freq, senal) for s in range(0, minutos * 60, 60)]
+
+
+def sin_monitoreo():
+    return pd.DataFrame({"hora": pd.Series([], dtype=f"datetime64[ns, {ZONA}]"), "destino": [], "rtt_ms": []})
+
+
+def test_referencias_salen_del_piloto(wifi):
+    ref = visitas.referencias_puntos(wifi)
+    assert ref.loc["Biblioteca", "rssi_ref"] == -42
+    assert ref.loc["Pasillo de D", "umbral_cv2"] == 12.0
+    assert ref.loc["Cafetería", "banda_ref"] == "5 GHz"
+
+
+def test_visita_normal_es_valida(wifi):
+    ini = "2026-12-14T10:10:00-05:00"
+    visita(wifi, "20261214-1010_P1", "P1", "Biblioteca", ini, lecturas_fijas(ini), -40, 36,
+           sesion_id="s1", sesion_inicio="2026-12-14T10:15:00-05:00")
+    r = visitas.resumen_visitas(wifi, sin_monitoreo()).iloc[0]
+    assert r["valida"] and r["motivo"] == ""
+    assert r["franja"] == "mañana" and r["banda"] == "5 GHz"
+    assert pd.isna(r["cambio_ap"])
+    assert r["fin_monitoreo"] == r["fin"]
+
+
+def test_cv1_ahorro_de_energia_activo_invalida(wifi):
+    ini = "2026-12-14T10:10:00-05:00"
+    visita(wifi, "20261214-1010_P1", "P1", "Biblioteca", ini, lecturas_fijas(ini), -40, 36, psm="on",
+           sesion_id="s1", sesion_inicio="2026-12-14T10:15:00-05:00")
+    r = visitas.resumen_visitas(wifi, sin_monitoreo()).iloc[0]
+    assert not r["valida"] and "CV-1" in r["motivo"]
+
+
+def test_cv2_usa_el_umbral_del_piloto_y_no_6_db(wifi):
+    ini = "2026-12-14T10:10:00-05:00"
+    # 8 dB por debajo de la mediana del pasillo: dentro de su umbral de 12 dB
+    visita(wifi, "20261214-1010_P3", "P3", "Pasillo de D", ini, lecturas_fijas(ini, freq=5220, senal=-56), -56, 44,
+           sesion_id="s1", sesion_inicio="2026-12-14T10:15:00-05:00")
+    ini2 = "2026-12-15T10:10:00-05:00"
+    visita(wifi, "20261215-1010_P3", "P3", "Pasillo de D", ini2, lecturas_fijas(ini2, freq=5220, senal=-77), -77, 44,
+           sesion_id="s2", sesion_inicio="2026-12-15T10:15:00-05:00")
+    r = visitas.resumen_visitas(wifi, sin_monitoreo()).set_index("visita")
+    assert r.loc["20261214-1010_P3", "valida"]
+    assert not r.loc["20261215-1010_P3", "valida"] and "CV-2" in r.loc["20261215-1010_P3", "motivo"]
+
+
+def test_cv2_otra_banda_invalida_aunque_la_rssi_coincida(wifi):
+    ini = "2026-12-14T11:12:00-05:00"
+    visita(wifi, "20261214-1112_P2", "P2", "Cafetería", ini, lecturas_fijas(ini, freq=2412, senal=-46), -46, 1,
+           ancho="", sesion_id="s1", sesion_inicio="2026-12-14T11:17:00-05:00")
+    r = visitas.resumen_visitas(wifi, sin_monitoreo()).iloc[0]
+    assert not r["valida"] and "2,4 GHz" in r["motivo"]
+    assert r["banda"] == "2,4 GHz"
+    assert r["ancho"] == 20  # resumen_wifi.csv no lo trae; se toma de wifi.csv
+
+
+def test_cv3_cambio_de_ap_durante_la_sesion_invalida(wifi):
+    ini = "2026-12-15T08:34:00-05:00"
+    lect = lecturas_fijas(ini, minutos=10) + lecturas_fijas("2026-12-15T08:44:00-05:00", bssid=AP2, minutos=20)
+    visita(wifi, "20261215-0834_P1", "P1", "Biblioteca", ini, lect, -42, 36,
+           sesion_id="s1", sesion_inicio="2026-12-15T08:39:00-05:00", duracion_s=660)
+    r = visitas.resumen_visitas(wifi, sin_monitoreo()).iloc[0]
+    assert not r["valida"] and "CV-3" in r["motivo"]
+
+
+def test_cv3_cambio_de_ap_despues_de_la_sesion_recorta_el_monitoreo(wifi):
+    ini = "2026-12-15T15:06:00-05:00"
+    lect = lecturas_fijas(ini, minutos=16) + lecturas_fijas("2026-12-15T15:22:00-05:00", bssid=AP2, minutos=14)
+    visita(wifi, "20261215-1506_P1", "P1", "Biblioteca", ini, lect, -42, 36,
+           sesion_id="s1", sesion_inicio="2026-12-15T15:11:00-05:00", duracion_s=643)
+    mon = pd.DataFrame({"hora": [pd.Timestamp("2026-12-15T15:10:00-05:00").tz_convert(ZONA),
+                                 pd.Timestamp("2026-12-15T15:30:00-05:00").tz_convert(ZONA)],
+                        "destino": ["GW-W", "GW-W"], "rtt_ms": [8.0, 80.0]})
+    r = visitas.resumen_visitas(wifi, mon).iloc[0]
+    assert r["valida"]
+    assert r["fin_monitoreo"] == pd.Timestamp("2026-12-15T15:22:00-05:00").tz_convert(ZONA)
+    assert r["rtt_gw_mediano"] == 8.0  # la sonda posterior al cambio de AP no cuenta
+
+
+def test_cobertura_cuenta_validas_por_punto_y_franja(wifi):
+    res = pd.DataFrame({"punto": ["P1", "P1", "P2", "P3"], "franja": ["mañana", "tarde", "mañana", "tarde"],
+                        "valida": [True, True, False, True]})
+    c = visitas.cobertura(res, objetivo=5)
+    assert c.loc[("P1", "mañana"), "validas"] == 1
+    assert c.loc[("P2", "mañana"), "realizadas"] == 1 and c.loc[("P2", "mañana"), "validas"] == 0
+    assert c.loc[("P2", "tarde"), "faltan"] == 5
+    assert len(c) == 6
+
+
+def _ventana(inicio, destino, rtts):
+    horas = pd.date_range(inicio, periods=len(rtts), freq="s").tz_convert(ZONA)
+    return pd.DataFrame({"hora": horas, "destino": destino, "rtt_ms": rtts})
+
+
+def _res_dos_visitas():
+    t1, t2 = pd.Timestamp("2026-12-15T09:00:00-05:00"), pd.Timestamp("2026-12-15T15:00:00-05:00")
+    return pd.DataFrame({"visita": ["a", "b", "c"], "valida": [True, True, False],
+                         "inicio": [t1, t2, t2], "fin": [t1 + pd.Timedelta(seconds=999), t2 + pd.Timedelta(seconds=999)] * 1
+                         + [t2 + pd.Timedelta(seconds=999)],
+                         "fin_monitoreo": [t1 + pd.Timedelta(seconds=999), t2 + pd.Timedelta(seconds=999),
+                                           t2 + pd.Timedelta(seconds=999)]})
+
+
+def test_contraste_y1541_por_visita_valida():
+    res = _res_dos_visitas()
+    pico = [5.0] * 990 + [300.0] * 10            # IPDV = p99,9 − mínimo ≈ 295 ms
+    mon_w = pd.concat([_ventana(res.inicio[0], "GW-W", pico), _ventana(res.inicio[1], "GW-W", [5.0] * 1000)])
+    c = visitas.contraste_visitas(res, mon_w).set_index("visita")
+    assert list(c.index) == ["a", "b"]           # la visita no válida no entra
+    assert c.loc["a", "ipdv"] == "No cumple" and c.loc["b", "ipdv"] == "Cumple"
+    assert c.loc["a", "ipdv_ms"] > 250
+
+
+def test_comparacion_de_todas_las_visitas_con_el_cable():
+    res = _res_dos_visitas()
+    mon_w = pd.concat([_ventana(res.inicio[0], "GW-W", [10.0] * 1000), _ventana(res.inicio[1], "GW-W", [20.0] * 1000),
+                       _ventana(res.inicio[0], "LMS", [30.0] * 1000), _ventana(res.inicio[1], "LMS", [40.0] * 1000)])
+    mon_c = pd.concat([_ventana(res.inicio[0], "GW", [0.1] * 1000), _ventana(res.inicio[1], "GW", [0.1] * 1000),
+                       _ventana(res.inicio[0], "LMS", [12.0] * 1000), _ventana(res.inicio[1], "LMS", [12.0] * 1000)])
+    comp = visitas.comparar_visitas_con_cable(res, mon_c, mon_w).set_index("destino")
+    assert comp.loc["GW", "visitas"] == 2
+    assert comp.loc["GW", "aporte_mediano"] == pytest.approx(14.9)   # mediana de 9,9 y 19,9
+    assert comp.loc["LMS", "aporte_min"] == pytest.approx(18.0)
+    assert comp.loc["LMS", "aporte_max"] == pytest.approx(28.0)
+
+
+def test_registro_markdown_lista_cada_visita_con_fecha_y_validez():
+    t = pd.Timestamp("2026-12-15T09:11:00-05:00")
+    res = pd.DataFrame({"visita": ["20261215-0911_P2"], "punto": ["P2"], "lugar": ["Laboratorio Industrial"],
+                        "inicio": [t], "franja": ["mañana"], "banda": ["5 GHz"], "canal": [48], "rssi": [-50.0],
+                        "valida": [False], "motivo": ["CV-3 (cambio de punto de acceso durante la sesión)"],
+                        "cambio_ap": [pd.NaT], "cambio_en_sesion": [True]})
+    md = visitas.registro_markdown(res, visitas.cobertura(res), "16 de diciembre de 2026")
+    assert "| 15/12/2026 | 09:11 | P2 | Laboratorio Industrial | mañana | 5 GHz (48) | −50 | No: CV-3" in md
+    assert "| P2 | mañana | 1 | 0 | 5 |" in md

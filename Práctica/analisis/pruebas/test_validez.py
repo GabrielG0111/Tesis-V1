@@ -54,3 +54,20 @@ def test_comparar_con_cable_usa_la_misma_ventana():
     assert comp.loc["1.1.1.1", "rtt_cable"] == 8.0
     assert comp.loc["1.1.1.1", "rtt_wifi"] == 30.0
     assert comp.loc["1.1.1.1", "aporte_wifi"] == 22.0
+
+
+def test_cobertura_por_dia_de_la_semana_y_franja():
+    # una hora medida el miércoles 02/12 en la mañana y media hora el viernes 04/12 en la tarde
+    m1 = pd.date_range("2026-12-02T08:00:00-05:00", periods=3600, freq="s").tz_convert(ZONA)
+    m2 = pd.date_range("2026-12-04T15:00:00-05:00", periods=1800, freq="s").tz_convert(ZONA)
+    mon = pd.DataFrame({"hora": m1.append(m2), "destino": "GW", "rtt_ms": 0.1})
+    excl = pd.DataFrame(columns=["hora", "motivo"])
+    cob = validez.cobertura_dia_franja(mon, excl, DESDE, HASTA)
+    assert list(cob.index.get_level_values("dia").unique()) == ["lunes", "martes", "miércoles", "jueves", "viernes"]
+    mie = cob.loc[("miércoles", "mañana")]
+    assert mie["dias"] == 2                       # 02/12 y 09/12
+    assert mie["horas_programadas"] == 10
+    assert mie["horas_validas"] == pytest.approx(1.0)
+    assert cob.loc[("viernes", "tarde"), "horas_validas"] == pytest.approx(0.5)
+    assert cob.loc[("viernes", "mañana"), "horas_programadas"] == 10    # 04/12 y 11/12 hasta las 12:00
+    assert cob.loc[("viernes", "tarde"), "horas_programadas"] == 5      # el 11/12 la tarde aún no llega

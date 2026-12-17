@@ -38,3 +38,13 @@ def test_tabla_con_letra_menor():
     df = pd.DataFrame({"a": ["H1"], "b": ["texto"]})
     t = salidas.tabla_latex(df, ["Código", "Hallazgo"], "T.", "tab:y", "F", tamano="scriptsize")
     assert "\\scriptsize" in t and "\\footnotesize" not in t
+
+
+def test_tabla_larga_se_parte_entre_paginas():
+    df = pd.DataFrame([["a", "1"], ["b", "2"]])
+    t = salidas.tabla_latex(df, ["Col", "N"], "Título.", "tab:x", "Fuente", nota="una nota", largo=True)
+    assert "\\begin{xltabular}{\\textwidth}" in t and "\\end{xltabular}" in t
+    assert "\\begin{table}" not in t
+    assert t.index("\\caption{Título.}") < t.index("\\endfirsthead") < t.index("\\endhead")
+    assert "(continuación)" in t
+    assert t.index("\\end{xltabular}") < t.index("\\fuente{Fuente}") < t.index("una nota")

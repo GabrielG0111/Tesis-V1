@@ -136,3 +136,26 @@ def test_cargar_web_horas_y_verificacion(tmp_path):
     web = cargar.cargar_web(tmp_path)
     assert str(web["hora"].dt.tz) == ZONA
     assert web["verificacion_tls"].iloc[0] == 20
+
+
+def test_filas_repetidas_en_dos_archivos_se_cuentan_una_vez(tmp_path):
+    # El mismo bloque llega dos veces cuando un .zip cambia la «ñ» del nombre del archivo
+    filas = ["2026-12-02T07:00:01.100-05:00,192.0.2.1,gateway,0.12",
+             "2026-12-02T07:00:02.100-05:00,192.0.2.1,gateway,"]
+    escribir_monitoreo(tmp_path, "20261202-0700-mañana", filas)
+    escribir_monitoreo(tmp_path, "20261202-0700-ma\u251c\u2592ana", filas)
+    mon = cargar.cargar_monitoreo(tmp_path, CODIGOS)
+    assert len(mon) == 2
+    assert mon["rtt_ms"].isna().sum() == 1
+
+
+def test_cambio_de_ruta_separa_la_serie_de_1111():
+    mon = pd.DataFrame({
+        "hora": [ts("2026-12-14T18:59:00-05:00"), ts("2026-12-15T07:00:00-05:00"),
+                 ts("2026-12-15T07:00:00-05:00")],
+        "bloque_id": "b", "destino": pd.Categorical(["1.1.1.1", "1.1.1.1", "GW"]),
+        "tipo_destino": "externo", "rtt_ms": [7.2, 70.5, 0.12],
+    })
+    r = cargar.separar_cambio_ruta(mon)
+    assert list(r["destino"].astype(str)) == ["1.1.1.1", "1.1.1.1-R2", "GW"]
+    assert list(r["rtt_ms"]) == [7.2, 70.5, 0.12]

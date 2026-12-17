@@ -20,9 +20,9 @@
 
   const PIE_GENERAL = 'Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES';
   const PIES = {
-    'piloto': 'Piloto por cable del 24 al 27/11/2026 · valida el procedimiento; no entra en la línea base',
-    'retardo': 'Monitoreo por cable, 24 al 27/11/2026, sin las sondas a ±5 s de iperf3 · preliminar',
-    'capacidad': '15 sesiones con iperf3 y 46 con pruebas web, 24 al 27/11/2026 · preliminar',
+    'campana': 'Campaña por cable, 01 al 16/12/2026 · preliminar hasta el cierre del 22/12',
+    'retardo': 'Monitoreo por cable, 01 al 16/12/2026, sin las sondas a ±5 s de iperf3 · preliminar',
+    'capacidad': '14 sesiones con iperf3 (10 y 17 h) y 87 con pruebas web, 01 al 16/12/2026 · medianas, preliminar',
     'piloto-b': 'Piloto del componente B, 30/11/2026 · RSSI mediana en reposo, 2 min por espacio'
   };
   const SIN_PIE = ['portada', 'preguntas'];
