@@ -32,7 +32,7 @@ Los parámetros vienen de tres fuentes. La Y.1540 define el retardo (IPTD), su v
 
 ## 8. Diseño mixto: cable y Wi-Fi, a la misma hora
 
-El diseño tiene dos componentes con los mismos instrumentos y los mismos destinos. El A mide por cable, de forma automática, todas las horas de los días hábiles: doce sesiones diarias, dos de ellas con iperf3, a las 10 y a las 17 h, y monitoreo continuo; suma unas 170 sesiones y 140 horas. El B mide por Wi-Fi con un portátil, en visitas de treinta minutos a tres espacios de uso común, en la mañana y en la tarde: seis estratos con al menos cinco visitas cada uno, unas treinta. Cada visita tiene una observación por cable a la misma hora y hacia los mismos destinos, que sirve de control. Las visitas evitan los quince minutos en que el equipo fijo hace iperf3.
+El diseño tiene dos componentes con los mismos instrumentos y los mismos destinos. El A mide por cable, de forma automática, todas las horas de los días hábiles: doce sesiones diarias, dos de ellas con iperf3, a las 10 y a las 17 h, y monitoreo continuo; suma unas 170 sesiones y 140 horas. El B mide por Wi-Fi con un portátil, en visitas de treinta minutos a tres espacios de uso común, en la mañana y en la tarde: seis estratos con cinco visitas válidas cada uno, en días distintos, y un mínimo aceptado de cuatro: de veinticuatro a treinta visitas válidas. Cada visita tiene una observación por cable a la misma hora y hacia los mismos destinos, que sirve de control. Las visitas evitan los quince minutos en que el equipo fijo hace iperf3.
 
 ## 9. Una sesión, siete pasos en orden fijo
 

@@ -147,13 +147,27 @@ def test_cv3_cambio_de_ap_despues_de_la_sesion_recorta_el_monitoreo(wifi):
 
 
 def test_cobertura_cuenta_validas_por_punto_y_franja(wifi):
+    t = pd.Timestamp("2026-12-15T09:00:00-05:00")
     res = pd.DataFrame({"punto": ["P1", "P1", "P2", "P3"], "franja": ["mañana", "tarde", "mañana", "tarde"],
+                        "inicio": [t, t + pd.Timedelta(hours=6), t, t + pd.Timedelta(hours=6)],
                         "valida": [True, True, False, True]})
     c = visitas.cobertura(res, objetivo=5)
     assert c.loc[("P1", "mañana"), "validas"] == 1
     assert c.loc[("P2", "mañana"), "realizadas"] == 1 and c.loc[("P2", "mañana"), "validas"] == 0
     assert c.loc[("P2", "tarde"), "faltan"] == 5
+    assert c.loc[("P2", "tarde"), "faltan_minimo"] == 4
     assert len(c) == 6
+
+
+def test_cobertura_cuenta_una_visita_valida_por_dia():
+    t = pd.Timestamp("2026-12-17T08:00:00-05:00")
+    res = pd.DataFrame({"punto": ["P2"] * 3, "franja": ["mañana"] * 3,
+                        "inicio": [t, t + pd.Timedelta(hours=1), t + pd.Timedelta(days=1)],
+                        "valida": [True, True, True]})
+    c = visitas.cobertura(res, objetivo=5, minimo=4).loc[("P2", "mañana")]
+    assert c["realizadas"] == 3 and c["validas"] == 3
+    assert c["dias_validos"] == 2              # dos válidas el mismo día cuentan una vez
+    assert c["faltan"] == 3 and c["faltan_minimo"] == 2
 
 
 def _ventana(inicio, destino, rtts):
@@ -201,4 +215,67 @@ def test_registro_markdown_lista_cada_visita_con_fecha_y_validez():
                         "cambio_ap": [pd.NaT], "cambio_en_sesion": [True]})
     md = visitas.registro_markdown(res, visitas.cobertura(res), "16 de diciembre de 2026")
     assert "| 15/12/2026 | 09:11 | P2 | Laboratorio Industrial | mañana | 5 GHz (48) | −50 | No: CV-3" in md
-    assert "| P2 | mañana | 1 | 0 | 5 |" in md
+    assert "| P2 | mañana | 1 | 0 | 0 | 4 | 5 |" in md
+
+
+# --- Prueba de control del portátil (quinta revisión, M1) -------------------------
+
+def control(wifi: Path, nombre: str, modo: str, inicio: str, sesion_id: str, minutos: int = 15,
+            rssi: float | None = None, interrumpida: bool = False) -> None:
+    d = wifi / "visitas" / nombre
+    d.mkdir(parents=True)
+    fin = (pd.Timestamp(inicio) + pd.Timedelta(minutes=minutos)).isoformat()
+    env = f"visita={nombre}\npunto=CTL\nmodo={modo}\nlugar=Control {modo}\ninicio={inicio}\nfin={fin}\n"
+    if interrumpida:
+        env += "interrumpida=si\n"
+    (d / "sesion.env").write_text(env, encoding="utf-8")
+    if rssi is not None:
+        (d / "resumen_wifi.csv").write_text(
+            "rssi,ruido,snr,canal,ancho,mcs,tasa_nominal,reintentos,ocupacion,psm,bssids\n"
+            f"{rssi},,,36,40,9,400.0,0.0,,off,{AP1}\n", encoding="utf-8")
+        iw_log(d / "iw.log", lecturas_fijas(inicio, senal=int(rssi), minutos=minutos))
+    s_ini = (pd.Timestamp(inicio) + pd.Timedelta(minutes=3)).isoformat()
+    with open(wifi / "sesiones.csv", "a", encoding="utf-8") as f:
+        f.write(f"{sesion_id},{s_ini},600,CTL,control-{modo}\n")
+    with open(wifi / "iperf3.csv", "a", encoding="utf-8") as f:
+        f.write(f"{sesion_id},{s_ini},{s_ini},masnet,TCP,individual,bajada,{95.0 if modo == 'cable' else 60.0},\n")
+        f.write(f"{sesion_id},{s_ini},{s_ini},masnet,TCP,individual,subida,{70.0 if modo == 'cable' else 50.0},\n")
+
+
+def test_resumen_control_lee_las_dos_partes_y_no_las_cuenta_como_visitas(wifi):
+    control(wifi, "20261217-1115_CTL-cable", "cable", "2026-12-17T11:15:00-05:00", "s1")
+    control(wifi, "20261217-1135_CTL-wifi", "wifi", "2026-12-17T11:35:00-05:00", "s2", rssi=-35)
+    ctl = visitas.resumen_control(wifi).set_index("modo")
+    assert list(ctl.index) == ["cable", "wifi"]
+    assert ctl.loc["cable", "goodput_bajada"] == 95.0 and ctl.loc["wifi", "goodput_subida"] == 50.0
+    assert ctl.loc["wifi", "rssi"] == -35 and ctl.loc["wifi", "banda"] == "5 GHz"
+    assert pd.isna(ctl.loc["cable", "rssi"])
+    assert not ctl.loc["cable", "interrumpida"]
+    assert len(visitas.resumen_visitas(wifi, sin_monitoreo())) == 0
+
+
+def test_resumen_control_marca_la_parte_interrumpida(wifi):
+    control(wifi, "20261217-1115_CTL-cable", "cable", "2026-12-17T11:15:00-05:00", "s1", interrumpida=True)
+    assert visitas.resumen_control(wifi).iloc[0]["interrumpida"]
+
+
+def test_comparar_control_da_diferencia_de_medianas_e_ipdv_por_destino():
+    t = pd.Timestamp("2026-12-17T11:15:00-05:00")
+    ctl = pd.Series({"inicio": t, "fin": t + pd.Timedelta(seconds=999)})
+    pico = [1.0] * 990 + [200.0] * 10            # IPDV del portátil ≈ 199 ms
+    mon_p = pd.concat([_ventana(t, "GW", pico), _ventana(t, "LMS", [12.5] * 1000)])
+    mon_f = pd.concat([_ventana(t, "GW", [0.1] * 1000), _ventana(t, "LMS", [12.0] * 1000),
+                       _ventana(t + pd.Timedelta(hours=2), "GW", [50.0] * 100)])   # fuera de la ventana
+    comp = visitas.comparar_control(ctl, mon_f, mon_p).set_index("destino")
+    assert list(comp.index) == ["GW", "LMS"]
+    assert comp.loc["GW", "diferencia"] == pytest.approx(0.9)
+    assert comp.loc["LMS", "diferencia"] == pytest.approx(0.5)
+    assert comp.loc["GW", "ipdv_portatil"] > 150 and comp.loc["GW", "ipdv_fijo"] == pytest.approx(0.0)
+    assert comp.loc["GW", "perdida_portatil"] == 0
+
+
+def test_comparar_control_por_wifi_compara_la_puerta_de_enlace_de_cada_red():
+    t = pd.Timestamp("2026-12-17T11:35:00-05:00")
+    ctl = pd.Series({"inicio": t, "fin": t + pd.Timedelta(seconds=999)})
+    comp = visitas.comparar_control(ctl, _ventana(t, "GW", [0.1] * 1000), _ventana(t, "GW-W", [4.1] * 1000))
+    assert comp.set_index("destino").loc["GW", "diferencia"] == pytest.approx(4.0)

@@ -283,15 +283,16 @@ def main(argv: list[str] | None = None) -> int:
         m, t = cob_vis.loc[(punto, "mañana")], cob_vis.loc[(punto, "tarde")]
         filas.append([f"{punto} ({lugares_punto.get(punto, '--')})",
                       f"{int(m.validas)} de {int(m.realizadas)}", f"{int(t.validas)} de {int(t.realizadas)}",
-                      str(int(m.faltan + t.faltan))])
+                      str(int(m.faltan_minimo + t.faltan_minimo)), str(int(m.faltan + t.faltan))])
     t_cob_vis = tabla_latex(
         pd.DataFrame(filas), ["Punto (lugar de las visitas válidas)", "Mañana (válidas de realizadas)",
-                              "Tarde (válidas de realizadas)", "Faltan para 5 por franja"],
+                              "Tarde (válidas de realizadas)", "Faltan para 4 por franja", "Faltan para 5 por franja"],
         f"Visitas válidas por punto y franja frente al diseño de cinco por estrato, hasta el {corte_txt}.",
         "tab:cobertura_visitas", "Elaboración propia con los datos de las visitas del portátil",
-        "mañana, inicio antes de las 13:00. Cada estrato necesita cinco visitas válidas en días distintos "
-        "(Sección~\\ref{sec:diseno_muestral}).",
-        alineacion="|>{\\raggedright\\arraybackslash}X|c|c|c|")
+        "mañana, inicio antes de las 13:00. Cada estrato necesita cinco visitas válidas en días distintos, con un "
+        "mínimo aceptado de cuatro (Sección~\\ref{sec:diseno_muestral}); dos visitas válidas del mismo punto y "
+        "franja en un mismo día cuentan una sola vez.",
+        alineacion=columnas(5, 0.30))
 
     nombres_vis = {**NOMBRES, "GW": "Puerta de enlace de cada red"}
     t_vis = tabla_latex(
@@ -306,6 +307,56 @@ def main(argv: list[str] | None = None) -> int:
         "prueba iperf3; la tabla da la mediana entre visitas y, para el aporte del Wi-Fi (diferencia entre las "
         "medianas, Sección~\\ref{sec:procesamiento}), también el mínimo y el máximo.",
         alineacion=columnas(7, 0.25))
+
+    # --- Prueba de control del portátil (quinta revisión, M1) ----------------
+    ctl = visitas.resumen_control(args.wifi)
+    ctl = ctl[(ctl["inicio"] <= hasta) & ~ctl["interrumpida"]].sort_values("inicio")
+    partes = {modo: g.iloc[-1] for modo, g in ctl.groupby("modo")}   # la última completa de cada modo
+    comp_ctl = {modo: visitas.comparar_control(c, valido, valido_wifi) for modo, c in partes.items()}
+    titulos_ctl = {
+        "cable": "Portátil por cable, en la oficina del equipo fijo ({h})",
+        "wifi": "Portátil por Wi-Fi, junto a un punto de acceso ({h}; RSSI de {rssi}~dBm, {banda})"}
+    filas = []
+    for modo in ("cable", "wifi"):
+        if modo not in comp_ctl or comp_ctl[modo].empty:
+            continue
+        c = partes[modo]
+        filas.append([titulos_ctl[modo].format(h=c["inicio"].strftime("%d/%m, %H:%M"),
+                                               rssi=num(c["rssi"], 0).replace("-", "$-$"), banda=c["banda"]),
+                      "", "", "", "", "", ""])
+        for r in comp_ctl[modo].itertuples():
+            filas.append([nombres_vis[r.destino] if modo == "wifi" else NOMBRES[r.destino],
+                          num(r.rtt_portatil, 2), num(r.rtt_fijo, 2), num(r.diferencia, 2),
+                          num(r.ipdv_portatil, 1), num(r.ipdv_fijo, 1), num(r.perdida_portatil, 2)])
+    t_ctl = tabla_latex(
+        pd.DataFrame(filas, columns=range(7)) if filas else pd.DataFrame([["Sin datos", "", "", "", "", "", ""]]),
+        ["Destino", "RTT portátil (ms)", "RTT equipo fijo (ms)", "Diferencia (ms)", "IPDV portátil (ms)",
+         "IPDV equipo fijo (ms)", "Pérdida portátil (\\%)"],
+        "Prueba de control del portátil frente al equipo fijo por cable en la misma ventana.", "tab:control",
+        "Elaboración propia con los datos de la prueba de control y del equipo fijo",
+        "RTT mediano de cada equipo en la ventana de cada parte, de 15~min, sin las sondas a $\\pm5$~s de una "
+        "prueba iperf3; diferencia, mediana del portátil menos la del equipo fijo; IPDV, percentil 99,9 del RTT "
+        "menos el mínimo (Ecuación~\\ref{eq:ipdv}). Por cable, la diferencia estima el efecto del instrumento; "
+        "por Wi-Fi, el aporte del tramo inalámbrico con buena señal.",
+        alineacion=columnas(7, 0.25), tamano="scriptsize")
+
+    # --- Datos de la figura de la RSSI por visita (sexta revisión, A1 y P1) ---
+    fig_rssi = pd.DataFrame({"rssi": validas["rssi"].to_numpy() if len(res_vis) else []})
+    for punto in visitas.PUNTOS + ["CTL"]:
+        for col, fuente_col in (("gp", "goodput_bajada"), ("rtt", "rtt_gw_mediano")):
+            fig_rssi[f"{col}{punto}"] = np.nan
+    fig_rssi["ipdvP1"] = fig_rssi["ipdvP2"] = fig_rssi["ipdvP3"] = fig_rssi["ipdvCTL"] = np.nan
+    for i, v in enumerate(validas.itertuples() if len(res_vis) else []):
+        fig_rssi.loc[i, f"gp{v.punto}"] = v.goodput_bajada
+        fig_rssi.loc[i, f"rtt{v.punto}"] = v.rtt_gw_mediano
+        if v.visita in y_idx.index:
+            fig_rssi.loc[i, f"ipdv{v.punto}"] = y_idx.loc[v.visita, "ipdv_ms"]
+    if "wifi" in comp_ctl and not comp_ctl["wifi"].empty:
+        c, gwc = partes["wifi"], comp_ctl["wifi"].set_index("destino")
+        if "GW" in gwc.index:
+            fig_rssi.loc[len(fig_rssi), ["rssi", "gpCTL", "rttCTL", "ipdvCTL"]] = [
+                c["rssi"], c["goodput_bajada"], gwc.loc["GW", "rtt_portatil"], gwc.loc["GW", "ipdv_portatil"]]
+    fig_rssi.to_csv(salida / "visitas_rssi.csv", index=False, float_format="%.3f", na_rep="nan")
 
     # --- Matriz de hallazgos -------------------------------------------------
     ip_publico = ip_campana[ip_campana["servidor"].astype(str).str.contains("masnet")]
@@ -395,6 +446,14 @@ def main(argv: list[str] | None = None) -> int:
             "VisitasInvalidas": str(len(res_vis) - len(validas)),
             "VisitasDias": str(res_vis["inicio"].dt.date.nunique()),
             "VisitasFaltan": str(int(cob_vis["faltan"].sum())),
+            "VisitasFaltanMinimo": str(int(cob_vis["faltan_minimo"].sum())),
+            "EstratosBajoMinimo": str(int((cob_vis["faltan_minimo"] > 0).sum())),
+            "VisitasRSSIPdosMin": num(validas.loc[validas["punto"] == "P2", "rssi"].min(), 0).replace("-", "$-$"),
+            "VisitasRSSIPdosMax": num(validas.loc[validas["punto"] == "P2", "rssi"].max(), 0).replace("-", "$-$"),
+            "VisitasRSSIPtresMin": num(validas.loc[validas["punto"] == "P3", "rssi"].min(), 0).replace("-", "$-$"),
+            "VisitasRSSIPtresMax": num(validas.loc[validas["punto"] == "P3", "rssi"].max(), 0).replace("-", "$-$"),
+            "VisitasRSSIPunoMin": num(validas.loc[validas["punto"] == "P1", "rssi"].min(), 0).replace("-", "$-$"),
+            "VisitasRSSIPunoMax": num(validas.loc[validas["punto"] == "P1", "rssi"].max(), 0).replace("-", "$-$"),
             "VisitasBandaDos": str(len(cafe)),
             "VisitasCVtres": str(int(res_vis["cambio_en_sesion"].sum())),
             "VisitasCambioFuera": str(int((validas["cambio_ap"].notna() & ~validas["cambio_en_sesion"]).sum())),
@@ -430,6 +489,24 @@ def main(argv: list[str] | None = None) -> int:
     if "1.1.1.1-R2" in r_idx.index:
         cifras.update({"RttCfAntes": num(r_idx.loc["1.1.1.1", "rtt_mediano"], 1),
                        "RttCfDespues": num(r_idx.loc["1.1.1.1-R2", "rtt_mediano"], 1)})
+    for modo, clave in (("cable", "Cable"), ("wifi", "Wifi")):
+        if modo not in comp_ctl or comp_ctl[modo].empty:
+            continue
+        c, cc = partes[modo], comp_ctl[modo].set_index("destino")
+        cifras.update({
+            f"Control{clave}Fecha": c["inicio"].strftime("%d/%m"), f"Control{clave}Hora": c["inicio"].strftime("%H:%M"),
+            f"Control{clave}GoodputBajada": num(c["goodput_bajada"], 1),
+            f"Control{clave}GoodputSubida": num(c["goodput_subida"], 1),
+            f"Control{clave}DifMin": num(cc["diferencia"].min(), 2), f"Control{clave}DifMax": num(cc["diferencia"].max(), 2),
+        })
+        if "GW" in cc.index:
+            cifras.update({f"Control{clave}DifGW": num(cc.loc["GW", "diferencia"], 2),
+                           f"Control{clave}RTTgw": num(cc.loc["GW", "rtt_portatil"], 2),
+                           f"Control{clave}IPDVgw": num(cc.loc["GW", "ipdv_portatil"], 1),
+                           f"Control{clave}IPDVgwFijo": num(cc.loc["GW", "ipdv_fijo"], 1)})
+        if modo == "wifi":
+            cifras.update({"ControlWifiRSSI": num(c["rssi"], 0).replace("-", "$-$"), "ControlWifiBanda": c["banda"],
+                           "ControlWifiMCS": num(c["mcs"], 0)})
     m_dia = cob_dia.groupby(level="franja")[["horas_validas", "horas_programadas"]].sum()
     cifras.update({"CoberturaMananaPct": num(100 * m_dia.loc["mañana", "horas_validas"]
                                              / m_dia.loc["mañana", "horas_programadas"], 0),
@@ -441,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
     tablas = {"tab_validez.tex": t_validez, "tab_linea_base.tex": t_lb, "tab_y1541.tex": t_y,
               "tab_goodput.tex": t_gp, "tab_cortes.tex": t_cortes, "tab_cobertura.tex": t_cob_dia,
               "tab_visitas.tex": t_visitas, "tab_cobertura_visitas.tex": t_cob_vis, "tab_wifi_cable.tex": t_vis,
-              "tab_hallazgos.tex": t_h}
+              "tab_hallazgos.tex": t_h, "tab_control.tex": t_ctl}
     for nombre, texto in tablas.items():
         (salida / nombre).write_text(texto, encoding="utf-8")
     resumen.to_csv(intermedias / "resumen_destino.csv", index=False)
@@ -454,6 +531,9 @@ def main(argv: list[str] | None = None) -> int:
     comp.to_csv(intermedias / "visitas_vs_cable.csv", index=False)
     y_vis.to_csv(intermedias / "visitas_y1541.csv", index=False)
     cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
+    ctl.to_csv(intermedias / "control.csv", index=False)
+    for modo, c in comp_ctl.items():
+        c.to_csv(intermedias / f"control_{modo}.csv", index=False)
     cob_dia.to_csv(intermedias / "cobertura_dia_franja.csv")
     matriz.to_csv(intermedias / "hallazgos.csv", index=False)
 

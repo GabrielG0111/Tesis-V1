@@ -161,16 +161,25 @@ def resumen_visitas(wifi: Path, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
-def cobertura(res: pd.DataFrame, objetivo: int = 5) -> pd.DataFrame:
-    """Visitas realizadas y válidas por punto y franja, frente al objetivo del diseño muestral."""
+def cobertura(res: pd.DataFrame, objetivo: int = 5, minimo: int = 4) -> pd.DataFrame:
+    """Visitas realizadas y válidas por punto y franja, frente al diseño muestral (Capítulo II).
+
+    Cada estrato necesita visitas válidas en días distintos: dos válidas del mismo punto y franja en un mismo
+    día cuentan una sola vez (`dias_validos`). `faltan` es lo que falta para el diseño y `faltan_minimo`, para
+    el mínimo aceptado.
+    """
     idx = pd.MultiIndex.from_product([PUNTOS, FRANJAS], names=["punto", "franja"])
     if len(res):
-        g = res.groupby(["punto", "franja"])["valida"]
-        c = pd.DataFrame({"realizadas": g.size(), "validas": g.sum()}).reindex(idx, fill_value=0)
+        r = res.assign(dia=pd.to_datetime(res["inicio"]).dt.date)
+        g = r.groupby(["punto", "franja"])
+        dias = r[r["valida"]].groupby(["punto", "franja"])["dia"].nunique()
+        c = pd.DataFrame({"realizadas": g.size(), "validas": g["valida"].sum(), "dias_validos": dias})
+        c = c.reindex(idx).fillna(0)
     else:
-        c = pd.DataFrame({"realizadas": 0, "validas": 0}, index=idx)
+        c = pd.DataFrame({"realizadas": 0, "validas": 0, "dias_validos": 0}, index=idx)
     c = c.astype(int)
-    c["faltan"] = (objetivo - c["validas"]).clip(lower=0)
+    c["faltan"] = (objetivo - c["dias_validos"]).clip(lower=0)
+    c["faltan_minimo"] = (minimo - c["dias_validos"]).clip(lower=0)
     return c
 
 
@@ -257,8 +266,79 @@ def registro_markdown(res: pd.DataFrame, cob: pd.DataFrame, corte: str) -> str:
         rssi = f"{'−' if r.rssi < 0 else ''}{abs(r.rssi):.0f}"
         lineas.append(f"| {r.inicio.strftime('%d/%m/%Y')} | {r.inicio.strftime('%H:%M')} | {r.punto} | {r.lugar} | "
                       f"{r.franja} | {r.banda} ({r.canal}) | {rssi} | {validez} |")
-    lineas += ["", "## Cobertura frente al diseño (5 visitas válidas por punto y franja, en días distintos)", "",
-               "| Punto | Franja | Realizadas | Válidas | Faltan |", "|---|---|---|---|---|"]
+    lineas += ["", "## Cobertura frente al diseño (5 visitas válidas por punto y franja, en días distintos; "
+               "mínimo aceptado, 4)", "",
+               "Dos visitas válidas del mismo punto y franja en un mismo día cuentan una sola vez.", "",
+               "| Punto | Franja | Realizadas | Válidas | Días con visita válida | Faltan para 4 | Faltan para 5 |",
+               "|---|---|---|---|---|---|---|"]
     for (punto, franja), c in cob.iterrows():
-        lineas.append(f"| {punto} | {franja} | {c.realizadas} | {c.validas} | {c.faltan} |")
+        lineas.append(f"| {punto} | {franja} | {c.realizadas} | {c.validas} | {c.dias_validos} | "
+                      f"{c.faltan_minimo} | {c.faltan} |")
     return "\n".join(lineas) + "\n"
+
+
+def resumen_control(wifi: Path) -> pd.DataFrame:
+    """Una fila por parte de la prueba de control del portátil (carpetas visitas/<fecha-hora>_CTL-<modo>).
+
+    Por cable, el portátil mide desde la oficina del equipo fijo; por Wi-Fi, junto a un punto de acceso
+    (Capítulo II). Da la ventana, el goodput TCP de su sesión y, por Wi-Fi, la RSSI, la banda y el MCS.
+    """
+    wifi = Path(wifi)
+    ses = cargar_sesiones(wifi)
+    ip = cargar_iperf3(wifi)
+    filas = []
+    for carpeta in sorted((wifi / "visitas").glob("*_CTL-*")):
+        env = _leer_env(carpeta / "sesion.env")
+        modo = env.get("modo", carpeta.name.rsplit("-", 1)[-1])
+        inicio = pd.Timestamp(env["inicio"]).tz_convert(ZONA)
+        fin = pd.Timestamp(env["fin"]).tz_convert(ZONA) if env.get("fin") else pd.NaT
+        sesion = ses[(ses["nota"] == f"control-{modo}") & (ses["inicio"] >= inicio)
+                     & ((ses["inicio"] <= fin) if pd.notna(fin) else True)]
+        sid = sesion["sesion_id"].iloc[0] if len(sesion) else None
+        tcp = ip[(ip["sesion_id"] == sid) & (ip["protocolo"] == "TCP") & (ip["modo"] == "individual")]
+
+        def goodput(sentido):
+            v = tcp.loc[(tcp["sentido"] == sentido) & (tcp["error"] == ""), "goodput_mbps"].dropna()
+            return float(v.iloc[0]) if len(v) else float("nan")
+
+        fila = {"visita": env.get("visita", carpeta.name), "modo": modo, "inicio": inicio, "fin": fin,
+                "duracion_min": (fin - inicio).total_seconds() / 60 if pd.notna(fin) else float("nan"),
+                "interrumpida": env.get("interrumpida", "") == "si" or pd.isna(fin), "sesion_id": sid,
+                "goodput_bajada": goodput("bajada"), "goodput_subida": goodput("subida"),
+                "rssi": float("nan"), "banda": "", "mcs": float("nan")}
+        if (carpeta / "resumen_wifi.csv").exists():
+            r = pd.read_csv(carpeta / "resumen_wifi.csv").iloc[0]
+            asoc = leer_asociacion(carpeta / "iw.log") if (carpeta / "iw.log").exists() else pd.DataFrame()
+            freq = asoc["freq"].dropna().median() if len(asoc) else float("nan")
+            fila.update({"rssi": float(r["rssi"]), "mcs": float(r["mcs"]),
+                         "banda": banda(freq) if freq == freq else ("2,4 GHz" if int(r["canal"]) <= 14 else "5 GHz")})
+        filas.append(fila)
+    return pd.DataFrame(filas, columns=["visita", "modo", "inicio", "fin", "duracion_min", "interrumpida",
+                                        "sesion_id", "goodput_bajada", "goodput_subida", "rssi", "banda", "mcs"])
+
+
+def comparar_control(ctl: pd.Series, mon_fijo: pd.DataFrame, mon_portatil: pd.DataFrame) -> pd.DataFrame:
+    """Portátil frente al equipo fijo por cable en la ventana de una parte del control, por destino.
+
+    `diferencia` es la mediana del portátil menos la del equipo fijo: por cable estima el efecto del
+    instrumento; por Wi-Fi, el aporte del tramo inalámbrico con buena señal. La IPDV es la de la
+    Ecuación de la Sección de procesamiento (percentil 99,9 menos el mínimo). La puerta de enlace de cada
+    red se compara como «GW».
+    """
+    from .linea_base import resumen_destino
+
+    def ventana(mon):
+        m = mon[(mon["hora"] >= ctl["inicio"]) & (mon["hora"] <= ctl["fin"])].copy()
+        m["destino"] = m["destino"].astype(str).replace({"GW-W": "GW"})
+        m = m[m["destino"].isin(DESTINOS_COMUNES)]
+        return resumen_destino(m).set_index("destino") if len(m) else pd.DataFrame()
+
+    p, f = ventana(mon_portatil), ventana(mon_fijo)
+    comunes = [d for d in DESTINOS_COMUNES if d in p.index and d in f.index]
+    comp = pd.DataFrame({
+        "rtt_portatil": p.loc[comunes, "rtt_mediano"], "rtt_fijo": f.loc[comunes, "rtt_mediano"],
+        "ipdv_portatil": p.loc[comunes, "ipdv"], "ipdv_fijo": f.loc[comunes, "ipdv"],
+        "perdida_portatil": p.loc[comunes, "perdida_pct"], "perdida_fijo": f.loc[comunes, "perdida_pct"],
+        "sondas_portatil": p.loc[comunes, "enviadas"]}, index=comunes)
+    comp["diferencia"] = comp["rtt_portatil"] - comp["rtt_fijo"]
+    return comp.reset_index().rename(columns={"index": "destino"})

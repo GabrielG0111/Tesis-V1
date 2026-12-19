@@ -1,0 +1,59 @@
+% Goodput, RTT e IPDV hacia la puerta de enlace frente a la RSSI de cada visita válida (componente B)
+% Datos: Capítulos/resultados/visitas_rssi.csv, generado por Práctica/analisis/analizar.py
+% Las líneas verticales son los límites de los terciles del piloto B (-56 y -48 dBm).
+\pgfplotstableread[col sep=comma]{Capítulos/resultados/visitas_rssi.csv}\visitasrssi
+\definecolor{SerieUno}{HTML}{257DE0}
+\definecolor{SerieDos}{HTML}{F47230}
+\definecolor{SerieTres}{HTML}{00B894}
+\begin{tikzpicture}
+  \begin{groupplot}[
+    group style={group size=1 by 3, vertical sep=0.55cm, x descriptions at=edge bottom},
+    width=0.86\textwidth, height=3.9cm,
+    xmin=-70, xmax=-34, xtick={-70,-65,...,-35},
+    x tick label style={font=\tiny, /pgf/number format/use comma},
+    y tick label style={font=\tiny, /pgf/number format/use comma, /pgf/number format/1000 sep={}},
+    ylabel style={font=\scriptsize, align=center}, xlabel style={font=\scriptsize},
+    ymajorgrids, grid style={gray!20},
+    axis line style={gray!60}, tick style={gray!60},
+    unbounded coords=discard, clip=false,
+    every axis plot/.append style={only marks, mark size=2.4pt, line width=0.6pt},
+    legend style={font=\scriptsize, draw=none, fill=none, legend columns=4,
+      /tikz/every even column/.append style={column sep=8pt}},
+  ]
+    % --- Goodput de bajada ------------------------------------------------
+    \nextgroupplot[ylabel={\textit{Goodput} de\\bajada (Mbit/s)}, ymin=0, ymax=70, legend to name=leyendarssi]
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-56,0) -- (axis cs:-56,70);
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-48,0) -- (axis cs:-48,70);
+    \node[font=\tiny, text=gray!70!black, anchor=south] at (axis cs:-63,70) {región de P3};
+    \node[font=\tiny, text=gray!70!black, anchor=south] at (axis cs:-52,70) {región de P2};
+    \node[font=\tiny, text=gray!70!black, anchor=south] at (axis cs:-41,70) {región de P1};
+    \addplot[SerieUno, mark=*, mark options={draw=white}] table[x=rssi, y=gpP1]{\visitasrssi};
+    \addlegendentry{P1 (biblioteca)}
+    \addplot[SerieDos, mark=square*, mark options={draw=white}] table[x=rssi, y=gpP2]{\visitasrssi};
+    \addlegendentry{P2 (laboratorio)}
+    \addplot[SerieTres, mark=triangle*, mark size=3pt, mark options={draw=white}] table[x=rssi, y=gpP3]{\visitasrssi};
+    \addlegendentry{P3 (pasillo del bloque D)}
+    \addplot[black, mark=star, mark size=3pt] table[x=rssi, y=gpCTL]{\visitasrssi};
+    \addlegendentry{Control junto a un punto de acceso}
+    % --- RTT mediano hacia la puerta de enlace ----------------------------
+    \nextgroupplot[ylabel={RTT mediano a la\\puerta de enlace (ms)}, ymin=0, ymax=40]
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-56,0) -- (axis cs:-56,40);
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-48,0) -- (axis cs:-48,40);
+    \addplot[SerieUno, mark=*, mark options={draw=white}] table[x=rssi, y=rttP1]{\visitasrssi};
+    \addplot[SerieDos, mark=square*, mark options={draw=white}] table[x=rssi, y=rttP2]{\visitasrssi};
+    \addplot[SerieTres, mark=triangle*, mark size=3pt, mark options={draw=white}] table[x=rssi, y=rttP3]{\visitasrssi};
+    \addplot[black, mark=star, mark size=3pt] table[x=rssi, y=rttCTL]{\visitasrssi};
+    % --- IPDV hacia la puerta de enlace -----------------------------------
+    \nextgroupplot[ylabel={IPDV a la\\puerta de enlace (ms)}, ymin=0, ymax=1000, xlabel={RSSI de la visita (dBm)}]
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-56,0) -- (axis cs:-56,1000);
+    \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-48,0) -- (axis cs:-48,1000);
+    \draw[gray!70!black, line width=0.6pt] (axis cs:-70,50) -- (axis cs:-34,50);
+    \node[font=\tiny, text=gray!70!black, anchor=south west, inner sep=1pt] at (axis cs:-70,50)
+      {objetivo de las clases 0 y 1: 50~ms};
+    \addplot[SerieUno, mark=*, mark options={draw=white}] table[x=rssi, y=ipdvP1]{\visitasrssi};
+    \addplot[SerieDos, mark=square*, mark options={draw=white}] table[x=rssi, y=ipdvP2]{\visitasrssi};
+    \addplot[SerieTres, mark=triangle*, mark size=3pt, mark options={draw=white}] table[x=rssi, y=ipdvP3]{\visitasrssi};
+    \addplot[black, mark=star, mark size=3pt] table[x=rssi, y=ipdvCTL]{\visitasrssi};
+  \end{groupplot}
+  \node[anchor=south] at ([yshift=10pt]group c1r1.north) {\pgfplotslegendfromname{leyendarssi}};
+\end{tikzpicture}

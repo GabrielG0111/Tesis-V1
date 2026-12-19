@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Prueba de control del portátil frente al equipo fijo por cable en la misma ventana.}
+  \label{tab:control}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Destino} & \textbf{RTT portátil (ms)} & \textbf{RTT equipo fijo (ms)} & \textbf{Diferencia (ms)} & \textbf{IPDV portátil (ms)} & \textbf{IPDV equipo fijo (ms)} & \textbf{Pérdida portátil (\%)} \\
+    \hline
+    \multicolumn{7}{|l|}{\textit{Sin datos}} \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la prueba de control y del equipo fijo}
+  \noindent\textit{Nota:} RTT mediano de cada equipo en la ventana de cada parte, de 15~min, sin las sondas a $\pm5$~s de una prueba iperf3; diferencia, mediana del portátil menos la del equipo fijo; IPDV, percentil 99,9 del RTT menos el mínimo (Ecuación~\ref{eq:ipdv}). Por cable, la diferencia estima el efecto del instrumento; por Wi-Fi, el aporte del tramo inalámbrico con buena señal.
+\end{table}
