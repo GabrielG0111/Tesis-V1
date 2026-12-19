@@ -1,0 +1,50 @@
+\Anexo{Nota de avance para el docente tutor}
+\label{anexo:tutor}
+
+Esta nota acompaña la versión del 19 de diciembre de 2026 y se retira del documento final. Reúne los puntos que requieren una decisión del docente tutor y el estado de las observaciones de la sexta revisión, del 18 de diciembre.
+
+\section*{Puntos que requieren una decisión}
+
+\begin{enumerate}
+  \item \textbf{Completar las visitas en enero (C1).} Hay \cifraVisitasRealizadas{} visitas, \cifraVisitasValidas{} de ellas válidas. La mañana está casi completa, con 5, 4 y 3 días válidos en P1, P2 y P3; la tarde no, con 2, 1 y 1. Del 16 al 18 de diciembre no hubo visitas en la tarde: el 16 no se inició la prevista en el pasillo del bloque D, el 17 lo impidió un motivo personal y el 18 la institución cerró antes de la hora habitual. El 21 y el 22 no hay clases, por lo que esos días no representan el uso normal de la red. \textit{Propuesta:} hacer las \cifraVisitasFaltan{} visitas que faltan del 4 al 7 de enero de 2027, con el equipo fijo midiendo a la vez (Tabla~\ref{tab:calendario_visitas}). Con tres días, cada estrato llega al mínimo de cuatro; con el cuarto, a las cinco del diseño. \textit{Alternativa:} declarar incompletos los cuatro estratos que no llegan a cuatro. Se solicita confirmar, además, ese mínimo de cuatro.
+  \item \textbf{Fecha de la entrega al Tema 2 (M1).} \textit{Propuesta:} si se aprueba la extensión, entregar el 26 de diciembre el componente A y el componente B hasta el 18 de diciembre, con la prueba de control, y completar el componente B al terminar las visitas.
+  \item \textbf{Datos del 21 y el 22 de diciembre.} El equipo fijo sigue midiendo. \textit{Propuesta:} dejar esos días fuera de la línea base y usarlos como contraste con la red sin clases.
+  \item \textbf{Prueba UDP.} El servidor de Chile no inicia las pruebas desde el 17 de diciembre, y su espera alarga cada sesión de unos 6 a unos 12 minutos, lo que aumenta el riesgo de que el portátil cambie de punto de acceso durante la sesión (CV-3). \textit{Propuesta:} retirarla de las visitas de enero y declararlo.
+\end{enumerate}
+
+La extensión deja dos días entre la última visita y el cierre del trabajo, el 9 de enero. Para que no comprometa la entrega, la disección de las capturas (OE3), el análisis de las rutas y el programa de la correlación (OE4) se adelantan con los datos ya disponibles.
+
+\section*{Estado de las observaciones de la sexta revisión}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Estado de las observaciones de la sexta revisión.}
+  \label{tab:nota_tutor}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.07\textwidth}|>{\raggedright\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{ID} & \textbf{Estado} & \textbf{Qué se hizo y dónde} \\
+    \hline
+    C1 & Parcial & Visitas del 17 y el 18 registradas; cobertura por estrato con una visita válida por día (Tabla~\ref{tab:cobertura_visitas}). Pendiente de la decisión del punto 1. \\
+    \hline
+    C2 & Preparada & Comunicación al área de tecnologías de la información, en el Anexo~\ref{anexo:ti}, lista para que el docente tutor la canalice. \\
+    \hline
+    A1 & Atendida & P1 a P3 declarados como lugares; correlación con la RSSI de cada visita (Figura~\ref{fig:rssi_visitas}) y superposición en las limitaciones (Sección~\ref{sec:limitaciones}). \\
+    \hline
+    A2 & Atendida & Prueba de control procesada (Tabla~\ref{tab:control}). Por cable, el portátil mide casi lo mismo que el equipo fijo, de modo que no es la causa del retardo ni de su variación. H5 se mantiene; el adaptador USB no puede separarse de la red inalámbrica. El aporte del Wi-Fi se corrige a \cifraVisitasAporteGW~ms hacia la puerta de enlace: los valores de 12 a 32~ms por destino dependían del orden de envío de las sondas. \\
+    \hline
+    M1 & Atendida & Acuerdo del 17 de diciembre con el Tema 2, en la Sección~\ref{sec:gestion_datos}. La fecha depende del punto 2. \\
+    \hline
+    M2 & Parcial & Equipos, adaptador, autenticación de la red de estudiantes, IPv6 y presupuesto completados. Faltan el día de la autorización del equipo fijo y los datos que dependen del área de tecnologías de la información. El acceso de lectura a los datos lo concede el autor desde su cuenta. \\
+    \hline
+    B1 & Parcial & El repositorio sigue privado. La declaración de uso de inteligencia artificial se actualizó; su fecha se pone al contrastarla con la normativa institucional. \\
+    \hline
+    P1 & Parcial & La diapositiva 8 muestra las cinco visitas válidas por estrato y el mínimo de cuatro, y la 15, el Wi-Fi hasta el 18 de diciembre. La diapositiva de resultados del Wi-Fi se agrega al cerrar la campaña. \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}

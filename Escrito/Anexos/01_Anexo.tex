@@ -1,15 +1,85 @@
-\Anexo{Título del Anexo A}
+\Anexo{Comunicación al área de tecnologías de la información}
+\label{anexo:ti}
 
-\textit{[Incluya una descripción breve del contenido del anexo. Ejemplo: documentación técnica, diagramas, configuraciones, evidencias o instrumentos aplicados.]}
+Este anexo reproduce la comunicación que se entrega al docente tutor para que la canalice al área de tecnologías de la información, según la Sección~\ref{sec:etica}. La versión que se envía contiene las direcciones de los servidores; aquí se sustituyen por los códigos de la Sección~\ref{sec:destinos}, por la confidencialidad que el trabajo declara. \porcompletar{fecha de envío y respuesta del área}
+
+\vspace{0.3cm}
+\noindent\textbf{Asunto:} Mediciones de desempeño de la red para un trabajo de titulación: calendario, volumen y dos observaciones.
+
+\subsubsection*{1. Alcance de las mediciones}
+
+El trabajo de titulación caracteriza el desempeño extremo a extremo de la red de datos de la institución desde el punto de vista de un usuario. Solo se mide el servicio propio y solo se captura el tráfico del propio equipo; no se exploran equipos ni puertos, ni se accede a la gestión de ningún equipo de red.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Calendario y volumen de las mediciones que se comunican.}
+  \label{tab:anexo_ti_calendario}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Aspecto} & \textbf{Acceso cableado} & \textbf{Acceso inalámbrico} \\
+    \hline
+    Equipo & Equipo fijo de la institución, con la autorización del docente tutor y del responsable del Laboratorio Industrial & Portátil del estudiante, en la red de estudiantes \\
+    \hline
+    Calendario & Días hábiles desde el 24/11/2026, de 07:00 a 12:00 y de 14:00 a 19:00, hasta el 22/12/2026 y, si se aprueba la extensión, del 04 al 07/01/2027 & Visitas de 30~min a la biblioteca, al laboratorio y al pasillo del bloque D, del 01 al 18/12/2026 y, si se aprueba la extensión, del 04 al 07/01/2027 \\
+    \hline
+    Pruebas ligeras & Doce sesiones diarias de unos 3~min (ping, mtr, DNS y carga web) y un monitoreo de una sonda por segundo y destino, unos 11~kbit/s & Las mismas, durante cada visita \\
+    \hline
+    Pruebas de capacidad & Desde el 02/12, dos sesiones diarias, a las 10:00 y a las 17:00, con tres pruebas TCP de 30~s hacia un servidor público externo: unos 4~GB diarios & Una sesión por visita, con unos 90~s de saturación, nunca a la vez que las del equipo fijo \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia}
+\end{table}
+
+\subsubsection*{2. Pedido de conformidad}
+
+Se solicita al área que confirme si el calendario y el volumen de las pruebas de capacidad son aceptables, o que indique un ajuste: otro horario, menos pruebas o un servidor interno, si existe. Se solicita también el nombre de la política o del reglamento de uso aceptable de los recursos tecnológicos que aplica, para citarlo en el trabajo.
+
+\subsubsection*{3. Información que ayudaría a interpretar los resultados}
 
 \begin{itemize}
-  \item \textit{[Documentación técnica.]}
-  \item \textit{[Manuales de usuario y administración.]}
-  \item \textit{[Evidencias de pruebas.]}
-  \item \textit{[Autorizaciones y validaciones de la entidad receptora.]}
-  \item \textit{[Repositorio de versionamiento (enlace).]}
-  \item \textit{[Formatos de entrevistas y encuestas aplicadas.]}
+  \item El ancho de banda contratado hacia internet y la existencia de un limitador de velocidad por equipo. Por cable, el \textit{goodput} TCP mediano es de \cifraGoodputBajada~Mbit/s en bajada y \cifraGoodputSubida~Mbit/s en subida, sobre un enlace de 1~Gbit/s, y el primer segundo de cada prueba es varias veces más rápido que el resto.
+  \item Los eventos que consten en los registros de la red a las horas de la Tabla~\ref{tab:anexo_ti_cortes}, en las que dejaron de responder a la vez el segmento del sistema de gestión académica y los destinos de internet, mientras la puerta de enlace y los DNS de la red respondían con normalidad.
+  \item Tres episodios que afectaron solo a la salida a internet: el 11/12, de 08:00 a 09:00, con cerca del 3~\% de pérdida y el doble de retardo; el 17/12, de 09:39 a 10:05, con cerca del 6~\% de pérdida, medida a la vez por el equipo fijo y por el portátil; y el mismo día, desde las 11:38 hasta después de las 12:00, con más del 20~\% de pérdida.
+  \item La caída de DNS-B, hasta las 14:38, y de DNS-C, hasta las 16:05, en la tarde del 16/12, y la de DNS-E, en la red inalámbrica, desde las 08:19 o antes hasta un momento entre las 10:01 y las 10:16 del 17/12.
 \end{itemize}
 
-% \Anexo{Título del Anexo B}
-% Contenido...
+\begin{table}[htbp]
+  \centering
+  \caption{Cortes simultáneos del segmento del SGA y de la salida a internet que se consultan.}
+  \label{tab:anexo_ti_cortes}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|l|l|c|c|}
+    \hline
+    \textbf{Fecha} & \textbf{Hora} & \textbf{Cortes} & \textbf{Duración total (s)} \\
+    \hline
+    01/12/2026 & 15:31 y 16:10--16:20 & 8 & 284 \\
+    \hline
+    10/12/2026 & 14:15 y 16:01 & 3 & 105 \\
+    \hline
+    14/12/2026 & 09:34--09:52 y 10:44--10:48 & 7 & 256 \\
+    \hline
+    15/12/2026 & 18:41 & 1 & 38 \\
+    \hline
+    16/12/2026 & 17:00--17:28 & 5 & 123 \\
+    \hline
+    17/12/2026 & 08:43 y 18:01--18:02 & 3 & 68 \\
+    \hline
+  \end{tabular}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, hasta el 18/12/2026}
+\end{table}
+
+\subsubsection*{4. Observaciones que se informan}
+
+\begin{itemize}
+  \item \textbf{Filtrado por cable.} Desde el equipo fijo, al abrir una plataforma de video aparece una página de bloqueo, mientras que por la red inalámbrica el sitio carga con normalidad. Se entiende que es una política de filtrado de contenidos del acceso cableado, y se solicita confirmar su alcance. En el trabajo figura como una observación del contexto, no como un problema de la red.
+  \item \textbf{Certificado vencido.} Una de las direcciones públicas del sistema de gestión académica presenta un certificado TLS vencido: la verificación falló en los 237 intentos hechos entre el 10/12 y el 18/12, y el último correcto fue el del 03/12. Los DNS consultados ya no entregan esa dirección, de modo que no afecta a quien entra al sistema por su nombre; aun así, la dirección sigue respondiendo, y se sugiere renovar el certificado o retirarla.
+\end{itemize}

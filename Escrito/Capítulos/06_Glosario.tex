@@ -2,9 +2,37 @@
 \chapter*{GLOSARIO}
 \addcontentsline{toc}{chapter}{GLOSARIO}
 
-\noindent\textit{[Defina los términos técnicos relevantes utilizados en el documento.]}
-
 \begin{description}
-  \item[Término o sigla 1] \textit{[Definición técnica breve y clara.]}
-  \item[Término o sigla 2] \textit{[Definición técnica breve y clara.]}
+  \item[Acceso, campus y ruta externa] Los tres segmentos en que el trabajo divide el camino de un paquete: del equipo a la puerta de enlace, de esta a los servicios internos y de la institución a los destinos de internet.
+  \item[BSSID] Identificador de la interfaz de radio de un punto de acceso. Su cambio durante una visita indica que el portátil se asoció a otro punto de acceso.
+  \item[Campaña] Conjunto de mediciones programadas que forman la línea base. Se distingue del piloto, que solo valida el procedimiento.
+  \item[Captura] Registro de los paquetes que envía y recibe el propio equipo, para analizar después sus protocolos.
+  \item[Corte] Intervalo de tres segundos o más en que un destino deja de responder a las sondas consecutivas del monitoreo.
+  \item[CV-1 a CV-8] Criterios de validez que deciden si una sesión, una visita o una sonda se conserva, se marca o se descarta (Tabla~\ref{tab:criterios_validez}).
+  \item[dBm] Unidad logarítmica de potencia, referida a un milivatio. En una red inalámbrica, un valor más cercano a cero indica una señal más fuerte.
+  \item[DNS] Sistema que traduce los nombres de los servicios a direcciones IP. El servidor que resuelve las consultas de un equipo se denomina resolutor.
+  \item[Eficiencia TCP] Proporción de los bytes transmitidos que no fue necesario retransmitir.
+  \item[Estrato] Combinación de un punto de medición y una franja horaria, para la que el diseño muestral exige un número propio de visitas.
+  \item[Goodput] Tasa de datos útiles que recibe la aplicación, descontadas las cabeceras y las retransmisiones. Se expresa en Mbit/s.
+  \item[IPDV] Variación del retardo de los paquetes IP. En este trabajo se estima sobre el RTT, como la diferencia entre el percentil 99,9 y el mínimo.
+  \item[iperf3] Herramienta que genera tráfico TCP o UDP hacia un servidor para medir la capacidad que obtiene un flujo.
+  \item[IPLR] Tasa de pérdida de paquetes IP: proporción de los paquetes transmitidos que no llegan a su destino.
+  \item[IPTD] Retardo de transferencia de los paquetes IP entre dos puntos de medición, en un solo sentido.
+  \item[Línea base] Descripción del desempeño habitual de la red, con la que se comparan las mediciones posteriores.
+  \item[MCS] Índice que identifica la modulación y la codificación de un enlace inalámbrico. Un índice mayor corresponde a una tasa nominal mayor.
+  \item[Medición activa] Medición que introduce tráfico de prueba en la red. La pasiva, en cambio, observa el tráfico existente.
+  \item[Monitoreo] Envío continuo de una sonda por segundo a cada destino, durante toda la franja o toda la visita.
+  \item[mtr] Herramienta que combina ping y traceroute e informa el retardo y la pérdida en cada salto de la ruta.
+  \item[MTU] Tamaño del mayor paquete que un enlace transporta sin fragmentarlo.
+  \item[Puerta de enlace] Primer equipo de la red que recibe el tráfico dirigido fuera de la subred del usuario (GW).
+  \item[Punto de acceso] Equipo que conecta los dispositivos inalámbricos con la red cableada.
+  \item[RSSI] Intensidad de la señal recibida de un punto de acceso, en dBm.
+  \item[RTT] Tiempo de ida y vuelta: el que transcurre entre el envío de una sonda y la recepción de su respuesta.
+  \item[Sesión] Ejecución completa y ordenada de las pruebas del protocolo, desde un punto y en un momento determinados.
+  \item[SGA] Sistema de gestión académica de la institución. Se mide por su dirección interna (SGA-I) y por la pública (SGA-P).
+  \item[SNR] Relación entre la potencia de la señal y la del ruido del canal, en dB.
+  \item[Sonda] Paquete pequeño que se envía a un destino para medir su tiempo de respuesta o comprobar si se pierde.
+  \item[TLS] Protocolo que cifra la comunicación con un servicio y verifica su identidad mediante un certificado.
+  \item[TTR] Relación entre el tiempo real de una transferencia TCP y el ideal. Su cálculo requiere el ancho de banda disponible de la ruta.
+  \item[Visita] Medición de treinta minutos con el portátil en un punto inalámbrico, con monitoreo continuo y una sesión completa.
 \end{description}
