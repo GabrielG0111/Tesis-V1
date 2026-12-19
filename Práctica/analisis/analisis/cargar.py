@@ -26,6 +26,9 @@ DNS_A_RETIRADO = _ts("2026-11-30T09:46:00-05:00")  # dejó de responder y DHCP l
 # Entre el 14/12 a las 19:00 y el 15/12 a las 07:00 la ruta hacia 1.1.1.1 cambió (de 10 a 13 saltos y de unos
 # 7 a unos 71 ms), sin cambio hacia 8.8.8.8 ni en la red interna: desde entonces es otra serie.
 CAMBIO_RUTA_1111 = _ts("2026-12-15T00:00:00-05:00")
+# El portátil se movió al comienzo de esta visita, antes de la sesión (lo confirmó Gabriel el 19/12): la señal
+# bajó de -52 a -60 dBm a las 15:49 y desde las 15:50 es estable. Solo se usa el monitoreo desde entonces.
+PORTATIL_MOVIDO = {"20261215-1547_P2": _ts("2026-12-15T15:50:00-05:00")}
 MARGEN_CV8 = pd.Timedelta(seconds=5)
 
 

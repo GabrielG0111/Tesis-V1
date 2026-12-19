@@ -118,20 +118,31 @@ def minutos_atipicos(mon_valido: pd.DataFrame, umbral: float = 3.5, minimo_ms: f
                          "rtt_mediano": sel["rtt_ms"], "z": sel["z"].astype(float)}).reset_index(drop=True)
 
 
-def episodio_pico(mon_valido: pd.DataFrame, atipicos: pd.DataFrame) -> dict:
-    """Resume la hora (de un día) con más minutos atípicos frente a la misma hora de los demás días."""
+def episodios_pico(mon_valido: pd.DataFrame, atipicos: pd.DataFrame, n: int = 2) -> list[dict]:
+    """Las `n` horas con más minutos atípicos, una por día, frente a la misma hora de los demás días.
+
+    El RTT hacia 1.1.1.1 se compara solo con los días de su misma ruta, que cambió el 15/12.
+    """
+    if atipicos.empty:
+        return []
     a = atipicos.assign(dia=atipicos["minuto"].dt.strftime("%d/%m"), hora=atipicos["minuto"].dt.hour)
-    (dia, hora), minutos = a.groupby(["dia", "hora"]).size().idxmax(), int(a.groupby(["dia", "hora"]).size().max())
-    m = mon_valido.assign(dia=mon_valido["hora"].dt.tz_convert(ZONA).dt.strftime("%d/%m"),
-                          h=mon_valido["hora"].dt.tz_convert(ZONA).dt.hour)
-    en_hora = m[m["h"] == hora]
-    ep, ref = en_hora[en_hora["dia"] == dia], en_hora[en_hora["dia"] != dia]
-    cf, cf_ref = ep[ep["destino"] == "1.1.1.1"]["rtt_ms"], ref[ref["destino"] == "1.1.1.1"]["rtt_ms"]  # ruta anterior al 15/12
-    ext = ep[ep["destino"].astype(str).isin(EXTERNOS)]["rtt_ms"]
-    internos = ep[~ep["destino"].astype(str).isin(EXTERNOS)]["rtt_ms"]
-    return {"dia": dia, "hora": int(hora), "minutos": minutos,
-            "rtt_cf": float(cf.median()), "rtt_cf_ref": float(cf_ref.median()),
-            "perdida_ext": 100 * float(ext.isna().mean()), "perdida_int": 100 * float(internos.isna().mean())}
+    horas = a.groupby(["dia", "hora"]).size().rename("minutos").reset_index()
+    horas = horas.sort_values("minutos", ascending=False, kind="stable").drop_duplicates("dia").head(n)
+    tz = mon_valido["hora"].dt.tz_convert(ZONA)
+    m = mon_valido.assign(dia=tz.dt.strftime("%d/%m"), h=tz.dt.hour, destino=mon_valido["destino"].astype(str))
+    salida = []
+    for e in horas.itertuples():
+        en_hora = m[m["h"] == e.hora]
+        ep, ref = en_hora[en_hora["dia"] == e.dia], en_hora[en_hora["dia"] != e.dia]
+        ruta = "1.1.1.1-R2" if (ep["destino"] == "1.1.1.1-R2").any() else "1.1.1.1"
+        ext = ep["destino"].isin(EXTERNOS)
+        salida.append({
+            "dia": e.dia, "hora": int(e.hora), "minutos": int(e.minutos),
+            "rtt_cf": float(ep.loc[ep["destino"] == ruta, "rtt_ms"].median()),
+            "rtt_cf_ref": float(ref.loc[ref["destino"] == ruta, "rtt_ms"].median()),
+            "perdida_ext": 100 * float(ep.loc[ext, "rtt_ms"].isna().mean()),
+            "perdida_int": 100 * float(ep.loc[~ext, "rtt_ms"].isna().mean())})
+    return salida
 
 
 RED_INTERNA = {"GW", "DNS-B", "DNS-D"}

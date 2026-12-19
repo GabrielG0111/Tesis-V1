@@ -39,13 +39,14 @@ def resumen_destino(mon_valido: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
-def perfil_horario(mon_valido: pd.DataFrame) -> pd.DataFrame:
+def perfil_horario(mon_valido: pd.DataFrame, minimo_sondas: int = 0) -> pd.DataFrame:
     """RTT mediano y pérdida por hora del día.
 
     El RTT de cada hora es la mediana, entre días, de la diferencia entre la mediana
     de esa hora y la del día completo, sumada a la mediana de las medianas diarias.
     Así, un cambio de nivel entre días (una ruta nueva) no aparece como un patrón
-    horario. La pérdida es la proporción de sondas perdidas en esa hora.
+    horario. La pérdida es la proporción de sondas perdidas en esa hora. Una hora con
+    menos de `minimo_sondas` queda sin valor (un bloque que termina a las 12:00:01).
     """
     tz = mon_valido["hora"].dt.tz_convert(ZONA)
     m = mon_valido.assign(hora_dia=tz.dt.hour, dia=tz.dt.date)
@@ -60,11 +61,12 @@ def perfil_horario(mon_valido: pd.DataFrame) -> pd.DataFrame:
         rtt = grupo["rtt_ms"]
         r = rtt.dropna()
         d = desvios[(desvios["destino"] == destino) & (desvios["hora_dia"] == hora)]["desvio"]
+        suficiente = len(rtt) >= minimo_sondas
         filas.append({
             "destino": str(destino), "hora": int(hora),
-            "rtt_mediano": float(nivel[destino] + d.median()) if len(d) else float("nan"),
-            "rtt_p95": float(np.quantile(r, 0.95)) if len(r) else float("nan"),
-            "perdida_pct": 100 * rtt.isna().mean(),
+            "rtt_mediano": float(nivel[destino] + d.median()) if len(d) and suficiente else float("nan"),
+            "rtt_p95": float(np.quantile(r, 0.95)) if len(r) and suficiente else float("nan"),
+            "perdida_pct": 100 * rtt.isna().mean() if suficiente else float("nan"),
             "sondas": len(rtt),
         })
     return pd.DataFrame(filas)

@@ -1,6 +1,6 @@
 \begin{table}[htbp]
   \centering
-  \caption{Matriz de hallazgos preliminar, hasta el 16 de diciembre de 2026.}
+  \caption{Matriz de hallazgos preliminar, hasta el 18 de diciembre de 2026.}
   \label{tab:matriz_hallazgos}
   \scriptsize
   \renewcommand{\arraystretch}{1.25}
@@ -9,11 +9,11 @@
     \hline
     \textbf{Código} & \textbf{Hallazgo} & \textbf{Probabilidad} & \textbf{Impacto} & \textbf{Criticidad} & \textbf{Recomendación} \\
     \hline
-    H1 & Cortes de conectividad más allá de la puerta de enlace.\newline\textit{Evidencia: 24 cortes simultáneos hacia el segmento del SGA y los destinos externos, en 5 de 15 franjas.} & 33~\%\newline(moderada) & Muy alto & \textbf{Alto} & Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados \\
+    H1 & Cortes de conectividad más allá de la puerta de enlace.\newline\textit{Evidencia: 27 cortes simultáneos hacia el segmento del SGA y los destinos externos, en 7 de 19 franjas.} & 37~\%\newline(moderada) & Muy alto & \textbf{Alto} & Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados \\
     \hline
-    H2 & Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$.\newline\textit{Evidencia: franjas en que algún destino externo no cumple el IPLR.} & 53~\%\newline(alta) & Alto & \textbf{Alto} & Revisar la pérdida en la salida a internet y su relación con los cortes \\
+    H2 & Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$.\newline\textit{Evidencia: franjas en que algún destino externo no cumple el IPLR.} & 58~\%\newline(alta) & Alto & \textbf{Alto} & Revisar la pérdida en la salida a internet y su relación con los cortes \\
     \hline
-    H5 & Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms.\newline\textit{Evidencia: 9 de 9 visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo.} & 100~\%\newline(muy alta) & Alto & \textbf{Alto} & Si la prueba de control descarta el portátil, revisar la carga y la configuración de radio de los puntos de acceso de los espacios medidos \\
+    H5 & Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms.\newline\textit{Evidencia: 16 de 16 visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo; en la prueba de control, el mismo portátil midió 13~ms por cable y 236~ms junto a un punto de acceso.} & 100~\%\newline(muy alta) & Alto & \textbf{Alto} & Repetir la medición con otro adaptador, para separar su efecto del de la red, y revisar la carga y la configuración de radio de los puntos de acceso \\
     \hline
     H4 & \textit{Goodput} sostenido muy por debajo del acceso de 1 Gbit/s.\newline\textit{Evidencia: pruebas TCP con \textit{goodput} inferior al 20~\% de la velocidad negociada.} & 100~\%\newline(muy alta) & Bajo & \textbf{Bajo} & Confirmar el ancho de banda contratado y si existe un limitador por equipo \\
     \hline
@@ -24,5 +24,5 @@
   \raggedright
   \elaboradopor{Josué Gabriel Godoy Apolo}
   \fuente{Elaboración propia con los datos de la campaña y la escala de la Sección~\ref{sec:procesamiento}, adaptada de NIST SP 800-30 \cite{nist80030}}
-  \noindent\textit{Nota:} probabilidad medida como proporción de franjas, intentos o pruebas en que aparece la condición; impacto según la escala de cinco niveles del Capítulo~\ref{chap:metodologia}; criticidad según la Figura~\ref{fig:matriz_riesgo}. H5 es preliminar hasta la prueba de control del portátil. Preliminar: se recalcula al cerrar la campaña.
+  \noindent\textit{Nota:} probabilidad medida como proporción de franjas, intentos o pruebas en que aparece la condición; impacto según la escala de cinco niveles del Capítulo~\ref{chap:metodologia}; criticidad según la Figura~\ref{fig:matriz_riesgo}. H5 se contrasta con la prueba de control de la Tabla~\ref{tab:control}. Preliminar: se recalcula al cerrar la campaña.
 \end{table}

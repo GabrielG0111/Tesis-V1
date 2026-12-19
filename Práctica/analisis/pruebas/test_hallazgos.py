@@ -82,6 +82,15 @@ def test_hallazgo_wifi_con_la_ipdv_de_las_visitas_validas():
     assert h5["probabilidad"] == "Muy alta" and h5["impacto"] == "Alto" and h5["criticidad"] == "Alto"
 
 
+def test_hallazgo_wifi_incorpora_la_prueba_de_control():
+    visitas = pd.DataFrame({"visita": ["a"], "ipdv": ["No cumple"]})
+    sin = hallazgos.matriz_hallazgos(*_minimos(), visitas).set_index("codigo").loc["H5"]
+    con = hallazgos.matriz_hallazgos(*_minimos(), visitas, {"cable": 13.5, "wifi": 236.2}).set_index("codigo").loc["H5"]
+    assert "Si la prueba de control" in sin["recomendacion"]
+    assert "236~ms" in con["evidencia"] and "14~ms" in con["evidencia"]      # el portátil por cable no eleva la IPDV
+    assert "Si la prueba de control" not in con["recomendacion"] and "otro adaptador" in con["recomendacion"]
+
+
 def test_contexto_youtube_cuenta_los_intentos_fallidos():
     web = pd.DataFrame({"url": ["https://www.youtube.com/"] * 3 + ["https://sga/"],
                         "verificacion_tls": [20, 20, 0, 20]})

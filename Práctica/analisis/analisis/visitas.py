@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .cargar import ZONA, cargar_iperf3, cargar_sesiones
+from .cargar import PORTATIL_MOVIDO, ZONA, cargar_iperf3, cargar_sesiones
 
 DESTINOS_COMUNES = ["GW", "DNS-B", "DNS-C", "SGA-I", "1.1.1.1", "1.1.1.1-R2", "IPERF", "LMS"]
 PUNTOS = ["P1", "P2", "P3"]
@@ -95,7 +95,8 @@ def resumen_visitas(wifi: Path, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
     """Una fila por visita (carpetas visitas/<fecha-hora>_P*), con su validez según CV-1, CV-2 y CV-3.
 
     Si el punto de acceso cambia después de la sesión, la visita vale, pero su monitoreo termina en el
-    primer cambio (`fin_monitoreo`).
+    primer cambio (`fin_monitoreo`). Si el portátil se movió al comienzo, antes de la sesión, el monitoreo empieza
+    cuando ya estaba en su sitio (`inicio_monitoreo`).
     """
     wifi = Path(wifi)
     ref = referencias_puntos(wifi)
@@ -122,6 +123,7 @@ def resumen_visitas(wifi: Path, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
             or asoc[asoc["hora"] <= s_ini]["bssid"].tail(1).tolist()
             != asoc[(asoc["hora"] >= s_ini) & (asoc["hora"] <= s_fin)]["bssid"].head(1).tolist()))
         fin_mon = min(fin, cambio_ap) if pd.notna(cambio_ap) else fin
+        ini_mon = PORTATIL_MOVIDO.get(carpeta.name, inicio)
         freq = asoc["freq"].dropna().median() if len(asoc) else float("nan")
 
         w = ind[ind["sesion_id"] == sid]
@@ -129,7 +131,7 @@ def resumen_visitas(wifi: Path, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
         if len(w) and "ancho_canal_mhz" in w and pd.notna(pd.to_numeric(w["ancho_canal_mhz"].iloc[0], errors="coerce")):
             ancho = float(w["ancho_canal_mhz"].iloc[0])
         tcp = ip[(ip["sesion_id"] == sid) & (ip["protocolo"] == "TCP") & (ip["modo"] == "individual")]
-        mon = mon_wifi_valido[(mon_wifi_valido["hora"] >= inicio) & (mon_wifi_valido["hora"] < fin_mon)]
+        mon = mon_wifi_valido[(mon_wifi_valido["hora"] >= ini_mon) & (mon_wifi_valido["hora"] < fin_mon)]
         gw = _resumen_monitoreo(mon[mon["destino"].astype(str) == "GW-W"]) if len(mon) else pd.DataFrame()
 
         def goodput(sentido):
@@ -138,7 +140,8 @@ def resumen_visitas(wifi: Path, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
 
         fila = {
             "visita": env.get("visita", carpeta.name), "punto": env.get("punto"), "lugar": env.get("lugar", ""),
-            "inicio": inicio, "fin": fin, "fin_monitoreo": fin_mon, "duracion_min": (fin - inicio).total_seconds() / 60,
+            "inicio": inicio, "fin": fin, "inicio_monitoreo": ini_mon, "fin_monitoreo": fin_mon,
+            "duracion_min": (fin - inicio).total_seconds() / 60,
             "franja": "mañana" if inicio.hour < 13 else "tarde", "sesion_id": sid,
             "sesion_inicio": s_ini, "sesion_fin": s_fin,
             "cambio_ap": cambio_ap, "cambio_en_sesion": cambio_en_sesion,
@@ -187,13 +190,11 @@ def comparar_con_cable(visita: pd.Series, mon_cable: pd.DataFrame, mon_wifi: pd.
     """RTT mediano y pérdida por destino en la ventana de la visita, por Wi-Fi y por cable.
 
     El gateway de cada red se compara como «GW». El aporte del Wi-Fi es la
-    diferencia entre las medianas (Capítulo II). La ventana termina en el primer
-    cambio de punto de acceso, si lo hubo.
+    diferencia entre las medianas (Capítulo II). La ventana es la de `_ventana_visita`.
     """
-    fin = visita["fin_monitoreo"] if "fin_monitoreo" in visita and pd.notna(visita["fin_monitoreo"]) else visita["fin"]
 
     def ventana(mon):
-        m = mon[(mon["hora"] >= visita["inicio"]) & (mon["hora"] <= fin)].copy()
+        m = _ventana_visita(mon, visita).copy()
         m["destino"] = m["destino"].astype(str).replace({"GW-W": "GW"})
         return _resumen_monitoreo(m[m["destino"].isin(DESTINOS_COMUNES)])
 
@@ -208,8 +209,10 @@ def comparar_con_cable(visita: pd.Series, mon_cable: pd.DataFrame, mon_wifi: pd.
 
 
 def _ventana_visita(mon: pd.DataFrame, v: pd.Series) -> pd.DataFrame:
+    """Monitoreo de la visita: desde que el portátil está en su sitio hasta el primer cambio de punto de acceso."""
+    ini = v["inicio_monitoreo"] if pd.notna(v.get("inicio_monitoreo")) else v["inicio"]
     fin = v["fin_monitoreo"] if pd.notna(v.get("fin_monitoreo")) else v["fin"]
-    return mon[(mon["hora"] >= v["inicio"]) & (mon["hora"] <= fin)]
+    return mon[(mon["hora"] >= ini) & (mon["hora"] <= fin)]
 
 
 def contraste_visitas(res: pd.DataFrame, mon_wifi_valido: pd.DataFrame, destino: str = "GW-W") -> pd.DataFrame:
@@ -260,7 +263,10 @@ def registro_markdown(res: pd.DataFrame, cob: pd.DataFrame, corte: str) -> str:
     ]
     for r in res.sort_values("inicio").itertuples():
         if r.valida:
-            validez = "Sí" + (" (cambio de punto de acceso después de la sesión)" if pd.notna(r.cambio_ap) else "")
+            notas = ["cambio de punto de acceso después de la sesión"] if pd.notna(r.cambio_ap) else []
+            if r.inicio_monitoreo > r.inicio:
+                notas.append(f"el portátil se movió al comienzo; monitoreo desde las {r.inicio_monitoreo:%H:%M}")
+            validez = "Sí" + (f" ({'; '.join(notas)})" if notas else "")
         else:
             validez = "No: " + r.motivo
         rssi = f"{'−' if r.rssi < 0 else ''}{abs(r.rssi):.0f}"
@@ -342,3 +348,35 @@ def comparar_control(ctl: pd.Series, mon_fijo: pd.DataFrame, mon_portatil: pd.Da
         "sondas_portatil": p.loc[comunes, "enviadas"]}, index=comunes)
     comp["diferencia"] = comp["rtt_portatil"] - comp["rtt_fijo"]
     return comp.reset_index().rename(columns={"index": "destino"})
+
+
+# fping envía una sonda cada 10 ms, en el orden de las direcciones: 1.1.1.1 abre la ráfaga de cada segundo y
+# estos tres destinos la siguen, en las posiciones 2, 3 y 4, tanto en el portátil como en el equipo fijo.
+RAFAGA = {"IPERF": 10.0, "DNS-C": 20.0, "SGA-I": 30.0}
+
+
+def entrega_agrupada(mon: pd.DataFrame, tolerancia_ms: float = 3.0) -> dict:
+    """Proporción de ciclos en que las respuestas de tres destinos seguidos llegan juntas.
+
+    Un retardo igual para todas las sondas conserva su separación de 10 ms. Si llegan a la vez, el tramo
+    retuvo las primeras y las entregó en grupo, y el RTT de cada destino depende de su posición en la ráfaga.
+    `llegada_ms` es la mediana del instante en que llega la respuesta de IPERF, desde el inicio de la ráfaga.
+    """
+    m = mon.assign(destino=mon["destino"].astype(str))
+    m = m[m["destino"].isin(RAFAGA)].dropna(subset=["rtt_ms"])
+    t = m.pivot_table(index="hora", columns="destino", values="rtt_ms", aggfunc="first")
+    if set(RAFAGA) - set(t.columns):
+        return {"ciclos": 0, "agrupadas_pct": float("nan"), "llegada_ms": float("nan")}
+    llegada = (t[list(RAFAGA)] + pd.Series(RAFAGA)).dropna()
+    if llegada.empty:
+        return {"ciclos": 0, "agrupadas_pct": float("nan"), "llegada_ms": float("nan")}
+    rango = llegada.max(axis=1) - llegada.min(axis=1)
+    return {"ciclos": len(llegada), "agrupadas_pct": 100 * float((rango < tolerancia_ms).mean()),
+            "llegada_ms": float(llegada["IPERF"].median())}
+
+
+def entrega_por_visita(res: pd.DataFrame, mon_wifi_valido: pd.DataFrame) -> pd.DataFrame:
+    """`entrega_agrupada` en la ventana de cada visita válida."""
+    return pd.DataFrame([{"visita": v["visita"], **entrega_agrupada(_ventana_visita(mon_wifi_valido, v))}
+                         for _, v in res[res["valida"]].iterrows()],
+                        columns=["visita", "ciclos", "agrupadas_pct", "llegada_ms"])

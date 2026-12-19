@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--datos", type=Path, default=Path.home() / "TFG-mediciones/datos")
     ap.add_argument("--wifi", type=Path, default=Path.home() / "TFG-wifi-laptop/datos")
     ap.add_argument("--codigos", type=Path, default=Path.home() / "TFG-mediciones/codigos.toml")
-    ap.add_argument("--hasta", default="2026-12-16T19:30:00-05:00")
+    ap.add_argument("--hasta", default="2026-12-18T19:30:00-05:00")
     ap.add_argument("--salida", type=Path, default=AQUI / "../../Escrito/Capítulos/resultados")
     args = ap.parse_args(argv)
 
@@ -161,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     resumen = linea_base.resumen_destino(valido)
     contraste = y1541.contraste(resumen)
     por_bloque = y1541.contraste_por_bloque(valido)
-    perfil = linea_base.perfil_horario(valido)
+    perfil = linea_base.perfil_horario(valido, minimo_sondas=600)
     goodput = linea_base.resumen_goodput(ip_cable, DESDE, hasta)
 
     t_lb = tabla_latex(
@@ -305,7 +305,9 @@ def main(argv: list[str] | None = None) -> int:
         "tab:wifi_vs_cable", "Elaboración propia con los datos de las visitas y del equipo fijo en las mismas ventanas",
         "por cada visita, RTT mediano por Wi-Fi y por cable en la misma ventana, sin las sondas a $\\pm5$~s de una "
         "prueba iperf3; la tabla da la mediana entre visitas y, para el aporte del Wi-Fi (diferencia entre las "
-        "medianas, Sección~\\ref{sec:procesamiento}), también el mínimo y el máximo.",
+        "medianas, Sección~\\ref{sec:procesamiento}), también el mínimo y el máximo. El aporte por destino depende "
+        "del orden de envío de las sondas, porque por Wi-Fi las primeras respuestas de cada segundo llegan juntas; "
+        "el de la puerta de enlace es el que menos acusa ese efecto.",
         alineacion=columnas(7, 0.25))
 
     # --- Prueba de control del portátil (quinta revisión, M1) ----------------
@@ -337,13 +339,19 @@ def main(argv: list[str] | None = None) -> int:
         "RTT mediano de cada equipo en la ventana de cada parte, de 15~min, sin las sondas a $\\pm5$~s de una "
         "prueba iperf3; diferencia, mediana del portátil menos la del equipo fijo; IPDV, percentil 99,9 del RTT "
         "menos el mínimo (Ecuación~\\ref{eq:ipdv}). Por cable, la diferencia estima el efecto del instrumento; "
-        "por Wi-Fi, el aporte del tramo inalámbrico con buena señal.",
+        "por Wi-Fi, el aporte del tramo inalámbrico, con su adaptador, junto a un punto de acceso.",
         alineacion=columnas(7, 0.25), tamano="scriptsize")
+
+    # --- Entrega agrupada de las respuestas por Wi-Fi (sexta revisión, A2) ----
+    entrega = visitas.entrega_por_visita(res_vis, valido_wifi) if len(res_vis) else pd.DataFrame()
+    entrega_ctl = {modo: visitas.entrega_agrupada(
+        valido_wifi[(valido_wifi["hora"] >= c["inicio"]) & (valido_wifi["hora"] <= c["fin"])])
+        for modo, c in partes.items()}
 
     # --- Datos de la figura de la RSSI por visita (sexta revisión, A1 y P1) ---
     fig_rssi = pd.DataFrame({"rssi": validas["rssi"].to_numpy() if len(res_vis) else []})
     for punto in visitas.PUNTOS + ["CTL"]:
-        for col, fuente_col in (("gp", "goodput_bajada"), ("rtt", "rtt_gw_mediano")):
+        for col in ("gp", "rtt"):
             fig_rssi[f"{col}{punto}"] = np.nan
     fig_rssi["ipdvP1"] = fig_rssi["ipdvP2"] = fig_rssi["ipdvP3"] = fig_rssi["ipdvCTL"] = np.nan
     for i, v in enumerate(validas.itertuples() if len(res_vis) else []):
@@ -360,7 +368,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # --- Matriz de hallazgos -------------------------------------------------
     ip_publico = ip_campana[ip_campana["servidor"].astype(str).str.contains("masnet")]
-    matriz = hallazgos.matriz_hallazgos(por_bloque, ev, ip_publico, y_vis)
+    ipdv_ctl = {modo: float(c.set_index("destino").loc["GW", "ipdv_portatil"])
+                for modo, c in comp_ctl.items() if (c["destino"] == "GW").any()}
+    matriz = hallazgos.matriz_hallazgos(por_bloque, ev, ip_publico, y_vis,
+                                        ipdv_ctl if len(ipdv_ctl) == 2 else None)
     yt = hallazgos.contexto_youtube(web)
     t_h = tabla_latex(
         pd.DataFrame([[r.codigo, f"{r.hallazgo}.\\newline\\textit{{Evidencia: {r.evidencia}.}}",
@@ -372,8 +383,10 @@ def main(argv: list[str] | None = None) -> int:
         "adaptada de NIST SP 800-30 \\cite{nist80030}",
         "probabilidad medida como proporción de franjas, intentos o pruebas en que aparece la condición; impacto "
         "según la escala de cinco niveles del Capítulo~\\ref{chap:metodologia}; criticidad según la "
-        "Figura~\\ref{fig:matriz_riesgo}. H5 es preliminar hasta la prueba de control del portátil. "
-        "Preliminar: se recalcula al cerrar la campaña.",
+        "Figura~\\ref{fig:matriz_riesgo}. "
+        + ("H5 se contrasta con la prueba de control de la Tabla~\\ref{tab:control}. " if len(ipdv_ctl) == 2
+           else "H5 es preliminar hasta la prueba de control del portátil. ")
+        + "Preliminar: se recalcula al cerrar la campaña.",
         alineacion="|c|>{\\raggedright\\arraybackslash}X|>{\\centering\\arraybackslash}p{0.15\\textwidth}|"
                    ">{\\centering\\arraybackslash}p{0.10\\textwidth}|>{\\centering\\arraybackslash}p{0.13\\textwidth}|"
                    ">{\\raggedright\\arraybackslash}X|",
@@ -429,13 +442,12 @@ def main(argv: list[str] | None = None) -> int:
         "RttMedianoDNSB": num(resumen.set_index("destino").loc["DNS-B", "rtt_mediano"], 2),
         "PerdidaSGA": num(resumen.set_index("destino").loc["SGA-I", "perdida_pct"], 2),
     }
-    if len(atipicos):
-        ep = cortes.episodio_pico(valido, atipicos)
+    for ep, clave in zip(cortes.episodios_pico(valido, atipicos, n=2), ("Episodio", "EpisodioDos")):
         cifras.update({
-            "EpisodioDia": ep["dia"], "EpisodioHora": f"{ep['hora']:02d}:00",
-            "EpisodioHoraFin": f"{ep['hora'] + 1:02d}:00", "EpisodioMinutos": str(ep["minutos"]),
-            "EpisodioRTTcf": num(ep["rtt_cf"], 1), "EpisodioRTTcfRef": num(ep["rtt_cf_ref"], 1),
-            "EpisodioPerdidaExt": num(ep["perdida_ext"], 1), "EpisodioPerdidaInt": num(ep["perdida_int"], 2),
+            f"{clave}Dia": ep["dia"], f"{clave}Hora": f"{ep['hora']:02d}:00",
+            f"{clave}HoraFin": f"{ep['hora'] + 1:02d}:00", f"{clave}Minutos": str(ep["minutos"]),
+            f"{clave}RTTcf": num(ep["rtt_cf"], 1), f"{clave}RTTcfRef": num(ep["rtt_cf_ref"], 1),
+            f"{clave}PerdidaExt": num(ep["perdida_ext"], 1), f"{clave}PerdidaInt": num(ep["perdida_int"], 2),
         })
     if len(res_vis):
         gw = comp.set_index("destino").loc["GW"] if len(comp) else None
@@ -478,6 +490,19 @@ def main(argv: list[str] | None = None) -> int:
             "CafePerdidaMin": num(cafe["perdida_gw_pct"].min(), 1) if len(cafe) else "--",
             "CafePerdidaMax": num(cafe["perdida_gw_pct"].max(), 1) if len(cafe) else "--",
         })
+        for punto, clave in (("P1", "Puno"), ("P2", "Pdos"), ("P3", "Ptres")):
+            gp = validas.loc[validas["punto"] == punto, "goodput_bajada"]
+            cifras.update({f"VisitasGoodput{clave}Min": num(gp.min(), 1), f"VisitasGoodput{clave}Max": num(gp.max(), 1)})
+        cifras.update({
+            "EntregaVisitasPct": num(entrega["agrupadas_pct"].median(), 0),
+            "EntregaVisitasPctMin": num(entrega["agrupadas_pct"].min(), 0),
+            "EntregaVisitasPctMax": num(entrega["agrupadas_pct"].max(), 0),
+            "EntregaVisitasLlegadaMin": num(entrega["llegada_ms"].min(), 0),
+            "EntregaVisitasLlegadaMax": num(entrega["llegada_ms"].max(), 0)})
+        if gw is not None:
+            cifras.update({"VisitasAporteGW": num(gw["aporte_mediano"], 1),
+                           "VisitasAporteGWMin": num(gw["aporte_min"], 1),
+                           "VisitasAporteGWMax": num(gw["aporte_max"], 1)})
     cifras.update({
         "YoutubeIntentos": str(yt["intentos"]), "YoutubeFallidos": str(yt["fallidos"]),
         "CaidasDNS": str(len(caidas_dns)),
@@ -493,6 +518,7 @@ def main(argv: list[str] | None = None) -> int:
         if modo not in comp_ctl or comp_ctl[modo].empty:
             continue
         c, cc = partes[modo], comp_ctl[modo].set_index("destino")
+        cifras[f"EntregaControl{clave}Pct"] = num(entrega_ctl[modo]["agrupadas_pct"], 0)
         cifras.update({
             f"Control{clave}Fecha": c["inicio"].strftime("%d/%m"), f"Control{clave}Hora": c["inicio"].strftime("%H:%M"),
             f"Control{clave}GoodputBajada": num(c["goodput_bajada"], 1),
@@ -532,6 +558,7 @@ def main(argv: list[str] | None = None) -> int:
     y_vis.to_csv(intermedias / "visitas_y1541.csv", index=False)
     cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
     ctl.to_csv(intermedias / "control.csv", index=False)
+    entrega.to_csv(intermedias / "entrega_agrupada.csv", index=False)
     for modo, c in comp_ctl.items():
         c.to_csv(intermedias / f"control_{modo}.csv", index=False)
     cob_dia.to_csv(intermedias / "cobertura_dia_franja.csv")

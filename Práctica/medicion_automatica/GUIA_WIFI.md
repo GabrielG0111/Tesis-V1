@@ -123,16 +123,22 @@ LUGAR="Pasillo de D" bash ~/TFG/visita_wifi.sh visita P3
 
 - **Franjas:** solo de 07:00 a 12:00 (mañana) o de 14:00 a 19:00 (tarde).
 - **Choque con el equipo fijo:** el script no te deja empezar si su prueba iperf3 chocaría con la del equipo fijo, que desde el 02/12 la hace solo de 10:00 a 10:15 y de 17:00 a 17:15. Si te lo dice, espera a la hora que te indica.
-- **Días distintos:** se necesitan **5 visitas válidas en días distintos para cada punto y franja**. Cada punto y franja cuenta una sola visita válida por día. Si al 22/12 alguno queda en 4, se aplica el mínimo de 4 que propone el Capítulo II.
+- **Días distintos:** se necesitan **5 visitas válidas en días distintos para cada punto y franja**. Cada punto y franja cuenta una sola visita válida por día. Si al cierre alguno queda en 4, se aplica el mínimo de 4 que propone el Capítulo II.
 
-**Calendario hasta el 22/12** (una visita por punto y franja cada día; el orden rota):
+**Calendario propuesto para enero (falta que el tutor lo apruebe).** El 21 y el 22/12 no hay clases: no se hacen visitas.
 
 | Día | Mañana: 07:30, 08:30 y 10:30 | Tarde: 14:30, 15:30 y 16:30 |
 |---|---|---|
-| Jueves 17/12 | P1, P2, P3; **prueba de control** a las 11:15 (ver la sección 9) | P2, P3, P1 |
-| Viernes 18/12 | P2, P3, P1 | P3, P1, P2 |
-| Lunes 21/12 | P3, P1, P2 | P1, P2, P3 |
-| Martes 22/12 | P1, P2, P3 | P2, P3, P1 |
+| Lunes 04/01 | P3, P2 | P1, P2, P3 |
+| Martes 05/01 | — | P2, P3, P1 |
+| Miércoles 06/01 | P3 | P3, P1, P2 |
+| Jueves 07/01 | — | P3, P2 |
+
+Con los tres primeros días, todos los puntos llegan al mínimo de 4 visitas válidas por franja; con el cuarto, a las 5 del diseño. El equipo fijo tiene que estar encendido esos días: cada visita se compara con el cable en los mismos minutos.
+
+**En el Pasillo de D:** si el portátil llega conectado a otro punto de acceso, conéctalo al del canal 44 **antes** de empezar y anótalo en los incidentes, como el 16 y el 17/12. Durante la visita no fijes el punto de acceso: los cambios también son parte de lo que vive un usuario.
+
+**Si una visita se corta o no puedes empezarla** (por ejemplo, porque el Wi-Fi se desconecta), no borres nada y anota la hora y lo que pasó. Una falla de la red también es un resultado: si no se registra, parece que ese lugar funciona mejor de lo que funciona.
 
 Reserva para repetir una visita que no valió: 11:15 en la mañana (desde el 18/12) y 17:30 en la tarde. El estado de las visitas está en `Práctica/REGISTRO_VISITAS.md`, que se regenera cada vez que se corre el análisis.
 
@@ -147,6 +153,8 @@ bash ~/TFG/visita_wifi.sh respaldar /media/$USER/NOMBRE_DE_LA_MEMORIA
 Copia todo a la carpeta `TFG-wifi` de la memoria. Trae la memoria a la computadora de la casa para analizar los datos junto con los del equipo fijo.
 
 ## 9. Prueba de control del portátil (una sola vez, el 17/12)
+
+> **Ya está hecha** (17/12, 07:52 por cable y 08:18 junto a un punto de acceso) y procesada en el Capítulo III. No hace falta repetirla.
 
 El tutor pidió comprobar cuánto retardo añade el propio portátil (quinta revisión, M1). La prueba tiene dos partes de 15 minutos, con la misma sesión y el mismo monitoreo de una visita. **Hazla dentro de una franja** (el equipo fijo solo monitorea de 07:00 a 12:00 y de 14:00 a 19:00) y fuera de 10:00-10:15 y 17:00-17:15. Lo previsto: el jueves 17/12, a las 11:15 la parte por cable y a las 11:35 la parte por Wi-Fi.
 

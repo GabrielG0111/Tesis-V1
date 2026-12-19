@@ -45,11 +45,12 @@ def contexto_youtube(web: pd.DataFrame) -> dict:
 
 
 def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd.DataFrame,
-                     visitas: pd.DataFrame | None = None) -> pd.DataFrame:
+                     visitas: pd.DataFrame | None = None, control: dict | None = None) -> pd.DataFrame:
     """Hallazgos preliminares con su probabilidad medida, impacto (escala del Capítulo II) y criticidad.
 
     `visitas`: una fila por visita Wi-Fi válida, con el veredicto de la IPDV hacia
-    la puerta de enlace (columna `ipdv`).
+    la puerta de enlace (columna `ipdv`). `control`: IPDV del portátil hacia la puerta
+    de enlace en las dos partes de la prueba de control, {"cable": ms, "wifi": ms}.
     """
     bloques = sorted(por_bloque["bloque_id"].unique())
     n_bloques = len(bloques)
@@ -89,12 +90,16 @@ def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd
     ]
     if visitas is not None and len(visitas):
         no_cumple = int((visitas["ipdv"] == "No cumple").sum())
-        filas.append(fila(
-            "H5", "Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms",
-            f"{no_cumple} de {len(visitas)} visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo",
-            no_cumple / len(visitas), "Alto",
-            "Si la prueba de control descarta el portátil, revisar la carga y la configuración de radio de los "
-            "puntos de acceso de los espacios medidos"))
+        evidencia = f"{no_cumple} de {len(visitas)} visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo"
+        recomendacion = ("Si la prueba de control descarta el portátil, revisar la carga y la configuración de radio "
+                         "de los puntos de acceso de los espacios medidos")
+        if control:
+            evidencia += (f"; en la prueba de control, el mismo portátil midió {control['cable']:.0f}~ms por cable y "
+                          f"{control['wifi']:.0f}~ms junto a un punto de acceso")
+            recomendacion = ("Repetir la medición con otro adaptador, para separar su efecto del de la red, y revisar "
+                             "la carga y la configuración de radio de los puntos de acceso")
+        filas.append(fila("H5", "Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms",
+                          evidencia, no_cumple / len(visitas), "Alto", recomendacion))
     orden = {n: i for i, n in enumerate(reversed(NIVELES))}
     m = pd.DataFrame(filas)
     return m.sort_values("criticidad", key=lambda s: s.map(orden), kind="stable").reset_index(drop=True)

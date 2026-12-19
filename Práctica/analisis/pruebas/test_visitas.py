@@ -279,3 +279,53 @@ def test_comparar_control_por_wifi_compara_la_puerta_de_enlace_de_cada_red():
     ctl = pd.Series({"inicio": t, "fin": t + pd.Timedelta(seconds=999)})
     comp = visitas.comparar_control(ctl, _ventana(t, "GW", [0.1] * 1000), _ventana(t, "GW-W", [4.1] * 1000))
     assert comp.set_index("destino").loc["GW", "diferencia"] == pytest.approx(4.0)
+
+
+def _rafagas(inicio, retardo):
+    """Ciclos de 1 s con las sondas a IPERF, DNS-C y SGA-I separadas 10 ms; `retardo(base, envio)` da el RTT."""
+    return pd.concat([_ventana(inicio, d, [retardo(base, 10 * (k + 1))] * 100)
+                      for k, (d, base) in enumerate([("IPERF", 13.0), ("DNS-C", 3.0), ("SGA-I", 3.0)])])
+
+
+def test_entrega_agrupada_detecta_respuestas_que_llegan_juntas():
+    t = pd.Timestamp("2026-12-17T08:20:00-05:00")
+    # el tramo inalámbrico retiene las primeras respuestas y las entrega todas a 60 ms del inicio de la ráfaga
+    e = visitas.entrega_agrupada(_rafagas(t, lambda base, envio: 60.0 - envio))
+    assert e["ciclos"] == 100 and e["agrupadas_pct"] == 100.0 and e["llegada_ms"] == 60.0
+
+
+def test_entrega_agrupada_no_confunde_un_retardo_constante():
+    t = pd.Timestamp("2026-12-17T07:55:00-05:00")
+    e = visitas.entrega_agrupada(_rafagas(t, lambda base, envio: base + 10.0))   # +10 ms iguales para todos
+    assert e["ciclos"] == 100 and e["agrupadas_pct"] == 0.0
+
+
+def test_entrega_agrupada_solo_usa_ciclos_con_las_tres_respuestas():
+    t = pd.Timestamp("2026-12-17T08:20:00-05:00")
+    m = _rafagas(t, lambda base, envio: 60.0 - envio).reset_index(drop=True)
+    m.loc[m["destino"].eq("DNS-C") & (m["hora"] < t + pd.Timedelta(seconds=40)), "rtt_ms"] = float("nan")
+    assert visitas.entrega_agrupada(m)["ciclos"] == 60
+    assert visitas.entrega_agrupada(m[m["destino"] != "SGA-I"])["ciclos"] == 0
+
+
+def test_portatil_movido_al_comienzo_recorta_el_monitoreo(wifi, monkeypatch):
+    """Si el portátil se movió al comienzo, la visita vale, pero su monitoreo empieza ya en el sitio definitivo."""
+    nombre, ini = "20261214-1010_P1", "2026-12-14T10:10:00-05:00"
+    estable = pd.Timestamp("2026-12-14T10:13:00-05:00").tz_convert(ZONA)
+    monkeypatch.setattr(visitas, "PORTATIL_MOVIDO", {nombre: estable}, raising=False)
+    visita(wifi, nombre, "P1", "Biblioteca", ini, lecturas_fijas(ini), -40, 36,
+           sesion_id="s1", sesion_inicio="2026-12-14T10:15:00-05:00")
+    t0 = pd.Timestamp(ini).tz_convert(ZONA)
+    horas = [t0 + pd.Timedelta(minutes=m) for m in range(30)]
+    wifi_mon = pd.DataFrame({"hora": horas, "destino": "GW-W", "rtt_ms": [None, None, 500.0] + [10.0] * 27})
+    cable = pd.DataFrame({"hora": horas, "destino": "GW", "rtt_ms": [300.0] * 3 + [1.0] * 27})
+
+    res = visitas.resumen_visitas(wifi, wifi_mon)
+    r = res.iloc[0]
+    assert r["valida"] and r["inicio"] == t0
+    assert r["inicio_monitoreo"] == estable
+    assert r["rtt_gw_p99"] == 10.0
+    assert visitas.contraste_visitas(res, wifi_mon).iloc[0]["rtt_medio"] == 10.0
+    comp = visitas.comparar_visitas_con_cable(res, cable, wifi_mon)
+    assert comp.iloc[0]["perdida_wifi"] == 0 and comp.iloc[0]["aporte_mediano"] == 9.0
+    assert "se movió al comienzo" in visitas.registro_markdown(res, visitas.cobertura(res), "x")

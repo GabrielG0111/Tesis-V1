@@ -34,7 +34,7 @@
     \addplot[SerieTres, mark=triangle*, mark size=3pt, mark options={draw=white}] table[x=rssi, y=gpP3]{\visitasrssi};
     \addlegendentry{P3 (pasillo del bloque D)}
     \addplot[black, mark=star, mark size=3pt] table[x=rssi, y=gpCTL]{\visitasrssi};
-    \addlegendentry{Control junto a un punto de acceso}
+    \addlegendentry{Control}
     % --- RTT mediano hacia la puerta de enlace ----------------------------
     \nextgroupplot[ylabel={RTT mediano a la\\puerta de enlace (ms)}, ymin=0, ymax=40]
     \draw[gray!70!black, dashed, line width=0.5pt] (axis cs:-56,0) -- (axis cs:-56,40);

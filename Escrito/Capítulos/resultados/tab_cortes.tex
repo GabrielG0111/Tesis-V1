@@ -3,7 +3,7 @@
   \renewcommand{\arraystretch}{1.25}
   \setlength{\tabcolsep}{4pt}
   \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{0.16\textwidth}|c|>{\centering\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.14\textwidth}|}
-    \caption{Cortes de conectividad en la campaña del componente A, hasta el 16 de diciembre de 2026 (parcial).}
+    \caption{Cortes de conectividad en la campaña del componente A, hasta el 18 de diciembre de 2026 (parcial).}
     \label{tab:campana_cortes} \\
     \hline
     \textbf{Inicio} & \textbf{Cortes} & \textbf{Duración} & \textbf{Destinos sin respuesta} & \textbf{Alcance} \\
@@ -40,10 +40,18 @@
     \hline
     16/12 17:00 a 17:28 & 5 & 123~s (máx. 31) & 1.1.1.1-R2, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
     \hline
+    17/12 07:25 & 1 & 32~s & DNS-C, SGA-I & segmento SGA \\
+    \hline
+    17/12 08:43 & 1 & 31~s & 1.1.1.1-R2, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
+    17/12 11:38 a 11:59 & 32 & 124~s (máx. 10) & 1.1.1.1-R2, IPERF, LMS & solo externos \\
+    \hline
+    17/12 18:01 a 18:02 & 2 & 37~s (máx. 28) & 1.1.1.1-R2, DNS-C, IPERF, LMS, SGA-I & SGA y externos \\
+    \hline
   \end{xltabular}
   \vspace{-\baselineskip}
   \raggedright
   \elaboradopor{Josué Gabriel Godoy Apolo}
-  \fuente{Elaboración propia con los datos de la campaña, del 1 al 16 de diciembre de 2026}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
   \noindent\textit{Nota:} un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos separadas por 2~s o menos forman un mismo corte. Cada fila agrupa los cortes del mismo alcance separados por 30~min o menos; la duración es la suma de sus cortes. Se muestran los grupos con algún corte de 10~s o más y todos los que afectan a la vez al segmento del SGA y a los destinos externos. En ninguno dejaron de responder la puerta de enlace ni los DNS de la red. «DNS de la red»: caída de esos servidores de más de 10~min, con la puerta de enlace, el SGA y los destinos externos normales; se informa aparte.\par
 \endgroup

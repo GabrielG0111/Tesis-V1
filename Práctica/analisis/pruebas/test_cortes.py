@@ -75,19 +75,23 @@ def test_minuto_con_desvio_menor_a_1_ms_no_es_atipico():
     assert cortes.minutos_atipicos(pd.concat(partes)).empty
 
 
-def test_episodio_pico_resume_la_hora_con_mas_minutos_atipicos():
+def test_episodios_pico_resume_la_peor_hora_de_cada_dia():
     normal = pd.concat([serie([7.0] * 60, "2026-12-02T08:00:00-05:00", "1.1.1.1"),
-                        serie([0.3] * 60, "2026-12-02T08:00:00-05:00", "DNS-B")])
+                        serie([0.3] * 60, "2026-12-02T08:00:00-05:00", "DNS-B"),
+                        serie([71.0] * 60, "2026-12-16T11:00:00-05:00", "1.1.1.1-R2")])
     malo = pd.concat([serie([16.0] * 50 + [N] * 10, "2026-12-11T08:00:00-05:00", "1.1.1.1"),
-                      serie([0.3] * 60, "2026-12-11T08:00:00-05:00", "DNS-B")])
-    atipicos = pd.DataFrame({"minuto": [pd.Timestamp("2026-12-11T08:00:00-05:00")] * 3
-                             + [pd.Timestamp("2026-12-02T09:00:00-05:00")],
-                             "destino": "1.1.1.1", "rtt_mediano": 16.0, "z": 9.0})
-    ep = cortes.episodio_pico(pd.concat([normal, malo]), atipicos)
-    assert ep["dia"] == "11/12" and ep["hora"] == 8 and ep["minutos"] == 3
-    assert ep["rtt_cf"] == 16.0 and ep["rtt_cf_ref"] == 7.0
-    assert ep["perdida_ext"] == pytest.approx(100 * 10 / 60)
-    assert ep["perdida_int"] == 0.0
+                      serie([0.3] * 60, "2026-12-11T08:00:00-05:00", "DNS-B"),
+                      serie([82.0] * 60, "2026-12-17T11:00:00-05:00", "1.1.1.1-R2")])
+    t = lambda h: pd.Timestamp(f"2026-12-{h}:00-05:00")
+    atipicos = pd.DataFrame({"minuto": [t("11T08:00")] * 3 + [t("11T09:00")] * 2 + [t("17T11:00")] * 4
+                             + [t("02T09:00")], "destino": "1.1.1.1", "rtt_mediano": 16.0, "z": 9.0})
+    eps = cortes.episodios_pico(pd.concat([normal, malo]), atipicos, n=2)
+    assert [(e["dia"], e["hora"], e["minutos"]) for e in eps] == [("17/12", 11, 4), ("11/12", 8, 3)]
+    # el RTT hacia 1.1.1.1 se compara dentro de la ruta de ese día (la ruta cambió el 15/12)
+    assert eps[0]["rtt_cf"] == 82.0 and eps[0]["rtt_cf_ref"] == 71.0
+    assert eps[1]["rtt_cf"] == 16.0 and eps[1]["rtt_cf_ref"] == 7.0
+    assert eps[1]["perdida_ext"] == pytest.approx(100 * 10 / 60)
+    assert eps[1]["perdida_int"] == 0.0
 
 
 def test_afectan_red_interna():

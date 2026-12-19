@@ -57,3 +57,12 @@ def test_perfil_horario_no_convierte_un_cambio_de_nivel_entre_dias_en_patron_hor
                    mon("IPERF", [13.0] * 3, "2026-12-14T15:00:00-05:00")])
     p = linea_base.perfil_horario(m).set_index("hora")
     assert p.loc[8, "rtt_mediano"] == p.loc[15, "rtt_mediano"] == 11.5
+
+
+def test_perfil_horario_deja_sin_valor_una_hora_con_pocas_sondas():
+    # el bloque del 17/12 terminó a las 12:00:01: dos sondas no describen la hora de las 12
+    m = pd.concat([mon("IPERF", [10.0] * 50, "2026-12-17T11:00:00-05:00"),
+                   mon("IPERF", [np.nan, np.nan], "2026-12-17T12:00:00-05:00")])
+    p = linea_base.perfil_horario(m, minimo_sondas=10).set_index("hora")
+    assert p.loc[11, "perdida_pct"] == 0.0
+    assert np.isnan(p.loc[12, "perdida_pct"]) and np.isnan(p.loc[12, "rtt_mediano"])
