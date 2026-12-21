@@ -34,3 +34,25 @@ def test_capacidad_usa_las_pruebas_sin_error_de_las_10_y_las_17():
                        "jitter_ms": np.nan, "perdida_pct": np.nan})
     c = entrega.capacidad(ip, t[2], t[3])
     assert c["pruebas"].tolist() == [2] and c["goodput_mediana_mbps"].tolist() == [110.0]
+
+
+def test_el_aporte_inalambrico_ya_no_es_provisional_por_el_control():
+    r = pd.DataFrame({"rtt_medio": [0.37, 0.31, 0.36], "enviadas": [10, 10, 10]}, index=["GW", "DNS-B", "DNS-D"])
+    a = entrega.aportes(r, wifi_mediano=10.2, wifi_min=4.6, wifi_max=25.8).set_index("segmento")
+    texto = a.loc["acceso inalámbrico (mediana de las visitas válidas)", "calculo"]
+    assert "provisional" not in texto and "prueba de control" in texto
+
+
+def test_wifi_frente_a_cable_solo_conserva_la_puerta_de_enlace():
+    cmp = pd.DataFrame({"destino": ["GW", "DNS-B", "IPERF"], "aporte_mediano": [10.2, 14.0, 30.0]})
+    assert entrega.solo_puerta_de_enlace(cmp)["destino"].tolist() == ["GW"]
+
+
+def test_control_une_las_dos_partes_con_su_modo():
+    parte = pd.DataFrame({"destino": ["GW", "IPERF"], "rtt_portatil": [0.19, 13.0], "rtt_fijo": [0.12, 12.8],
+                          "ipdv_portatil": [13.48, 22.9], "ipdv_fijo": [16.85, 23.2], "perdida_portatil": [0.0, 0.16],
+                          "perdida_fijo": [0.0, 0.16], "sondas_portatil": [608, 608], "diferencia": [0.073, 0.2]})
+    c = entrega.control({"cable": parte, "wifi": parte})
+    assert c["parte"].tolist() == ["cable", "cable", "wifi", "wifi"]
+    assert c["destino"].tolist() == ["GW", "SRV-IPERF3", "GW", "SRV-IPERF3"]
+    assert c.loc[0, "ipdv_portatil_ms"] == 13.5

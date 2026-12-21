@@ -1,7 +1,9 @@
 """Entrega de datos al Tema 2: CSV de la campaña, sin direcciones internas.
 
 Uso (después de `analizar.py`, porque lee sus salidas intermedias):
-    .venv/bin/python entrega_tema2.py --version 2 --hasta 2026-12-16T19:30:00-05:00
+    .venv/bin/python entrega_tema2.py --version 3 --hasta 2026-12-18T19:30:00-05:00
+
+El cable se toma hasta el cierre de la línea base del componente A (22/12) y sin los días sin clases.
 """
 from __future__ import annotations
 
@@ -52,10 +54,29 @@ def aportes(r: pd.DataFrame, wifi_mediano: float, wifi_min: float, wifi_max: flo
                           f"RTT medio de {codigo.replace('IPERF', 'SRV-IPERF3')} menos campus"))
     filas.append(("acceso inalámbrico (mediana de las visitas válidas)", wifi_mediano,
                   "RTT mediano hacia la puerta de enlace por Wi-Fi menos por cable, a la misma hora; "
-                  f"de {wifi_min:.1f} a {wifi_max:.1f} ms según la visita; provisional hasta la prueba de control"))
+                  f"de {wifi_min:.1f} a {wifi_max:.1f} ms según la visita; la prueba de control descarta el portátil, "
+                  "pero no separa el adaptador USB de la red inalámbrica"))
     d = pd.DataFrame(filas, columns=["segmento", "aporte_rtt_ms", "calculo"])
     d["aporte_rtt_ms"] = d["aporte_rtt_ms"].astype(float).round(2)
     return d
+
+
+def solo_puerta_de_enlace(cmp: pd.DataFrame) -> pd.DataFrame:
+    """Aporte del Wi-Fi solo hacia la puerta de enlace: el de los demás destinos depende del orden de las sondas."""
+    return cmp[cmp["destino"] == "GW"].reset_index(drop=True)
+
+
+def control(partes: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Prueba de control del portátil: cada parte frente al equipo fijo en la misma ventana, por destino."""
+    nombres = {"rtt_portatil": "rtt_mediana_portatil_ms", "rtt_fijo": "rtt_mediana_fijo_ms",
+               "ipdv_portatil": "ipdv_portatil_ms", "ipdv_fijo": "ipdv_fijo_ms",
+               "perdida_portatil": "perdida_portatil_pct", "perdida_fijo": "perdida_fijo_pct",
+               "diferencia": "diferencia_rtt_ms"}
+    d = pd.concat([c.assign(parte=modo) for modo, c in partes.items()], ignore_index=True).rename(columns=nombres)
+    d["destino"] = d["destino"].replace({"IPERF": "SRV-IPERF3"})
+    columnas = ["parte", "destino", "sondas_portatil", *nombres.values()]
+    d = d[columnas].round(2)
+    return d.assign(ipdv_portatil_ms=d["ipdv_portatil_ms"].round(1), ipdv_fijo_ms=d["ipdv_fijo_ms"].round(1))
 
 
 def capacidad(ip: pd.DataFrame, desde: pd.Timestamp, hasta: pd.Timestamp) -> pd.DataFrame:
@@ -84,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--salida", type=Path, default=AQUI.parent / "entrega_tema2")
     a = ap.parse_args(argv)
     hasta = pd.Timestamp(a.hasta).tz_convert(cargar.ZONA)
+    hasta_a = cargar.corte_componente_a(hasta)
 
     codigos = cargar.cargar_codigos(a.codigos)
     ip = cargar.cargar_iperf3(a.datos)
@@ -92,15 +114,16 @@ def main(argv: list[str] | None = None) -> int:
         m = cargar.separar_cambio_ruta(cargar.cargar_monitoreo(ruta, codigos, DESDE))
         return cargar.aplicar_exclusiones(m[(m["hora"] >= DESDE) & (m["hora"] <= hasta)], ip_todos, DESDE, hasta)[0]
     cable, wifi = monitoreo(a.datos), monitoreo(a.wifi)
+    linea = cable[cable["hora"] <= hasta_a]   # línea base del componente A; el cable completo es referencia de las visitas
 
-    r = linea_base.resumen_destino(cable).set_index("destino")
+    r = linea_base.resumen_destino(linea).set_index("destino")
     tabla = pd.DataFrame({
         "destino": r.index, "tipo_destino": [SEGMENTO[d][0] for d in r.index],
         "segmento": [SEGMENTO[d][1] for d in r.index], "sondas": r["enviadas"].to_numpy(),
         "rtt_media_ms": r["rtt_medio"].round(2).to_numpy(), "rtt_mediana_ms": r["rtt_mediano"].round(2).to_numpy(),
         "rtt_p95_ms": r["rtt_p95"].round(2).to_numpy(), "rtt_p999_ms": r["rtt_p999"].round(2).to_numpy(),
         "rtt_min_ms": r["rtt_min"].round(2).to_numpy(), "ipdv_p999_menos_min_ms": r["ipdv"].round(2).to_numpy(),
-        "jitter_consecutivo_ms": jitter_consecutivo(cable).reindex(r.index).round(2).to_numpy(),
+        "jitter_consecutivo_ms": jitter_consecutivo(linea).reindex(r.index).round(2).to_numpy(),
         "perdida_pct": r["perdida_pct"].round(3).to_numpy(),
         "iplr_limite_sup_95": [f"{x:.2e}" for x in r["iplr_sup"]]})
     tabla["destino"] = tabla["destino"].replace({"IPERF": "SRV-IPERF3"})
@@ -121,11 +144,14 @@ def main(argv: list[str] | None = None) -> int:
 
     archivos = {
         "retardo_perdida": tabla,
-        "capacidad": capacidad(ip, DESDE, hasta),
+        "capacidad": capacidad(ip[~ip["inicio"].between(*cargar.SIN_CLASES)], DESDE, hasta_a),
         "aportes": aportes(r, gw["aporte_mediano"], gw["aporte_min"], gw["aporte_max"]),
         "wifi_por_visita": por_visita,
-        "wifi_vs_cable": cmp.reset_index().replace({"destino": {"IPERF": "SRV-IPERF3"}}).round(2),
+        "wifi_vs_cable": solo_puerta_de_enlace(cmp.reset_index()).round(2),
     }
+    ctl = {m: AQUI / "salidas" / f"control_{m}.csv" for m in ("cable", "wifi")}
+    if all(f.exists() for f in ctl.values()):   # los escribe analizar.py
+        archivos["control"] = control({m: pd.read_csv(f) for m, f in ctl.items()})
     textos = {f"campana_v{a.version}_{n}.csv": d.to_csv(index=False) for n, d in archivos.items()}
     fugas = {n: f for n, t in textos.items() if (f := privacidad.buscar_fugas(t))}
     if fugas:

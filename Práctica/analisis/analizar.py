@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analisis import cargar, cortes, hallazgos, linea_base, validez, visitas, y1541
+from analisis import capturas, cargar, correlacion, cortes, hallazgos, linea_base, validez, visitas, y1541
 from analisis.privacidad import buscar_fugas
 from analisis.salidas import entero, escribir_cifras, num, tabla_latex
 
@@ -253,6 +253,32 @@ def main(argv: list[str] | None = None) -> int:
     comp = visitas.comparar_visitas_con_cable(res_vis, valido_ref, valido_wifi) if len(res_vis) else pd.DataFrame()
     y_idx = y_vis.set_index("visita")
 
+    # --- Correlación del OE4 (preliminar hasta completar las visitas) --------
+    web_w = cargar.cargar_web(args.wifi)
+    web_w["servicio"] = capturas.servicio_web(web_w, capturas.cargar_servicios(args.codigos))
+    por_visita = validas.merge(y_vis[["visita", "ipdv_ms"]], on="visita", how="left").reset_index(drop=True)
+    por_visita["carga_sga_ms"] = correlacion.carga_sga(por_visita, web_w)
+    corr = correlacion.spearman_holm(por_visita)
+    n_corr = int(corr["n"].max()) if len(corr) else 0
+
+    def p_txt(p: float) -> str:
+        return "--" if math.isnan(p) else ("$<$0,001" if p < 0.001 else num(p, 3))
+
+    t_corr = tabla_latex(
+        pd.DataFrame([[correlacion.FISICAS[r.fisica], correlacion.DESEMPENO[r.desempeno],
+                       num(r.rho, 2).replace("-", "$-$"), p_txt(r.p), p_txt(r.p_holm),
+                       "Sí" if r.significativa else "No"] for r in corr.itertuples()]),
+        ["Indicador", "Parámetro de desempeño", "$\\rho$", "$p$", "$p$ (Holm)", "Significativa"],
+        f"Correlación de Spearman entre los indicadores del adaptador y el desempeño de las visitas válidas, "
+        f"hasta el {corte_txt} (preliminar).", "tab:correlacion", fuente,
+        f"{n_corr} visitas válidas. El valor $p$ se ajusta por el procedimiento de Holm sobre los diez pares, y la "
+        f"correlación se declara significativa si el ajustado es menor que 0,05. Con {n_corr} visitas, solo es "
+        f"detectable, con una potencia del 80~\\%, un coeficiente de {num(correlacion.rho_detectable(n_corr), 2)} "
+        "o más. El RTT, la IPDV y la pérdida se miden hacia la puerta de enlace de la red inalámbrica; el tiempo de "
+        "carga es la mediana de los intentos al SGA por su dirección interna."
+        + (" «--»: sin variación entre visitas." if corr["rho"].isna().any() else ""),
+        alineacion="|l|>{\\raggedright\\arraybackslash}X|c|c|c|c|")
+
     def motivo_corto(r):
         if r.valida:
             return "Sí"
@@ -483,6 +509,10 @@ def main(argv: list[str] | None = None) -> int:
             "VisitasGoodputBajadaMax": num(validas["goodput_bajada"].max(), 1),
             "VisitasGoodputSubidaMin": num(validas["goodput_subida"].min(), 1),
             "VisitasGoodputSubidaMax": num(validas["goodput_subida"].max(), 1),
+            "VisitasEficienciaMediana": num(visitas.eficiencia_nominal(res_vis).median(), 0),
+            "VisitasEficienciaMin": num(visitas.eficiencia_nominal(res_vis).min(), 0),
+            "VisitasEficienciaMax": num(visitas.eficiencia_nominal(res_vis).max(), 0),
+            "VisitasTasaNominalMax": num(validas["tasa_nominal"].max(), 0),
             "VisitasRTTgwMin": num(validas["rtt_gw_mediano"].min(), 1),
             "VisitasRTTgwMax": num(validas["rtt_gw_mediano"].max(), 1),
             "VisitasRTTgw": num(gw["rtt_wifi"], 1) if gw is not None else "--",
@@ -544,13 +574,24 @@ def main(argv: list[str] | None = None) -> int:
                                              / m_dia.loc["mañana", "horas_programadas"], 0),
                    "CoberturaTardePct": num(100 * m_dia.loc["tarde", "horas_validas"]
                                             / m_dia.loc["tarde", "horas_programadas"], 0)})
+    mayor = corr.loc[corr["rho"].abs().idxmax()] if corr["rho"].notna().any() else None
+    cifras.update({
+        "CorrN": str(n_corr), "CorrDetectable": num(correlacion.rho_detectable(n_corr), 2) if n_corr > 3 else "--",
+        "CorrSignificativas": str(int(corr["significativa"].sum())),
+        "CorrMayorRho": num(mayor["rho"], 2).replace("-", "$-$") if mayor is not None else "--",
+        "CorrMayorP": num(mayor["p"], 3) if mayor is not None else "--",
+        "CorrMayorPHolm": num(mayor["p_holm"], 2) if mayor is not None else "--",
+        "CorrRssiGoodput": num(corr.set_index(["fisica", "desempeno"]).loc[("rssi", "goodput_bajada"), "rho"], 2
+                               ).replace("-", "$-$") if len(corr) else "--",
+    })
     escribir_cifras(cifras, salida / "cifras.tex")
 
     # --- Escritura y verificación de privacidad ------------------------------
     tablas = {"tab_validez.tex": t_validez, "tab_linea_base.tex": t_lb, "tab_y1541.tex": t_y,
               "tab_goodput.tex": t_gp, "tab_cortes.tex": t_cortes, "tab_cobertura.tex": t_cob_dia,
               "tab_visitas.tex": t_visitas, "tab_cobertura_visitas.tex": t_cob_vis, "tab_wifi_cable.tex": t_vis,
-              "tab_hallazgos.tex": t_h, "tab_control.tex": t_ctl}
+              "tab_hallazgos.tex": t_h, "tab_control.tex": t_ctl,
+              "tab_correlacion.tex": t_corr}
     for nombre, texto in tablas.items():
         (salida / nombre).write_text(texto, encoding="utf-8")
     resumen.to_csv(intermedias / "resumen_destino.csv", index=False)
@@ -564,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
     y_vis.to_csv(intermedias / "visitas_y1541.csv", index=False)
     cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
     ctl.to_csv(intermedias / "control.csv", index=False)
+    corr.to_csv(intermedias / "correlacion.csv", index=False)
+    por_visita.to_csv(intermedias / "correlacion_visitas.csv", index=False)
     entrega.to_csv(intermedias / "entrega_agrupada.csv", index=False)
     for modo, c in comp_ctl.items():
         c.to_csv(intermedias / f"control_{modo}.csv", index=False)

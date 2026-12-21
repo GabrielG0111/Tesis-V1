@@ -380,3 +380,12 @@ def entrega_por_visita(res: pd.DataFrame, mon_wifi_valido: pd.DataFrame) -> pd.D
     return pd.DataFrame([{"visita": v["visita"], **entrega_agrupada(_ventana_visita(mon_wifi_valido, v))}
                          for _, v in res[res["valida"]].iterrows()],
                         columns=["visita", "ciclos", "agrupadas_pct", "llegada_ms"])
+
+
+def eficiencia_nominal(res: pd.DataFrame) -> pd.Series:
+    """Goodput de subida de cada visita válida como porcentaje de la tasa nominal de transmisión del adaptador.
+
+    El adaptador informa la tasa con la que transmite hacia el punto de acceso, de modo que se compara con la subida.
+    """
+    v = res[res["valida"]].dropna(subset=["goodput_subida", "tasa_nominal"])
+    return (100 * v["goodput_subida"] / v["tasa_nominal"]).reset_index(drop=True)

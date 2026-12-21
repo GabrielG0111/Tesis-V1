@@ -187,6 +187,25 @@ El tutor pidió comprobar cuánto retardo añade el propio portátil (quinta rev
 
 Los datos quedan en `~/TFG/datos/visitas/<fecha-hora>_CTL-cable` y `_CTL-wifi`, aparte de las visitas, y salen con el respaldo normal (sección 8).
 
+## 10. Visitas de enero (del 4 al 7/01/2027)
+
+Las visitas que faltan se hacen al volver a clases. Antes del lunes 4, actualiza el repositorio en el portátil (`git pull`) y vuelve a correr `visita_wifi.sh preparar`.
+
+- **Qué visitas, y en qué orden:** primero las **8 de la tarde** que faltan para el mínimo de 4 (2 en P1, 3 en P2 y 3 en P3) y la **de la mañana en P3**. Después, si queda tiempo, las que completan las 5 del diseño. El calendario está en la Tabla «Calendario propuesto para las visitas de enero» del Capítulo III.
+- **Sin UDP:** desde el 01/01/2027 el script hace la sesión **sin la prueba UDP** (anota `udp=no` en `sesion.env`). No tienes que cambiar nada: así la sesión dura unos 6 minutos y no 12.
+- **El equipo fijo** tiene que seguir midiendo esos días. Compruébalo antes de salir a la primera visita.
+- **No hay visitas válidas en días sin clases.** Del 21/12 al 03/01 no se hacen visitas.
+
+### Control con el teléfono (una sola vez, en enero)
+
+Sirve para saber si el retardo del Wi-Fi lo pone el adaptador USB o el propio Wi-Fi. Se hace **durante una visita normal**, de preferencia en P1, con el teléfono junto al portátil.
+
+1. Antes de ir, instala en el teléfono la app **Termux** y comprueba que `ping` funciona.
+2. Conecta el teléfono a la misma red de estudiantes y comprueba que esté en **5 GHz**.
+3. Empieza la visita como siempre. **Espera a que el script diga «Sesión terminada»**: así el iperf3 del portátil no carga el canal mientras el teléfono mide.
+4. En Termux: `ping -i 1 -c 600 <puerta de enlace> > ping_telefono.txt` (10 minutos, una vez por segundo). La dirección de la puerta de enlace es la misma que mide el portátil (`GW-W`) y está en `~/TFG-mediciones/codigos.toml`, que **no se sube** al repositorio.
+5. Anota la hora de inicio, y al terminar copia `ping_telefono.txt` a la carpeta de esa visita (`~/TFG/datos/visitas/<fecha-hora>_P1`). Sale con el respaldo normal.
+
 ## Qué queda guardado
 
 En `~/TFG/datos/` del portátil, y en la memoria tras respaldar:

@@ -116,3 +116,10 @@ def test_ventana_de_iperf3_frente_al_producto_por_retardo():
     assert v["pruebas"] == 1
     assert v["bdp_kb"] == pytest.approx(80e6 * 0.010 / 8 / 1000)
     assert v["cwnd_kb"] == 300 and v["razon"] == pytest.approx(300 / v["bdp_kb"])
+
+
+def test_servicio_de_cada_prueba_web():
+    tabla = {"sga.ejemplo|" + SRV: "SGA-I", "sga.ejemplo": "SGA-P", "lms.ejemplo": "LMS"}
+    web = pd.DataFrame({"url": ["https://sga.ejemplo/login", "https://sga.ejemplo/login", "https://lms.ejemplo/x"],
+                        "ip_forzada": [SRV, None, None], "ip_remota": ["", "203.0.113.9", "203.0.113.7"]})
+    assert capturas.servicio_web(web, tabla).tolist() == ["SGA-I", "SGA-P", "LMS"]

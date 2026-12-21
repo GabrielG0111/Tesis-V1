@@ -75,6 +75,15 @@ ejecutar_medir() {  # dumpcap necesita el grupo wireshark; si la sesión aún no
   fi
 }
 
+SIN_UDP_DESDE="2027-01-01"     # visitas de enero: sin el flujo UDP (Capítulo II, decisión de la séptima revisión)
+
+config_visita() {  # imprime la configuración de la visita; desde SIN_UDP_DESDE, una copia sin servidor_udp
+  local cfg="$TFG/configuracion.toml" tmp
+  if [[ "$(date +%F)" < "$SIN_UDP_DESDE" ]]; then echo "$cfg"; return; fi
+  tmp=$(mktemp --suffix=.toml) || return 1
+  sed 's/^servidor_udp *=/# servidor_udp =/' "$cfg" > "$tmp" && echo "$tmp"
+}
+
 UDP_SERVIDOR="152.230.192.3"   # Quilicura, Chile (el mismo del equipo fijo desde el 02/12/2026)
 UDP_PUERTOS="[5205]"          # desde el 14/12/2026 los puertos 5201-5204 se quedan detenidos
 
@@ -349,7 +358,13 @@ visita() {
   sleep "$ESPERA_S"
   msg "Sesión de medición (unos 10 min)"
   echo "sesion_inicio=$(date +%s)" >> "$dir/sesion.env"
-  ejecutar_medir --punto "$punto" --nota visita --con-iperf3 2>&1 | tee "$dir/medir.log"
+  local cfg_v; cfg_v=$(config_visita) || error "No se pudo preparar la configuración de la visita."
+  if [ "$cfg_v" != "$TFG/configuracion.toml" ]; then
+    echo "udp=no" >> "$dir/sesion.env"
+    echo "  Visitas de enero: la sesión se hace sin la prueba UDP (Capítulo II)."
+  fi
+  ejecutar_medir --config "$cfg_v" --punto "$punto" --nota visita --con-iperf3 2>&1 | tee "$dir/medir.log"
+  [ "$cfg_v" != "$TFG/configuracion.toml" ] && rm -f "$cfg_v"
   echo "sesion_fin=$(date +%s)" >> "$dir/sesion.env"
   msg "Sesión terminada. El monitoreo sigue hasta completar $MIN_VISITA min; no mueva el equipo."
   wait "$pid_mon"

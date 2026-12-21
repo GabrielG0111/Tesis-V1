@@ -21,11 +21,14 @@
       3/{Medición automática,\\piloto A y ajuste}/3/4/hecha,
       4/{Campaña A; piloto B\\y primeras visitas}/4/6/parcial,
       5/{Cierre de la campaña\\y visitas restantes}/6/7.14/curso,
-      6/{Línea base, disección\\y correlación}/7.14/8/pend,
-      7/{Contraste, hallazgos\\e informe}/8/10/pend}{
+      6/{Línea base, disección\\y correlación}/7.14/8/parcial,
+      7/{Contraste, hallazgos\\e informe}/8/10/parcial}{
     \node[act] at (-0.15,-\y) {\txt};
     \draw[\e] (\a,-\y+0.27) rectangle (\b,-\y-0.27);
   }
+  % Extensión de las visitas del componente B: del lunes 04-01 al jueves 07-01-2027
+  \draw[pend] (8.86,-5+0.27) rectangle (9.43,-5-0.27);
+  \node[font=\tiny, anchor=east] at (8.8,-5) {extensión};
   % Hitos, en la posición de su fecha dentro de la semana
   \node[act] at (-0.15,-8) {Revisiones y entregas};
   \node[hito] at (0.43,-8) {}; \node[font=\tiny, above=2pt] at (0.43,-8) {06-11};

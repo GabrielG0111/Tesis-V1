@@ -329,3 +329,10 @@ def test_portatil_movido_al_comienzo_recorta_el_monitoreo(wifi, monkeypatch):
     comp = visitas.comparar_visitas_con_cable(res, cable, wifi_mon)
     assert comp.iloc[0]["perdida_wifi"] == 0 and comp.iloc[0]["aporte_mediano"] == 9.0
     assert "se movió al comienzo" in visitas.registro_markdown(res, visitas.cobertura(res), "x")
+
+
+def test_eficiencia_frente_a_la_tasa_nominal_usa_la_subida_de_las_visitas_validas():
+    res = pd.DataFrame({"valida": [True, True, False, True], "tasa_nominal": [180.0, 100.0, 180.0, 162.0],
+                        "goodput_subida": [36.0, 25.0, 90.0, float("nan")]})
+    e = visitas.eficiencia_nominal(res)
+    assert e.round(1).tolist() == [20.0, 25.0]

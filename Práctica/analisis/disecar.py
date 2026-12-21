@@ -36,9 +36,7 @@ def cargar_componente(raiz: Path, sesiones: set[str], servicios: dict[str, str])
     con["servicio"] = [capturas.servicio(h, i, servicios) for h, i in zip(con["host"], con["ip"])]
     web = cargar.cargar_web(raiz)
     web = web[web["sesion_id"].isin(sesiones)].copy()
-    ip = web["ip_forzada"].fillna("").where(web["ip_forzada"].fillna("") != "", web["ip_remota"].fillna(""))
-    host = web["url"].str.extract(r"https?://([^/:]+)")[0]
-    web["servicio"] = [capturas.servicio(h, i, servicios) for h, i in zip(host, ip)]
+    web["servicio"] = capturas.servicio_web(web, servicios)
     m = capturas.unir_web(web, con)
     return con, capturas.atribuir(m[m["codigo_http"] == "200"])
 

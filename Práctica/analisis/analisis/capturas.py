@@ -122,6 +122,14 @@ def servicio(host: str, ip: str, tabla: dict[str, str]) -> str:
     return codigo
 
 
+def servicio_web(web: pd.DataFrame, tabla: dict[str, str]) -> pd.Series:
+    """Código del servicio de cada prueba web, por su nombre y por la dirección forzada o la que usó curl."""
+    forzada = web["ip_forzada"].fillna("").astype(str)
+    ip = forzada.where(forzada != "", web["ip_remota"].fillna("").astype(str))
+    host = web["url"].str.extract(r"https?://([^/:]+)")[0]
+    return pd.Series([servicio(h, i, tabla) for h, i in zip(host, ip)], index=web.index)
+
+
 def unir_web(web: pd.DataFrame, con: pd.DataFrame) -> pd.DataFrame:
     """Empareja cada intento de curl con su conexión, por orden dentro de la sesión y el servicio.
 

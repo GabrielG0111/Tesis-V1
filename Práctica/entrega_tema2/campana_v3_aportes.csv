@@ -1,0 +1,8 @@
+segmento,aporte_rtt_ms,calculo
+campus (DNS-B y DNS-D),0.33,RTT medio hacia DNS-B y DNS-D desde el cable
+acceso cableado (puerta de enlace),0.36,RTT medio hacia GW
+ruta externa hasta 1.1.1.1 (hasta el 14/12),8.8,RTT medio de 1.1.1.1 menos campus
+ruta externa hasta 1.1.1.1 (desde el 15/12),73.93,RTT medio de 1.1.1.1-R2 menos campus
+ruta externa hasta SRV-IPERF3,12.89,RTT medio de SRV-IPERF3 menos campus
+ruta externa hasta el LMS,39.53,RTT medio de LMS menos campus
+acceso inalámbrico (mediana de las visitas válidas),10.16,"RTT mediano hacia la puerta de enlace por Wi-Fi menos por cable, a la misma hora; de 4.6 a 25.8 ms según la visita; la prueba de control descarta el portátil, pero no separa el adaptador USB de la red inalámbrica"
