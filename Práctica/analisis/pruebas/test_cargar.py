@@ -182,3 +182,13 @@ def test_el_componente_a_se_cierra_el_22_de_diciembre():
     assert cargar.corte_componente_a(ts("2026-12-18T19:30:00-05:00")) == ts("2026-12-18T19:30:00-05:00")
     corte = cargar.corte_componente_a(ts("2027-01-07T19:30:00-05:00"))
     assert corte.date() == pd.Timestamp("2026-12-22").date() and corte.hour == 23
+
+
+def test_cargar_mtr_convierte_la_hora_y_la_perdida(tmp_path):
+    (tmp_path / "mtr_saltos.csv").write_text(
+        "sesion_id,hora,destino,salto,host,perdida_pct,enviados,ultimo_ms,media_ms,mejor_ms,peor_ms,desv_ms\n"
+        "s1,2026-12-02T10:01:00-05:00,1.1.1.1,1,192.0.2.1,0.0,10,0.1,0.15,0.1,0.2,0.0\n"
+        "s1,2026-12-02T10:01:00-05:00,1.1.1.1,2,???,100.0,10,0,0,0,0,0\n", encoding="utf-8")
+    m = cargar.cargar_mtr(tmp_path)
+    assert str(m["hora"].dt.tz) == str(cargar.ZONA) and m["perdida_pct"].tolist() == [0.0, 100.0]
+    assert m["host"].tolist() == ["192.0.2.1", "???"]

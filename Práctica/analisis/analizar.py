@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analisis import capturas, cargar, correlacion, cortes, hallazgos, linea_base, validez, visitas, y1541
+from analisis import capturas, cargar, correlacion, cortes, hallazgos, linea_base, rutas, validez, visitas, y1541
 from analisis.privacidad import buscar_fugas
 from analisis.salidas import entero, escribir_cifras, num, tabla_latex
 
@@ -252,6 +252,68 @@ def main(argv: list[str] | None = None) -> int:
     y_vis = visitas.contraste_visitas(res_vis, valido_wifi) if len(res_vis) else pd.DataFrame(columns=["visita", "ipdv"])
     comp = visitas.comparar_visitas_con_cable(res_vis, valido_ref, valido_wifi) if len(res_vis) else pd.DataFrame()
     y_idx = y_vis.set_index("visita")
+
+    # --- Ruta hacia los destinos externos (mtr) -------------------------------
+    nombres_ruta = {"1.1.1.1": "Resolutor 1.1.1.1", "8.8.8.8": "Resolutor 8.8.8.8", "IPERF": "Servidor iperf3 público"}
+    auto = set(sesiones.loc[sesiones["nota"] == "automatica", "sesion_id"])
+    def mtr(ruta_datos):   # destinos con su código (el nombre del servidor iperf3 no sale en las salidas)
+        m = cargar.cargar_mtr(ruta_datos)
+        return m.assign(destino=m["destino"].map(lambda d: codigos.get(d, d)))
+    mtr_c = mtr(args.datos)
+    mtr_c = mtr_c[mtr_c["sesion_id"].isin(auto) & mtr_c["hora"].between(DESDE, hasta_a)
+                  & ~mtr_c["hora"].between(*cargar.SIN_CLASES)]
+    mtr_w = mtr(args.wifi)
+    mtr_w = mtr_w[mtr_w["sesion_id"].isin(set(validas["sesion_id"]))] if len(validas) else mtr_w.iloc[0:0]
+    ruta = rutas.resumen(mtr_c)
+    ev_ruta = rutas.eventos_perdida(mtr_c)
+    convergencia = rutas.salto_de_convergencia(mtr_c, mtr_w) if len(mtr_w) else {}
+
+    def nombre_ruta(r) -> str:
+        n = {"IPERF": "Servidor iperf3"}.get(r.destino, r.destino)
+        if (ruta["destino"] == r.destino).sum() > 1:
+            n += f", {'hasta el ' + r.hasta.strftime('%d/%m') if r.hasta < ruta.loc[ruta['destino'] == r.destino, 'hasta'].max() else 'desde el ' + r.desde.strftime('%d/%m')}"
+        return n
+
+    t_ruta = tabla_latex(
+        pd.DataFrame([[nombre_ruta(r), str(r.sesiones), str(r.saltos), num(r.rtt_puerta, 2), num(r.rtt_interna, 2),
+                       num(r.rtt_borde, 1), num(r.rtt_primer_externo, 1), num(r.rtt_destino, 1)]
+                      for r in ruta.itertuples()]),
+        ["Ruta", "Sesiones", "Saltos", "Puerta de enlace", "Red interna", "Borde", "Proveedor", "Destino"],
+        f"RTT mediano por segmento de la ruta hacia los destinos externos, hasta el {corte_a_txt} (ms).",
+        "tab:rutas", fuente_a,
+        "mtr con diez sondeos por salto en cada sesión del componente A. La red interna es el salto anterior al "
+        "borde, el primero con una dirección pública, y la columna del proveedor corresponde al salto siguiente al "
+        "borde. Las corridas que no alcanzaron el destino no se incluyen.",
+        alineacion=columnas(8, 0.2), tamano="scriptsize")
+
+    def segmento_txt(e) -> str:
+        if e.segmento_inicio == "interna":
+            return f"Red interna (salto {e.salto_inicio})"
+        if e.segmento_inicio in ("acceso", "borde"):
+            return {"acceso": "Puerta de enlace", "borde": "Borde"}[e.segmento_inicio] + f" (salto {e.salto_inicio})"
+        n = ruta.loc[ruta["destino"] == e.destino, "saltos"]
+        return "El propio destino" if e.llego and e.salto_inicio in set(n) else f"Fuera del borde (salto {e.salto_inicio})"
+
+    def corte_txt_ruta(e) -> str:
+        h = e.hora   # hora de término de la corrida, que dura unos 15 s
+        sol = ev[(ev["inicio"] <= h) & (ev["fin"] >= h - pd.Timedelta("15s"))]
+        if len(sol):
+            return f"Sí ({sol['alcance'].iloc[0]})"
+        en_franja = 7 <= h.hour < 12 or 14 <= h.hour < 19
+        return "No" if en_franja else "Sin monitoreo"
+
+    t_ev_ruta = tabla_latex(
+        pd.DataFrame([[e.hora.strftime("%d/%m %H:%M"), nombres_ruta.get(e.destino, e.destino),
+                       ("sin respuesta" if not e.llego else f"{num(e.perdida_destino, 0)}~\\%"),
+                       f"{num(e.perdida_institucion, 0)}~\\%", segmento_txt(e), corte_txt_ruta(e)]
+                      for e in ev_ruta.itertuples()]),
+        ["Sesión", "Destino", "Pérdida en el destino", "Pérdida hasta el borde", "Dónde empieza la pérdida",
+         "Corte en el monitoreo"],
+        f"Corridas de mtr con pérdida en el destino, hasta el {corte_a_txt}.", "tab:rutas_perdida", fuente_a,
+        "se incluyen las corridas con al menos dos de los diez sondeos perdidos en el destino. La pérdida empieza en "
+        "el primer salto desde el cual se mantiene hasta el destino; la de los saltos intermedios que no llega a él "
+        "se debe a que los enrutadores limitan sus respuestas.",
+        alineacion=columnas(6, 0.13))
 
     # --- Correlación del OE4 (preliminar hasta completar las visitas) --------
     web_w = cargar.cargar_web(args.wifi)
@@ -584,6 +646,30 @@ def main(argv: list[str] | None = None) -> int:
         "CorrRssiGoodput": num(corr.set_index(["fisica", "desempeno"]).loc[("rssi", "goodput_bajada"), "rho"], 2
                                ).replace("-", "$-$") if len(corr) else "--",
     })
+    uno = ruta[ruta["destino"] == "1.1.1.1"].sort_values("desde")
+    estables = ruta.groupby("destino").size()
+    cifras.update({
+        "RutaSesiones": str(int(ruta.loc[ruta["destino"] != "1.1.1.1", "sesiones"].max())) if len(ruta) else "--",
+        "RutaInternaMs": num(ruta["rtt_interna"].median(), 2) if len(ruta) else "--",
+        "RutaBordeMin": num(ruta["rtt_borde"].min(), 1) if len(ruta) else "--",
+        "RutaBordeMax": num(ruta["rtt_borde"].max(), 1) if len(ruta) else "--",
+        "RutaExternoMin": num(ruta["rtt_primer_externo"].min(), 1) if len(ruta) else "--",
+        "RutaExternoMax": num(ruta["rtt_primer_externo"].max(), 1) if len(ruta) else "--",
+        "RutaUnoSaltosAntes": str(int(uno["saltos"].iloc[0])) if len(uno) > 1 else "--",
+        "RutaUnoSaltosDespues": str(int(uno["saltos"].iloc[-1])) if len(uno) > 1 else "--",
+        "RutaUnoAntes": num(uno["rtt_destino"].iloc[0], 1) if len(uno) > 1 else "--",
+        "RutaUnoDespues": num(uno["rtt_destino"].iloc[-1], 1) if len(uno) > 1 else "--",
+        "RutaUnoCambio": fecha_larga(uno["desde"].iloc[-1]).rsplit(" de ", 1)[0] if len(uno) > 1 else "--",
+        "RutaEstables": str(int((estables == 1).sum())),
+        "RutaDestinoMin": num(ruta["rtt_destino"].min(), 1) if len(ruta) else "--",
+        "RutaDestinoMax": num(ruta["rtt_destino"].max(), 1) if len(ruta) else "--",
+        "RutaConvergencia": str(min(convergencia.values())) if convergencia else "--",
+        "RutaVisitas": str(mtr_w["sesion_id"].nunique()),
+        "RutaEventos": str(len(ev_ruta)),
+        "RutaCorridas": str(mtr_c.groupby(["sesion_id", "destino"]).ngroups),
+        "RutaCortesConMtr": str(int(rutas.cortes_con_mtr(mtr_c, sga_ev).sum())) if len(sga_ev) else "0",
+        "RutaEventosInternos": str(int((ev_ruta["segmento_inicio"] == "interna").sum())),
+    })
     escribir_cifras(cifras, salida / "cifras.tex")
 
     # --- Escritura y verificación de privacidad ------------------------------
@@ -591,7 +677,7 @@ def main(argv: list[str] | None = None) -> int:
               "tab_goodput.tex": t_gp, "tab_cortes.tex": t_cortes, "tab_cobertura.tex": t_cob_dia,
               "tab_visitas.tex": t_visitas, "tab_cobertura_visitas.tex": t_cob_vis, "tab_wifi_cable.tex": t_vis,
               "tab_hallazgos.tex": t_h, "tab_control.tex": t_ctl,
-              "tab_correlacion.tex": t_corr}
+              "tab_correlacion.tex": t_corr, "tab_rutas.tex": t_ruta, "tab_rutas_perdida.tex": t_ev_ruta}
     for nombre, texto in tablas.items():
         (salida / nombre).write_text(texto, encoding="utf-8")
     resumen.to_csv(intermedias / "resumen_destino.csv", index=False)
@@ -606,6 +692,8 @@ def main(argv: list[str] | None = None) -> int:
     cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
     ctl.to_csv(intermedias / "control.csv", index=False)
     corr.to_csv(intermedias / "correlacion.csv", index=False)
+    ruta.to_csv(intermedias / "rutas.csv", index=False)
+    ev_ruta.to_csv(intermedias / "rutas_perdida.csv", index=False)
     por_visita.to_csv(intermedias / "correlacion_visitas.csv", index=False)
     entrega.to_csv(intermedias / "entrega_agrupada.csv", index=False)
     for modo, c in comp_ctl.items():

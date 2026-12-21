@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+  \centering
+  \caption{RTT mediano por segmento de la ruta hacia los destinos externos, hasta el 18 de diciembre de 2026 (ms).}
+  \label{tab:rutas}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.2\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Ruta} & \textbf{Sesiones} & \textbf{Saltos} & \textbf{Puerta de enlace} & \textbf{Red interna} & \textbf{Borde} & \textbf{Proveedor} & \textbf{Destino} \\
+    \hline
+    1.1.1.1, hasta el 14/12 & 63 & 10 & 0,16 & 0,17 & 8,1 & 1,4 & 8,8 \\
+    \hline
+    1.1.1.1, desde el 15/12 & 47 & 13 & 0,16 & 0,16 & 8,0 & 1,4 & 73,0 \\
+    \hline
+    8.8.8.8 & 111 & 14 & 0,15 & 0,16 & 8,2 & 1,0 & 17,6 \\
+    \hline
+    Servidor iperf3 & 111 & 13 & 0,16 & 0,17 & 8,3 & 1,2 & 13,3 \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
+  \noindent\textit{Nota:} mtr con diez sondeos por salto en cada sesión del componente A. La red interna es el salto anterior al borde, el primero con una dirección pública, y la columna del proveedor corresponde al salto siguiente al borde. Las corridas que no alcanzaron el destino no se incluyen.
+\end{table}

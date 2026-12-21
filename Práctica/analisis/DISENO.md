@@ -104,7 +104,7 @@ Gabriel eligió la A el 11/12/2026.
    - **cortes:** rachas de 3 o más sondas perdidas, con su duración, los destinos afectados y la hora;
    - **minutos atípicos:** la mediana del RTT por minuto se compara con la de su misma hora en los demás días, con una desviación robusta (z basado en la MAD) mayor que 3,5. Cada anomalía se etiqueta como dentro o fuera del horario de uso.
 6. **Fases del servicio web:** DNS, TCP, TLS, espera y transferencia por servicio (SGA por cada IP, Canvas, YouTube, etc.), con la verificación TLS.
-7. **Ruta (mtr):**
+7. **Ruta (mtr)** (hecho el 21/12/2026 en `analisis/rutas.py`; ver la Sección «Análisis de la ruta» del Capítulo III):
    - saltos y RTT acumulado hacia cada destino;
    - salto en el que aparece el aumento de retardo que comparten el SGA y los destinos externos;
    - coincidencia de los cortes con ese tramo.

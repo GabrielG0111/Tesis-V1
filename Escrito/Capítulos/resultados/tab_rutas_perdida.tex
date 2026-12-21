@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Corridas de mtr con pérdida en el destino, hasta el 18 de diciembre de 2026.}
+  \label{tab:rutas_perdida}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Sesión} & \textbf{Destino} & \textbf{Pérdida en el destino} & \textbf{Pérdida hasta el borde} & \textbf{Dónde empieza la pérdida} & \textbf{Corte en el monitoreo} \\
+    \hline
+    02/12 19:01 & Servidor iperf3 público & 20~\% & 0~\% & El propio destino & Sin monitoreo \\
+    \hline
+    16/12 17:00 & Resolutor 1.1.1.1 & sin respuesta & 100~\% & Red interna (salto 2) & Sí (SGA y externos) \\
+    \hline
+    16/12 17:01 & Resolutor 8.8.8.8 & 70~\% & 30~\% & Red interna (salto 2) & Sí (SGA y externos) \\
+    \hline
+    17/12 12:01 & Resolutor 8.8.8.8 & 40~\% & 0~\% & Fuera del borde (salto 12) & Sin monitoreo \\
+    \hline
+    17/12 12:01 & Servidor iperf3 público & 20~\% & 0~\% & Fuera del borde (salto 7) & Sin monitoreo \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
+  \noindent\textit{Nota:} se incluyen las corridas con al menos dos de los diez sondeos perdidos en el destino. La pérdida empieza en el primer salto desde el cual se mantiene hasta el destino; la de los saltos intermedios que no llega a él se debe a que los enrutadores limitan sus respuestas.
+\end{table}

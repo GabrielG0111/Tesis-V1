@@ -9,9 +9,9 @@
     \hline
     \textbf{Código} & \textbf{Hallazgo} & \textbf{Probabilidad} & \textbf{Impacto} & \textbf{Criticidad} & \textbf{Recomendación} \\
     \hline
-    H1 & Cortes de conectividad más allá de la puerta de enlace.\newline\textit{Evidencia: 27 cortes simultáneos hacia el segmento del SGA y los destinos externos, en 7 de 19 franjas.} & 37~\%\newline(moderada) & Muy alto & \textbf{Alto} & Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados \\
+    H1 & Cortes de conectividad más allá de la puerta de enlace.\newline\textit{Evidencia: 27 cortes simultáneos hacia el segmento del SGA y los destinos externos, en 7 de 19 franjas.} & 37~\%\newline(moderada) & Muy alto & \textbf{Alto} & Revisar en los horarios registrados el elemento común al SGA y a la salida a internet; la ruta sitúa un corte desde el segundo salto, antes del borde de la institución \\
     \hline
-    H2 & Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$.\newline\textit{Evidencia: franjas en que algún destino externo no cumple el IPLR.} & 58~\%\newline(alta) & Alto & \textbf{Alto} & Revisar la pérdida en la salida a internet y su relación con los cortes \\
+    H2 & Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$.\newline\textit{Evidencia: franjas en que algún destino externo no cumple el IPLR.} & 58~\%\newline(alta) & Alto & \textbf{Alto} & Separar la pérdida de los cortes (H1) de la que empieza fuera del borde, y revisar esta última con el proveedor \\
     \hline
     H5 & Variación del retardo en el tramo Wi-Fi por encima del objetivo de 50~ms.\newline\textit{Evidencia: 16 de 16 visitas válidas con IPDV hacia la puerta de enlace sobre el objetivo; en la prueba de control, el mismo portátil midió 13~ms por cable y 236~ms junto a un punto de acceso.} & 100~\%\newline(muy alta) & Alto & \textbf{Alto} & Repetir la medición con otro adaptador, para separar su efecto del de la red, y revisar la carga y la configuración de radio de los puntos de acceso \\
     \hline

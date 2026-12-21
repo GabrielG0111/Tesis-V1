@@ -77,10 +77,12 @@ def matriz_hallazgos(por_bloque: pd.DataFrame, eventos: pd.DataFrame, iperf3: pd
         fila("H1", "Cortes de conectividad más allá de la puerta de enlace",
              f"{len(eventos_sga)} cortes simultáneos hacia el segmento del SGA y los destinos externos, "
              f"en {len(bloques_con_corte)} de {n_bloques} franjas", p1, "Muy alto",
-             "Revisar el enlace o equipo común al segmento del SGA y a la salida a internet en los horarios registrados"),
+             "Revisar en los horarios registrados el elemento común al SGA y a la salida a internet; la ruta sitúa "
+             "un corte desde el segundo salto, antes del borde de la institución"),
         fila("H2", "Pérdida hacia los destinos externos por encima del objetivo de $10^{-3}$",
              "franjas en que algún destino externo no cumple el IPLR", float(p2), "Alto",
-             "Revisar la pérdida en la salida a internet y su relación con los cortes"),
+             "Separar la pérdida de los cortes (H1) de la que empieza fuera del borde, y revisar esta última con "
+             "el proveedor"),
         fila("H3", "Segmento del SGA con más retardo que el resto de la red interna",
              "franjas en que el RTT mediano de SGA-I supera cinco veces el de DNS-B", p3, "Muy bajo",
              "Revisar la ruta hacia el segmento del SGA"),

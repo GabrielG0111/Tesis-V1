@@ -103,6 +103,15 @@ def cargar_sesiones(datos: Path) -> pd.DataFrame:
     return ses
 
 
+def cargar_mtr(datos: Path) -> pd.DataFrame:
+    """Saltos de mtr por sesión y destino (`mtr_saltos.csv`); `???` es un salto que no respondió."""
+    m = pd.read_csv(Path(datos) / "mtr_saltos.csv", dtype={"host": str, "sesion_id": str}, on_bad_lines="skip")
+    m["hora"] = _a_zona(m["hora"])
+    for col in ("salto", "perdida_pct", "media_ms"):
+        m[col] = pd.to_numeric(m[col], errors="coerce")
+    return m
+
+
 def cargar_iperf3(datos: Path) -> pd.DataFrame:
     ip = pd.read_csv(Path(datos) / "iperf3.csv", dtype={"error": str, "servidor": str}, keep_default_na=True,
                      on_bad_lines="skip")
