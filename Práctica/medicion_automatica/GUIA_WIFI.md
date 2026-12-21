@@ -200,11 +200,13 @@ Las visitas que faltan se hacen al volver a clases. Antes del lunes 4, actualiza
 
 Sirve para saber si el retardo del Wi-Fi lo pone el adaptador USB o el propio Wi-Fi. Se hace **durante una visita normal**, de preferencia en P1, con el teléfono junto al portátil.
 
-1. Antes de ir, instala en el teléfono la app **Termux** y comprueba que `ping` funciona.
-2. Conecta el teléfono a la misma red de estudiantes y comprueba que esté en **5 GHz**.
+El teléfono **ya está preparado** (21/12/2026): tiene la app **Termux** y, en su carpeta Descargas, el script `ping_gw.sh`, que ya trae la dirección de la puerta de enlace de la red de estudiantes (`GW-W`). No hay que instalar ni escribir nada más.
+
+1. Lleva el teléfono **cargado**.
+2. Conéctalo a la misma red de estudiantes, junto al portátil, y comprueba que esté en **5 GHz** (Ajustes → Wi-Fi → toca la red conectada).
 3. Empieza la visita como siempre. **Espera a que el script diga «Sesión terminada»**: así el iperf3 del portátil no carga el canal mientras el teléfono mide.
-4. En Termux: `ping -i 1 -c 600 <puerta de enlace> > ping_telefono.txt` (10 minutos, una vez por segundo). La dirección de la puerta de enlace es la misma que mide el portátil (`GW-W`) y está en `~/TFG-mediciones/codigos.toml`, que **no se sube** al repositorio.
-5. Anota la hora de inicio, y al terminar copia `ping_telefono.txt` a la carpeta de esa visita (`~/TFG/datos/visitas/<fecha-hora>_P1`). Sale con el respaldo normal.
+4. Abre **Termux**, escribe `sh ping_gw.sh` y pulsa Enter. Mide 10 minutos (600 pings, uno por segundo). Mientras tanto, deja la pantalla encendida y Termux abierto, sin cambiar de aplicación ni mover el teléfono.
+5. Al terminar dice dónde guardó el resultado: `Descargas/ping_telefono_<fecha-hora>.txt`, con la hora de cada ping. En la casa, conecta el teléfono a la computadora y pide a Claude que lo copie junto a los datos de esa visita. **No lo subas al repositorio**: contiene la dirección de la puerta de enlace.
 
 ## Qué queda guardado
 
