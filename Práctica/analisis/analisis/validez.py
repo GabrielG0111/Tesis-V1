@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .cargar import ZONA
+from .cargar import SIN_CLASES, ZONA
 
 HORAS_SESION = list(range(7, 13)) + list(range(14, 20))   # 12 sesiones por día hábil
 FRANJAS = [(7, 12), (14, 19)]                              # monitoreo: 5 h + 5 h
@@ -15,7 +15,10 @@ def horas_iperf3(fecha) -> list[int]:
 
 
 def dias_habiles(desde: pd.Timestamp, hasta: pd.Timestamp) -> list:
-    return [d.date() for d in pd.bdate_range(desde.tz_convert(ZONA).date(), hasta.tz_convert(ZONA).date())]
+    """Días de lunes a viernes con clases (sin el período de SIN_CLASES)."""
+    sin_clases = (SIN_CLASES[0].date(), SIN_CLASES[1].date())
+    return [d.date() for d in pd.bdate_range(desde.tz_convert(ZONA).date(), hasta.tz_convert(ZONA).date())
+            if not sin_clases[0] <= d.date() <= sin_clases[1]]
 
 
 def _hora_del_dia(fecha, hora: int, minuto: int = 0) -> pd.Timestamp:

@@ -1,0 +1,52 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Retardo por fases de los servicios en la campaña (medianas, en ms).}
+  \label{tab:campana_fases}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Servicio} & \textbf{DNS} & \textbf{TCP} & \textbf{TLS} & \textbf{Espera} & \textbf{Transf.} & \textbf{Total} & \textbf{Serv.} \\
+    \hline
+    \multicolumn{8}{|l|}{\textit{Acceso cableado (111 sesiones)}} \\
+    \hline
+    SGA, dirección interna & 0 & 3 & 16 & 33 & 7 & 60 & 51~\% \\
+    \hline
+    SGA, dirección pública & 0 & 3 & 16 & 35 & 7 & 63 & 53~\% \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 3 & 37 & 45 & 250 & 7 & 359 & 57~\% \\
+    \hline
+    Sitio web institucional & 3 & 53 & 221 & 159 & 158 & 613 & 44~\% \\
+    \hline
+    Red de distribución de contenidos & 2 & 89 & 101 & 95 & 0 & 298 & 3~\% \\
+    \hline
+    Buscador & 2 & 77 & 99 & 150 & 155 & 493 & 19~\% \\
+    \hline
+    Enciclopedia en línea & 2 & 91 & 103 & 121 & 232 & 570 & 6~\% \\
+    \hline
+    \multicolumn{8}{|l|}{\textit{Acceso inalámbrico (16 visitas válidas)}} \\
+    \hline
+    SGA, dirección interna & 0 & 23 & 53 & 47 & 30 & 169 & 15~\% \\
+    \hline
+    SGA, dirección pública & 0 & 15 & 52 & 51 & 32 & 178 & 23~\% \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 20 & 47 & 77 & 264 & 7 & 445 & 49~\% \\
+    \hline
+    Sitio web institucional & 40 & 65 & 237 & 170 & 304 & 868 & 32~\% \\
+    \hline
+    Red de distribución de contenidos & 6 & 100 & 128 & 103 & 0 & 361 & 5~\% \\
+    \hline
+    Buscador & 6 & 107 & 128 & 159 & 192 & 617 & 13~\% \\
+    \hline
+    Enciclopedia en línea & 6 & 112 & 138 & 139 & 282 & 699 & 7~\% \\
+    \hline
+    Plataforma de video & 6 & 105 & 130 & 181 & 678 & 1150 & 9~\% \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
+  \noindent\textit{Nota:} el total es la mediana de los tiempos totales y no la suma de las medianas. «Serv.»: parte del total que procede del servidor, según la atribución de esta sección. El acceso cableado no incluye la plataforma de video, que tiene filtrada.
+\end{table}

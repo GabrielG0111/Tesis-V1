@@ -1,0 +1,58 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Anomalías de TCP en las conexiones a los servicios durante la campaña.}
+  \label{tab:campana_anomalias}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+    \hline
+    \textbf{Servicio} & \textbf{Conex.} & \textbf{Segm.} & \textbf{Retr.} & \textbf{Desord.} & \textbf{RTT (ms)} & \textbf{Acuse ant.} \\
+    \hline
+    \multicolumn{7}{|l|}{\textit{Acceso cableado}} \\
+    \hline
+    SGA, dirección interna & 333 & 21\,914 & 0,08~\% & 0,23~\% & 3,2 & 0~\% \\
+    \hline
+    SGA, dirección pública & 333 & 21\,276 & 0,03~\% & 0,00~\% & 3,1 & 2~\% \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 333 & 9043 & 0,20~\% & 0,22~\% & 37,1 & 0~\% \\
+    \hline
+    Sitio web institucional & 333 & 86\,626 & 0,16~\% & 0,82~\% & 52,5 & 100~\% \\
+    \hline
+    Red de distribución de contenidos & 333 & 2836 & 0,39~\% & 0,00~\% & 88,9 & 100~\% \\
+    \hline
+    Buscador & 333 & 24\,026 & 0,21~\% & 0,19~\% & 76,7 & 100~\% \\
+    \hline
+    Enciclopedia en línea & 333 & 46\,365 & 0,19~\% & 0,44~\% & 90,6 & 100~\% \\
+    \hline
+    Plataforma de video & 333 & 2305 & 0,00~\% & 0,00~\% & 78,8 & 100~\% \\
+    \hline
+    SGA, segunda dirección pública & 333 & 9303 & 0,19~\% & 0,43~\% & 0,8 & 98~\% \\
+    \hline
+    \multicolumn{7}{|l|}{\textit{Acceso inalámbrico}} \\
+    \hline
+    SGA, dirección interna & 48 & 3174 & 0,25~\% & 0,03~\% & 22,9 & 6~\% \\
+    \hline
+    SGA, dirección pública & 48 & 3051 & 0,36~\% & 0,00~\% & 14,3 & 6~\% \\
+    \hline
+    Plataforma de aprendizaje (LMS) & 48 & 1299 & 0,00~\% & 0,00~\% & 46,2 & 2~\% \\
+    \hline
+    Sitio web institucional & 48 & 11\,682 & 0,05~\% & 0,76~\% & 64,0 & 100~\% \\
+    \hline
+    Red de distribución de contenidos & 48 & 462 & 0,22~\% & 0,22~\% & 93,6 & 90~\% \\
+    \hline
+    Buscador & 48 & 3495 & 0,00~\% & 0,09~\% & 89,7 & 96~\% \\
+    \hline
+    Enciclopedia en línea & 48 & 8778 & 0,05~\% & 0,40~\% & 98,2 & 96~\% \\
+    \hline
+    Plataforma de video & 48 & 33\,147 & 0,01~\% & 0,05~\% & 90,5 & 94~\% \\
+    \hline
+    SGA, segunda dirección pública & 48 & 930 & 1,29~\% & 1,61~\% & 12,4 & 48~\% \\
+    \hline
+  \end{tabularx}
+  \vspace{2pt}
+  \raggedright
+  \elaboradopor{Josué Gabriel Godoy Apolo}
+  \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
+  \noindent\textit{Nota:} conexiones, segmentos con datos que envía el servidor y porcentaje de ellos retransmitido y fuera de orden, según tshark. RTT: mediana del saludo TCP. «Acuse ant.» (anticipado): conexiones en las que el primer segmento del saludo TLS recibió su acuse antes de media ida y vuelta.
+\end{table}

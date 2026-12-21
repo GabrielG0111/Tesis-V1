@@ -30,6 +30,17 @@ CAMBIO_RUTA_1111 = _ts("2026-12-15T00:00:00-05:00")
 # bajó de -52 a -60 dBm a las 15:49 y desde las 15:50 es estable. Solo se usa el monitoreo desde entonces.
 PORTATIL_MOVIDO = {"20261215-1547_P2": _ts("2026-12-15T15:50:00-05:00")}
 MARGEN_CV8 = pd.Timedelta(seconds=5)
+# Criterio fijado el 21/12/2026, antes de procesar esos datos (Capítulo II, diseño muestral): los días sin
+# actividad académica, del 21/12/2026 al 03/01/2027, no forman parte de la línea base y se analizan aparte.
+SIN_CLASES = (_ts("2026-12-21T00:00:00-05:00"), _ts("2027-01-03T23:59:59.999-05:00"))
+# La línea base del componente A comprende los días con clases hasta el 22/12/2026. El monitoreo del equipo fijo
+# de enero solo sirve de referencia simultánea para las visitas del componente B.
+FIN_LINEA_BASE_A = _ts("2026-12-22T23:59:59.999-05:00")
+
+
+def corte_componente_a(hasta: pd.Timestamp) -> pd.Timestamp:
+    """Fecha de corte de las tablas del componente A: la del análisis, sin pasar del 22/12/2026."""
+    return min(hasta.tz_convert(ZONA), FIN_LINEA_BASE_A)
 
 
 def cargar_codigos(ruta: Path) -> dict[str, str]:
@@ -121,7 +132,7 @@ def aplicar_exclusiones(mon: pd.DataFrame, iperf3_todos: pd.DataFrame, desde: pd
     """Devuelve (monitoreo válido, sondas excluidas con su motivo).
 
     Lo posterior a `hasta` no entra en ninguno de los dos. Motivos, en orden de
-    prioridad: piloto, cable_desconectado, sga_ip_publica, dns_a_retirado, cv8_iperf3.
+    prioridad: piloto, sin_clases, cable_desconectado, sga_ip_publica, dns_a_retirado, cv8_iperf3.
     """
     desde, hasta = desde.tz_convert(ZONA), hasta.tz_convert(ZONA)
     mon = mon[mon["hora"] <= hasta]
@@ -131,6 +142,7 @@ def aplicar_exclusiones(mon: pd.DataFrame, iperf3_todos: pd.DataFrame, desde: pd
         motivo[(motivo == "") & mascara] = nombre
 
     marcar(mon["hora"] < desde, "piloto")
+    marcar(mon["hora"].between(*SIN_CLASES), "sin_clases")
     marcar(mon["hora"].between(*CABLE_DESCONECTADO), "cable_desconectado")
     marcar((mon["destino"].astype(str) == "SGA-I") & (mon["hora"] >= SGA_IP_PUBLICA[0])
            & (mon["hora"] < SGA_IP_PUBLICA[1]), "sga_ip_publica")

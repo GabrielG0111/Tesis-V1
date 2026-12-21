@@ -119,7 +119,7 @@ Gabriel eligió la A el 11/12/2026.
    - DHCP, DNS, saludo TCP, TLS y QUIC;
    - retransmisiones, reordenamiento y limitación por ventana.
 
-   Necesita instalar `tshark` en esta computadora, con sudo, que lo corre Gabriel, y copiar las capturas a `/tmp` por AppArmor.
+   **Hecho el 19/12** en `disecar.py` y `analisis/capturas.py`. Usa el tshark del sistema o el extraído sin sudo en `~/.local/opt/tshark`, que lee las capturas donde están.
 10. **Matriz de hallazgos:** cada condición desfavorable se valora así:
     - **probabilidad:** proporción de sesiones o intervalos en que aparece, con los cortes del Capítulo II (menos del 5 %, del 5 al 20 %, del 20 al 50 %, del 50 al 80 % y más del 80 %);
     - **impacto:** escala de cinco niveles del Capítulo II;

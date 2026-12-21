@@ -97,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
     intermedias.mkdir(exist_ok=True)
     corte_txt = fecha_larga(hasta)
     fuente = FUENTE_CAMPANA.format(corte=corte_txt)
+    # El componente A se cierra el 22/12 (Capítulo II); las visitas de enero usan el equipo fijo como referencia
+    hasta_a = cargar.corte_componente_a(hasta)
+    corte_a_txt = fecha_larga(hasta_a)
+    fuente_a = FUENTE_CAMPANA.format(corte=corte_a_txt)
 
     # --- Carga y exclusiones -------------------------------------------------
     codigos = cargar.cargar_codigos(args.codigos)
@@ -105,18 +109,20 @@ def main(argv: list[str] | None = None) -> int:
     ip_cable = cargar.cargar_iperf3(args.datos)
     ip_wifi = cargar.cargar_iperf3(args.wifi)
     ip_todos = pd.concat([ip_cable, ip_wifi], ignore_index=True)
-    valido, excluidas = cargar.aplicar_exclusiones(mon_cable, ip_todos, DESDE, hasta)
+    valido_ref, excluidas = cargar.aplicar_exclusiones(mon_cable, ip_todos, DESDE, hasta)
+    valido = valido_ref[valido_ref["hora"] <= hasta_a]   # línea base del componente A
     mon_wifi = cargar.separar_cambio_ruta(cargar.cargar_monitoreo(args.wifi, codigos, DESDE))
     valido_wifi, _ = cargar.aplicar_exclusiones(mon_wifi, ip_todos, DESDE, hasta)
     sesiones = cargar.cargar_sesiones(args.datos)
     web = cargar.cargar_web(args.datos)
-    web = web[(web["hora"] >= DESDE) & (web["hora"] <= hasta)]
-    ip_campana = ip_cable[(ip_cable["inicio"] >= DESDE) & (ip_cable["inicio"] <= hasta)]
+    web = web[(web["hora"] >= DESDE) & (web["hora"] <= hasta_a) & ~web["hora"].between(*cargar.SIN_CLASES)]
+    ip_base = ip_cable[~ip_cable["inicio"].between(*cargar.SIN_CLASES)]
+    ip_campana = ip_base[(ip_base["inicio"] >= DESDE) & (ip_base["inicio"] <= hasta_a)]
 
     # --- Validez -------------------------------------------------------------
-    res_ses = validez.resumen_sesiones(sesiones, DESDE, hasta, ip_cable)
-    cob = validez.cobertura_monitoreo(mon_cable, excluidas, DESDE, hasta)
-    cv = validez.activaciones_cv(sesiones, ip_cable, excluidas, DESDE, hasta).set_index("criterio")
+    res_ses = validez.resumen_sesiones(sesiones, DESDE, hasta_a, ip_cable)
+    cob = validez.cobertura_monitoreo(mon_cable, excluidas, DESDE, hasta_a)
+    cv = validez.activaciones_cv(sesiones, ip_base, excluidas, DESDE, hasta_a).set_index("criterio")
     tabla_val = res_ses.merge(cob, on="fecha")
     filas = []
     for f in tabla_val.itertuples():
@@ -129,14 +135,14 @@ def main(argv: list[str] | None = None) -> int:
                   f"\\textbf{{{num(tot.horas_validas, 1)} de {num(tot.horas_programadas, 1)}}}"])
     t_validez = tabla_latex(
         pd.DataFrame(filas), ["Día", "Sesiones", "Sesiones con iperf3", "Monitoreo válido (h)"],
-        f"Sesiones y monitoreo del componente A en la campaña, hasta el {corte_txt} (parcial).",
-        "tab:campana_validez", fuente,
+        f"Sesiones y monitoreo del componente A en la campaña, hasta el {corte_a_txt} (parcial).",
+        "tab:campana_validez", fuente_a,
         "ejecutadas de programadas. El 3 de diciembre, desde las 15:05, el equipo quedó sin conexión por la "
         "desconexión de su cable, y del 4 al 10 de diciembre, hasta las 12:00, estuvo apagado; esas horas no "
         "cuentan como monitoreo válido ni como pérdida de la red.",
         alineacion="|c|c|c|c|")
 
-    cob_dia = validez.cobertura_dia_franja(mon_cable, excluidas, DESDE, hasta)
+    cob_dia = validez.cobertura_dia_franja(mon_cable, excluidas, DESDE, hasta_a)
     filas = []
     for dia in validez.DIAS_SEMANA:
         m, t = cob_dia.loc[(dia, "mañana")], cob_dia.loc[(dia, "tarde")]
@@ -151,8 +157,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"({num(100 * tot_t.horas_validas / tot_t.horas_programadas, 0)}~\\%)}}"])
     t_cob_dia = tabla_latex(
         pd.DataFrame(filas), ["Día", "Días hábiles", "Mañana, 07:00 a 12:00 (h)", "Tarde, 14:00 a 19:00 (h)"],
-        f"Cobertura del monitoreo del componente A por día de la semana y franja, hasta el {corte_txt} (parcial).",
-        "tab:campana_cobertura", fuente,
+        f"Cobertura del monitoreo del componente A por día de la semana y franja, hasta el {corte_a_txt} (parcial).",
+        "tab:campana_cobertura", fuente_a,
         "horas de monitoreo válido de las programadas. Las horas sin datos se deben al equipo apagado del 3 al "
         "10 de diciembre y a los cortes de luz; ninguna se imputa.",
         alineacion="|l|c|c|c|")
@@ -162,14 +168,14 @@ def main(argv: list[str] | None = None) -> int:
     contraste = y1541.contraste(resumen)
     por_bloque = y1541.contraste_por_bloque(valido)
     perfil = linea_base.perfil_horario(valido, minimo_sondas=600)
-    goodput = linea_base.resumen_goodput(ip_cable, DESDE, hasta)
+    goodput = linea_base.resumen_goodput(ip_base, DESDE, hasta_a)
 
     t_lb = tabla_latex(
         por_grupos(resumen, "destino", lambda r, d: [NOMBRES[d], num(r.rtt_medio, 2), num(r.rtt_mediano, 2), num(r.rtt_p95, 2),
                                                      num(r.ipdv, 1), num(r.perdida_pct, 3), cientifico(r.iplr_sup)]),
         ["Destino", "RTT medio (ms)", "RTT mediano (ms)", "RTT p95 (ms)", "IPDV (ms)", "Pérdida (\\%)", "IPLR sup."],
-        f"Retardo y pérdida por destino en la campaña del componente A, hasta el {corte_txt} (parcial).",
-        "tab:campana_retardo", fuente,
+        f"Retardo y pérdida por destino en la campaña del componente A, hasta el {corte_a_txt} (parcial).",
+        "tab:campana_retardo", fuente_a,
         "monitoreo continuo por el acceso cableado, sin las sondas a $\\pm5$~s de una prueba iperf3 (criterio "
         "CV-8). IPDV, percentil 99,9 del RTT menos el mínimo (Ecuación~\\ref{eq:ipdv}); IPLR sup., límite "
         "superior de Clopper-Pearson al 95~\\% de la pérdida. DNS-D reemplaza a DNS-A desde el 1 de diciembre "
@@ -183,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
                    lambda r, d: [NOMBRES[d], r.iptd, r.ipdv, r.iplr, r.franjas]),
         ["Destino", "IPTD ($\\leq 100$~ms)", "IPDV ($\\leq 50$~ms)", "IPLR ($\\leq 10^{-3}$)",
          "Franjas que cumplen el IPLR"],
-        f"Contraste con los objetivos de las clases 0 y 1 de la Recomendación ITU-T Y.1541, hasta el {corte_txt} "
+        f"Contraste con los objetivos de las clases 0 y 1 de la Recomendación ITU-T Y.1541, hasta el {corte_a_txt} "
         "(parcial).", "tab:campana_y1541",
         "Elaboración propia con los datos de la campaña y los criterios de la Sección~\\ref{sec:procesamiento}",
         "veredicto conservador sobre el RTT de todo el periodo: cumple si el RTT medio, la IPDV o el límite "
@@ -200,8 +206,8 @@ def main(argv: list[str] | None = None) -> int:
         pd.DataFrame([[e, str(int(r.n)), f"{num(r.mediana, 1)}~Mbit/s", f"{num(r.q1, 1)} a {num(r.q3, 1)}",
                        num(r.cv_entre_dias, 2)] for e, r in gp.iterrows()]),
         ["Prueba TCP", "Pruebas", "Mediana", "Rango intercuartílico (Mbit/s)", "CV entre días"],
-        f"\\textit{{Goodput}} hacia el servidor público en la campaña, hasta el {corte_txt} (parcial).",
-        "tab:campana_goodput", fuente,
+        f"\\textit{{Goodput}} hacia el servidor público en la campaña, hasta el {corte_a_txt} (parcial).",
+        "tab:campana_goodput", fuente_a,
         "solo las sesiones de las 10:00 y las 17:00, las únicas con iperf3 durante toda la campaña. CV entre "
         "días: desviación estándar de las medianas diarias dividida por su media.",
         alineacion=columnas(5, 0.24))
@@ -225,8 +231,8 @@ def main(argv: list[str] | None = None) -> int:
     t_cortes = tabla_latex(
         pd.DataFrame([[hora_ep(r), str(r.cortes), dur_ep(r), r.destinos, r.alcance] for r in ep_tabla.itertuples()]),
         ["Inicio", "Cortes", "Duración", "Destinos sin respuesta", "Alcance"],
-        f"Cortes de conectividad en la campaña del componente A, hasta el {corte_txt} (parcial).",
-        "tab:campana_cortes", fuente,
+        f"Cortes de conectividad en la campaña del componente A, hasta el {corte_a_txt} (parcial).",
+        "tab:campana_cortes", fuente_a,
         "un corte es una racha de tres o más sondas perdidas seguidas; las rachas de distintos destinos "
         "separadas por 2~s o menos forman un mismo corte. Cada fila agrupa los cortes del mismo alcance separados "
         "por 30~min o menos; la duración es la suma de sus cortes. Se muestran los grupos con algún corte de 10~s "
@@ -244,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     validas = res_vis[res_vis["valida"]] if len(res_vis) else res_vis
     cob_vis = visitas.cobertura(res_vis)
     y_vis = visitas.contraste_visitas(res_vis, valido_wifi) if len(res_vis) else pd.DataFrame(columns=["visita", "ipdv"])
-    comp = visitas.comparar_visitas_con_cable(res_vis, valido, valido_wifi) if len(res_vis) else pd.DataFrame()
+    comp = visitas.comparar_visitas_con_cable(res_vis, valido_ref, valido_wifi) if len(res_vis) else pd.DataFrame()
     y_idx = y_vis.set_index("visita")
 
     def motivo_corto(r):
@@ -314,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     ctl = visitas.resumen_control(args.wifi)
     ctl = ctl[(ctl["inicio"] <= hasta) & ~ctl["interrumpida"]].sort_values("inicio")
     partes = {modo: g.iloc[-1] for modo, g in ctl.groupby("modo")}   # la última completa de cada modo
-    comp_ctl = {modo: visitas.comparar_control(c, valido, valido_wifi) for modo, c in partes.items()}
+    comp_ctl = {modo: visitas.comparar_control(c, valido_ref, valido_wifi) for modo, c in partes.items()}
     titulos_ctl = {
         "cable": "Portátil por cable, en la oficina del equipo fijo ({h})",
         "wifi": "Portátil por Wi-Fi, junto a un punto de acceso ({h}; RSSI de {rssi}~dBm, {banda})"}

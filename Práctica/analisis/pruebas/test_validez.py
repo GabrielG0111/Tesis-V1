@@ -71,3 +71,8 @@ def test_cobertura_por_dia_de_la_semana_y_franja():
     assert cob.loc[("viernes", "tarde"), "horas_validas"] == pytest.approx(0.5)
     assert cob.loc[("viernes", "mañana"), "horas_programadas"] == 10    # 04/12 y 11/12 hasta las 12:00
     assert cob.loc[("viernes", "tarde"), "horas_programadas"] == 5      # el 11/12 la tarde aún no llega
+
+
+def test_dias_sin_clases_no_cuentan_como_habiles():
+    dias = validez.dias_habiles(pd.Timestamp("2026-12-17T00:00:00-05:00"), pd.Timestamp("2027-01-05T19:00:00-05:00"))
+    assert [d.isoformat() for d in dias] == ["2026-12-17", "2026-12-18", "2027-01-04", "2027-01-05"]

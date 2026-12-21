@@ -159,3 +159,26 @@ def test_cambio_de_ruta_separa_la_serie_de_1111():
     r = cargar.separar_cambio_ruta(mon)
     assert list(r["destino"].astype(str)) == ["1.1.1.1", "1.1.1.1-R2", "GW"]
     assert list(r["rtt_ms"]) == [7.2, 70.5, 0.12]
+
+
+def _sonda(hora, destino="GW"):
+    return pd.DataFrame({"hora": [ts(hora)], "destino": pd.Categorical([destino]), "bloque_id": ["b"],
+                         "tipo_destino": ["gateway"], "rtt_ms": [0.1]})
+
+
+def test_dias_sin_clases_quedan_fuera_de_la_linea_base():
+    vacio = pd.DataFrame(columns=["inicio", "fin"])
+    for hora, motivo in (("2026-12-21T10:00:00-05:00", "sin_clases"), ("2027-01-03T18:00:00-05:00", "sin_clases"),
+                         ("2026-12-18T10:00:00-05:00", None), ("2027-01-04T10:00:00-05:00", None)):
+        valido, excluidas = cargar.aplicar_exclusiones(_sonda(hora), vacio, ts("2026-12-01T00:00:00-05:00"),
+                                                       ts("2027-01-07T19:30:00-05:00"))
+        if motivo:
+            assert list(excluidas["motivo"]) == [motivo] and valido.empty
+        else:
+            assert len(valido) == 1 and excluidas.empty
+
+
+def test_el_componente_a_se_cierra_el_22_de_diciembre():
+    assert cargar.corte_componente_a(ts("2026-12-18T19:30:00-05:00")) == ts("2026-12-18T19:30:00-05:00")
+    corte = cargar.corte_componente_a(ts("2027-01-07T19:30:00-05:00"))
+    assert corte.date() == pd.Timestamp("2026-12-22").date() and corte.hour == 23
