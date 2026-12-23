@@ -1,7 +1,7 @@
 \Anexo{Nota de avance para el docente tutor}
 \label{anexo:tutor}
 
-Esta nota acompaña la versión del 23 de diciembre de 2026 y se retira del documento final. Reúne las cuatro propuestas que esperan la confirmación escrita del docente tutor y el estado de cada observación de la octava revisión, del 22 de diciembre.
+Esta nota acompaña la versión del 23 de diciembre de 2026 y se retira del documento final. Reúne las cuatro propuestas que esperan la confirmación escrita del docente tutor, las dudas que quedan abiertas y el estado de cada observación de la octava revisión, del 22 de diciembre. Las propuestas y las dudas llevan una sola numeración, del 1 al 18, para que la respuesta pueda limitarse al número y a una indicación breve.
 
 \section*{Propuestas pendientes de confirmación}
 
@@ -12,6 +12,42 @@ La séptima revisión dio una valoración técnica de estas propuestas y dejó l
   \item \textbf{Días sin clases.} El 21 y el 22 de diciembre y el receso hasta el 3 de enero quedarían fuera de la línea base y se analizarían aparte, como contraste. El monitoreo de enero solo serviría de referencia simultánea para las visitas (Sección~\ref{sec:diseno_muestral}).
   \item \textbf{Entrega al Tema 2.} El 26 de diciembre, el componente A y el componente B hasta el 18 de diciembre, con la prueba de control; al terminar las visitas, el resto del componente B (Sección~\ref{sec:gestion_datos}).
   \item \textbf{Prueba UDP.} Se omitiría en las visitas de enero, que no aportarían la variación suavizada del retardo de la RFC~3550 ni la pérdida de datagramas UDP (Sección~\ref{sec:secuencia_sesion}).
+\end{enumerate}
+
+\section*{Dudas abiertas}
+
+Las dudas se refieren al contenido, a la información institucional y al cierre del trabajo. Cada una señala qué hace el documento mientras no haya respuesta.
+
+\subsection*{Análisis y resultados}
+
+\begin{enumerate}
+  \setcounter{enumi}{4}
+  \item \textbf{Contraste de los días sin clases.} Si se aprueba la propuesta 2, ¿debe el Capítulo~III presentar ese contraste o basta con excluir esos días de la línea base? \textit{Mientras tanto:} los días están excluidos, y el contraste está previsto pero aún no se ha programado.
+  \item \textbf{Alcance del OE4.} ¿Se considera cumplido el objetivo si, también con las visitas de enero, ningún par resulta significativo dentro de cada lugar? \textit{Mientras tanto:} la correlación se declara exploratoria y la asociación entre el MCS y el \textit{goodput} queda como hipótesis (Sección~\ref{sec:correlacion_oe4}).
+  \item \textbf{Acuse anticipado del \textit{ClientHello}.} ¿Está de acuerdo en dejarlo fuera de la matriz de hallazgos? \textit{Mientras tanto:} figura como observación del contexto, con su origen como hipótesis (Sección~\ref{sec:diseccion_capturas}).
+  \item \textbf{Variación del retardo inalámbrico (H5).} ¿Es suficiente el control previsto con un teléfono, en una sola visita y solo hacia la puerta de enlace, para valorar el efecto del adaptador USB? Si el resultado no es concluyente, ¿se mantiene la criticidad alta? \textit{Mientras tanto:} H5 conserva la criticidad alta, con esa limitación declarada (Secciones~\ref{sec:verificacion_instrumentacion} y~\ref{sec:limitaciones}).
+\end{enumerate}
+
+\subsection*{Información institucional y datos}
+
+\begin{enumerate}
+  \setcounter{enumi}{8}
+  \item \textbf{Normativa de uso aceptable.} ¿Conoce el nombre de la política o del reglamento que aplica al uso de la red? \textit{Mientras tanto:} se consulta al área de tecnologías de la información en el Anexo~\ref{anexo:ti}, y la Sección~\ref{sec:etica} conserva la marca en rojo.
+  \item \textbf{Servidor iperf3 interno.} ¿Puede cerrarse la gestión y declararse que no se dispuso de un servidor dentro de la red? \textit{Mientras tanto:} el Capítulo~II lo registra como no disponible a la fecha, con el resultado de la gestión por completar.
+  \item \textbf{Respuesta del área de tecnologías de la información.} ¿Hasta qué día se espera, antes de declarar como limitación lo que no se informe? \textit{Mientras tanto:} siguen por completar el ancho de banda contratado, la conformidad con el volumen de las pruebas y la fecha de envío.
+  \item \textbf{Autorización del equipo fijo.} ¿Basta con declarar su fecha y los cargos de quienes la dieron, o debe anexarse una constancia escrita? \textit{Mientras tanto:} el Capítulo~II declara la autorización del 19 de noviembre de 2026, sin anexo (Sección~\ref{sec:verificacion_instrumentacion}).
+  \item \textbf{Datos crudos y capturas.} ¿Dónde deben conservarse al terminar el trabajo, y qué necesita para revisarlos? \textit{Mientras tanto:} permanecen fuera del repositorio, en un almacenamiento en la nube de acceso restringido (Sección~\ref{sec:gestion_datos}).
+\end{enumerate}
+
+\subsection*{Cierre, entrega y defensa}
+
+\begin{enumerate}
+  \setcounter{enumi}{13}
+  \item \textbf{Segunda entrega al Tema~2.} Si se aprueba la propuesta 3, ¿qué día se entrega la segunda parte? ¿Coincide el acuerdo que describe la Sección~\ref{sec:gestion_datos} con la especificación de ese trabajo? \textit{Mientras tanto:} el texto indica que se entrega al terminar las visitas de enero, sin un día fijo.
+  \item \textbf{Fechas del cierre.} ¿Cuándo serían la última revisión y la entrega a los lectores? Las visitas terminarían el 7 de enero y el trabajo cierra el 9, de modo que quedan dos días para actualizar las cifras. \textit{Mientras tanto:} el cronograma mantiene el 9 de enero, y las declaraciones preliminares se fechan al firmarse.
+  \item \textbf{Declaración de uso de inteligencia artificial.} ¿Existe una normativa o un formato institucional que deba seguir? \textit{Mientras tanto:} figura entre las páginas preliminares con una redacción propia.
+  \item \textbf{Extensión del Resumen.} ¿Fija el formato un límite de palabras? \textit{Mientras tanto:} el Resumen tiene unas 300 palabras y se ajusta al cierre.
+  \item \textbf{Presentación.} ¿De cuánto tiempo se dispone para exponer, y debe la copia en línea seguir en pausa hasta la defensa? \textit{Mientras tanto:} tiene 20 diapositivas, con un guion de más de 14 minutos, y la copia en línea sigue en pausa. Si hay que acortarla, la 7, la 10 y la 15 pueden omitirse.
 \end{enumerate}
 
 \clearpage
