@@ -18,7 +18,7 @@ import pandas as pd
 from analisis import capturas, cargar
 from analisis.privacidad import buscar_fugas
 from analisis.salidas import entero, escribir_cifras, num, tabla_latex
-from analizar import AQUI, DESDE, FUENTE_CAMPANA, columnas, fecha_larga
+from analizar import AQUI, DESDE, FUENTE_CAMPANA, columnas, periodo
 
 NOMBRES = {"SGA-I": "SGA, dirección interna", "SGA-P": "SGA, dirección pública",
            "LMS": "Plataforma de aprendizaje (LMS)", "WEB-I": "Sitio web institucional",
@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     hasta = pd.Timestamp(args.hasta).tz_convert(cargar.ZONA)
     salida, intermedias = args.salida.resolve(), AQUI / "salidas"
-    fuente = FUENTE_CAMPANA.format(corte=fecha_larga(hasta))
+    fuente = FUENTE_CAMPANA.format(periodo=periodo(hasta))
     servicios = capturas.cargar_servicios(args.codigos)
 
     ses = cargar.cargar_sesiones(args.datos)

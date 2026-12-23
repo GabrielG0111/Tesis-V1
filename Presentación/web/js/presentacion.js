@@ -18,11 +18,36 @@
   const btnSig = document.getElementById('btnSiguiente');
   const capitulo = document.getElementById('capitulo');
 
+  /* ---------- Cifras del análisis (js/cifras.js, generado) ---------- */
+  const CIFRAS = window.CIFRAS || {};
+  function cifra(nombre) { return nombre in CIFRAS ? CIFRAS[nombre] : '–'; }
+  function valor(nombre) { return parseFloat(cifra(nombre).replace(/\s/g, '').replace('−', '-').replace(',', '.')) || 0; }
+  function pct(nombre, tope) { return Math.max(0, Math.min(100, 100 * valor(nombre) / tope)); }
+  document.querySelectorAll('[data-c]').forEach(function (el) {
+    const v = cifra(el.dataset.c);
+    if (el.dataset.in === 'contar') {
+      el.dataset.hasta = valor(el.dataset.c);
+      el.dataset.dec = (v.split(',')[1] || '').length;
+    }
+    el.textContent = (el.dataset.prefijo || '') + v + (el.dataset.sufijo || '');
+  });
+  /* data-ancho: barra desde cero · data-rango: barra entre dos cifras · data-pos: punto en un eje de −1 a 1 */
+  document.querySelectorAll('[data-ancho]').forEach(function (el) { el.style.width = pct(el.dataset.ancho, Number(el.dataset.tope)) + '%'; });
+  document.querySelectorAll('[data-rango]').forEach(function (el) {
+    const r = el.dataset.rango.split(' '), tope = Number(el.dataset.tope), ini = pct(r[0], tope);
+    el.style.left = ini + '%';
+    el.style.width = (pct(r[1], tope) - ini) + '%';
+  });
+  document.querySelectorAll('[data-pos]').forEach(function (el) { el.style.left = 50 * (1 + valor(el.dataset.pos)) + '%'; });
+
   const PIE_GENERAL = 'Josué Gabriel Godoy Apolo · Desempeño extremo a extremo de la red de una IES';
   const PIES = {
-    'campana': 'Campaña por cable, 01 al 16/12/2026 · preliminar hasta el cierre del 22/12',
-    'retardo': 'Monitoreo por cable, 01 al 16/12/2026, sin las sondas a ±5 s de iperf3 · preliminar',
-    'capacidad': '14 sesiones con iperf3 (10 y 17 h) y 87 con pruebas web, 01 al 16/12/2026 · medianas, preliminar',
+    'campana': 'Campaña por cable, 01/12 al ' + cifra('FechaCorteCableCorta'),
+    'retardo': 'Monitoreo por cable, 01/12 al ' + cifra('FechaCorteCableCorta') + ', sin las sondas a ±5 s de iperf3',
+    'capacidad': cifra('GoodputPruebas') + ' sesiones con iperf3 (10 y 17 h) y ' + cifra('RutaSesiones') + ' con mtr, 01/12 al ' + cifra('FechaCorteCableCorta') + ' · medianas',
+    'capturas': cifra('CapConexiones') + ' conexiones por cable y ' + cifra('CapConexionesWifi') + ' por Wi-Fi, 01/12 al ' + cifra('FechaCorteCorta') + ' · medianas por cable',
+    'wifi': cifra('VisitasValidas') + ' visitas válidas y prueba de control del ' + cifra('ControlCableFecha') + ' · datos al ' + cifra('FechaCorteCorta'),
+    'correlacion': cifra('CorrN') + ' visitas válidas al ' + cifra('FechaCorteCorta') + ' · Spearman, p ajustado con Holm sobre diez pares',
     'piloto-b': 'Piloto del componente B, 30/11/2026 · RSSI mediana en reposo, 2 min por espacio'
   };
   const SIN_PIE = ['portada', 'preguntas'];

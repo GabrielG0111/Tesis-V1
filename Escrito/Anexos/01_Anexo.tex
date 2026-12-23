@@ -4,7 +4,7 @@
 Este anexo reproduce la comunicación que se entrega al docente tutor para que la canalice al área de tecnologías de la información, según la Sección~\ref{sec:etica}. La versión que se envía contiene las direcciones de los servidores; aquí se sustituyen por los códigos de la Sección~\ref{sec:destinos}, por la confidencialidad que el trabajo declara. \porcompletar{fecha de envío y respuesta del área}
 
 \vspace{0.3cm}
-\noindent\textbf{Asunto:} Mediciones de desempeño de la red para un trabajo de titulación: calendario, volumen y dos observaciones.
+\noindent\textbf{Asunto:} Mediciones de desempeño de la red para un trabajo de titulación: calendario, volumen y tres observaciones.
 
 \subsubsection*{1. Alcance de las mediciones}
 
@@ -46,6 +46,7 @@ Se solicita al área que confirme si el calendario y el volumen de las pruebas d
   \item Los eventos que consten en los registros de la red a las horas de la Tabla~\ref{tab:anexo_ti_cortes}, en las que dejaron de responder a la vez el segmento del sistema de gestión académica y los destinos de internet, mientras la puerta de enlace y los DNS de la red respondían con normalidad.
   \item Tres episodios que afectaron solo a la salida a internet: el 11/12, de 08:00 a 09:00, con cerca del 3~\% de pérdida y el doble de retardo; el 17/12, de 09:39 a 10:05, con cerca del 6~\% de pérdida, medida a la vez por el equipo fijo y por el portátil; y el mismo día, desde las 11:38 hasta después de las 12:00, con más del 20~\% de pérdida.
   \item La caída de DNS-B, hasta las 14:38, y de DNS-C, hasta las 16:05, en la tarde del 16/12, y la de DNS-E, en la red inalámbrica, desde las 08:19 o antes hasta un momento entre las 10:01 y las 10:16 del 17/12.
+  \item El motivo del cambio de DNS-A por DNS-D entre los servidores que la red asigna al equipo fijo, desde el 1 de diciembre.
 \end{itemize}
 
 \begin{table}[htbp]
@@ -82,4 +83,5 @@ Se solicita al área que confirme si el calendario y el volumen de las pruebas d
 \begin{itemize}
   \item \textbf{Filtrado por cable.} Desde el equipo fijo, al abrir una plataforma de video aparece una página de bloqueo, mientras que por la red inalámbrica el sitio carga con normalidad. Se entiende que es una política de filtrado de contenidos del acceso cableado, y se solicita confirmar su alcance. En el trabajo figura como una observación del contexto, no como un problema de la red.
   \item \textbf{Certificado vencido.} Una de las direcciones públicas del sistema de gestión académica presenta un certificado TLS vencido: la verificación falló en los 237 intentos hechos entre el 10/12 y el 18/12, y el último correcto fue el del 03/12. Los DNS consultados ya no entregan esa dirección, de modo que no afecta a quien entra al sistema por su nombre; aun así, la dirección sigue respondiendo, y se sugiere renovar el certificado o retirarla.
+  \item \textbf{Acuse anticipado del saludo TLS.} En las capturas del propio equipo, el primer segmento del \textit{ClientHello} recibe su acuse en \cifraCapAcuseMs~ms por cable, un tiempo equivalente al RTT de la puerta de enlace, en seis de los nueve destinos medidos, aunque cinco de ellos tienen un RTT de entre \cifraCapAcuseRTTMin{} y \cifraCapAcuseRTTMax~ms. Por la red inalámbrica ocurre lo mismo, en \cifraCapAcuseWifiMs~ms. No sucede con la plataforma de aprendizaje ni con las dos direcciones del SGA en uso. Una hipótesis compatible es que un elemento intermedio confirme ese segmento antes de que llegue al servidor, pero desde el extremo no puede comprobarse ni identificarse. No se aprecia un efecto en el desempeño. Se consulta si el comportamiento es esperado en la red y cómo conviene interpretarlo.
 \end{itemize}

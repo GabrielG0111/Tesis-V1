@@ -53,3 +53,48 @@ def spearman_holm(v: pd.DataFrame) -> pd.DataFrame:
     t["p_holm"] = holm(t["p"].fillna(1.0))
     t["significativa"] = t["rho"].notna() & (t["p_holm"] < ALFA)
     return t
+
+
+SEMILLA, PERMUTACIONES = 20261223, 10_000
+
+
+def centrada_por_lugar(v: pd.DataFrame, permutaciones: int = PERMUTACIONES) -> pd.DataFrame:
+    """Los mismos diez pares, sin las diferencias entre lugares (octava revisión, A1).
+
+    A cada valor se le resta la mediana de su lugar (`punto`), y el coeficiente de Spearman se calcula sobre esas
+    desviaciones. Las visitas solo son intercambiables dentro de su lugar, así que el valor p se obtiene por
+    permutación dentro de cada lugar, con una semilla fija, y se ajusta por Holm.
+    """
+    filas = []
+    for f in FISICAS:
+        for d in DESEMPENO:
+            x = v[["punto", f, d]].dropna()
+            a = stats.rankdata((x[f] - x.groupby("punto")[f].transform("median")).round(9))
+            b = stats.rankdata((x[d] - x.groupby("punto")[d].transform("median")).round(9))
+            rho, p = np.nan, np.nan
+            if len(x) >= 3 and np.ptp(a) > 0 and np.ptp(b) > 0:
+                rng = np.random.default_rng(SEMILLA)
+                a, b = (a - a.mean()) / a.std(), (b - b.mean()) / b.std()
+                rho = float((a * b).mean())
+                perm = np.tile(b, (permutaciones, 1))
+                for lugar in x["punto"].unique():
+                    i = np.flatnonzero((x["punto"] == lugar).to_numpy())
+                    perm[:, i] = rng.permuted(perm[:, i], axis=1)
+                extremas = int((np.abs(perm @ a / len(a)) >= abs(rho) - 1e-9).sum())
+                p = (extremas + 1) / (permutaciones + 1)
+            filas.append({"fisica": f, "desempeno": d, "n": len(x), "rho": rho, "p": p})
+    t = pd.DataFrame(filas)
+    t["p_holm"] = holm(t["p"].fillna(1.0))
+    t["significativa"] = t["rho"].notna() & (t["p_holm"] < ALFA)
+    return t
+
+
+def dentro_de_cada_lugar(v: pd.DataFrame, fisica: str, desempeno: str) -> pd.DataFrame:
+    """Coeficiente de un par en cada lugar por separado: solo descriptivo, con muy pocas visitas por lugar."""
+    filas = []
+    for lugar, g in v.groupby("punto"):
+        x = g[[fisica, desempeno]].dropna()
+        varia = len(x) >= 3 and x[fisica].nunique() > 1 and x[desempeno].nunique() > 1
+        filas.append({"punto": lugar, "n": len(x),
+                      "rho": float(stats.spearmanr(x[fisica], x[desempeno])[0]) if varia else np.nan})
+    return pd.DataFrame(filas)

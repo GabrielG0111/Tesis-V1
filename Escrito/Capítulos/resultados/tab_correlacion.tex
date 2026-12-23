@@ -1,38 +1,38 @@
 \begin{table}[htbp]
   \centering
-  \caption{Correlación de Spearman entre los indicadores del adaptador y el desempeño de las visitas válidas, hasta el 18 de diciembre de 2026 (preliminar).}
+  \caption{Correlación de Spearman entre los indicadores del adaptador y el desempeño de las visitas válidas, sin ajustar y centrada por lugar, hasta el 18 de diciembre de 2026 (exploratoria).}
   \label{tab:correlacion}
   \footnotesize
   \renewcommand{\arraystretch}{1.25}
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|c|c|c|c|}
+  \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|c|c|c|c|c|c|}
     \hline
-    \textbf{Indicador} & \textbf{Parámetro de desempeño} & \textbf{$\rho$} & \textbf{$p$} & \textbf{$p$ (Holm)} & \textbf{Significativa} \\
+    \textbf{Indicador} & \textbf{Parámetro de desempeño} & \textbf{$\rho$} & \textbf{$p$} & \textbf{$p$ (Holm)} & \textbf{$\rho_c$} & \textbf{$p_c$} & \textbf{$p_c$ (Holm)} \\
     \hline
-    RSSI & \textit{Goodput} de bajada & $-$0,52 & 0,038 & 0,301 & No \\
+    RSSI & \textit{Goodput} de bajada & $-$0,52 & 0,038 & 0,301 & $-$0,09 & 0,755 & 1,000 \\
     \hline
-    RSSI & RTT mediano a la puerta de enlace & $-$0,42 & 0,108 & 0,759 & No \\
+    RSSI & RTT mediano a la puerta de enlace & $-$0,42 & 0,108 & 0,759 & $-$0,25 & 0,320 & 1,000 \\
     \hline
-    RSSI & IPDV a la puerta de enlace & $-$0,07 & 0,786 & 1,000 & No \\
+    RSSI & IPDV a la puerta de enlace & $-$0,07 & 0,786 & 1,000 & $-$0,27 & 0,313 & 1,000 \\
     \hline
-    RSSI & Pérdida hacia la puerta de enlace & $-$0,34 & 0,197 & 0,899 & No \\
+    RSSI & Pérdida hacia la puerta de enlace & $-$0,34 & 0,197 & 0,899 & $-$0,39 & 0,169 & 1,000 \\
     \hline
-    RSSI & Tiempo de carga del SGA & $-$0,35 & 0,180 & 0,899 & No \\
+    RSSI & Tiempo de carga del SGA & $-$0,35 & 0,180 & 0,899 & $-$0,01 & 0,974 & 1,000 \\
     \hline
-    MCS & \textit{Goodput} de bajada & 0,68 & 0,004 & 0,039 & Sí \\
+    MCS & \textit{Goodput} de bajada & 0,68 & 0,004 & \textbf{0,039} & 0,56 & 0,025 & 0,205 \\
     \hline
-    MCS & RTT mediano a la puerta de enlace & $-$0,31 & 0,235 & 0,899 & No \\
+    MCS & RTT mediano a la puerta de enlace & $-$0,31 & 0,235 & 0,899 & $-$0,59 & 0,054 & 0,380 \\
     \hline
-    MCS & IPDV a la puerta de enlace & $-$0,58 & 0,018 & 0,165 & No \\
+    MCS & IPDV a la puerta de enlace & $-$0,58 & 0,018 & 0,165 & $-$0,64 & 0,023 & 0,205 \\
     \hline
-    MCS & Pérdida hacia la puerta de enlace & $-$0,06 & 0,816 & 1,000 & No \\
+    MCS & Pérdida hacia la puerta de enlace & $-$0,06 & 0,816 & 1,000 & $-$0,21 & 0,746 & 1,000 \\
     \hline
-    MCS & Tiempo de carga del SGA & $-$0,39 & 0,133 & 0,800 & No \\
+    MCS & Tiempo de carga del SGA & $-$0,39 & 0,133 & 0,800 & $-$0,72 & 0,012 & 0,121 \\
     \hline
   \end{tabularx}
   \vspace{2pt}
   \raggedright
   \elaboradopor{Josué Gabriel Godoy Apolo}
   \fuente{Elaboración propia con los datos de la campaña, del 1 al 18 de diciembre de 2026}
-  \noindent\textit{Nota:} 16 visitas válidas. El valor $p$ se ajusta por el procedimiento de Holm sobre los diez pares, y la correlación se declara significativa si el ajustado es menor que 0,05. Con 16 visitas, solo es detectable, con una potencia del 80~\%, un coeficiente de 0,77 o más. El RTT, la IPDV y la pérdida se miden hacia la puerta de enlace de la red inalámbrica; el tiempo de carga es la mediana de los intentos al SGA por su dirección interna.
+  \noindent\textit{Nota:} 16 visitas válidas. $\rho_c$ se calcula sobre las desviaciones de cada visita respecto de la mediana de su lugar, y $p_c$, por permutación dentro de cada lugar. Los valores $p$ se ajustan por el procedimiento de Holm sobre los diez pares; en negrita, los ajustados menores que 0,05. Con 16 visitas, solo es detectable, con una potencia del 80~\%, un coeficiente de 0,77 o más. El RTT, la IPDV y la pérdida se miden hacia la puerta de enlace de la red inalámbrica; el tiempo de carga es la mediana de los intentos al SGA por su dirección interna.
 \end{table}

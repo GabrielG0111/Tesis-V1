@@ -43,6 +43,14 @@ def corte_componente_a(hasta: pd.Timestamp) -> pd.Timestamp:
     return min(hasta.tz_convert(ZONA), FIN_LINEA_BASE_A)
 
 
+def ultimo_dia_linea_base(hasta: pd.Timestamp) -> pd.Timestamp:
+    """Último día con clases que entra en la línea base: la fecha que llevan las tablas del componente A."""
+    dia = corte_componente_a(hasta)
+    while dia.weekday() >= 5 or SIN_CLASES[0] <= dia <= SIN_CLASES[1]:
+        dia -= pd.Timedelta(days=1)
+    return dia
+
+
 def cargar_codigos(ruta: Path) -> dict[str, str]:
     """Lee la tabla IP o nombre → código (sección [codigos])."""
     with open(ruta, "rb") as f:

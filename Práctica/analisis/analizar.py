@@ -35,7 +35,7 @@ INTERNOS = ["GW", "DNS-B", "DNS-D", "DNS-C", "SGA-I"]
 EXTERNOS = ["1.1.1.1", "1.1.1.1-R2", "IPERF", "LMS"]
 LUGAR_CORTO = {"Laboratorio Industrial": "Laboratorio", "Pasillo de D": "Pasillo D"}
 PERFIL = {"SGA-I": "sga", "1.1.1.1": "cf", "IPERF": "iperf", "LMS": "lms"}
-FUENTE_CAMPANA = "Elaboración propia con los datos de la campaña, del 1 al {corte}"
+FUENTE_CAMPANA = "Elaboración propia con los datos de la campaña, {periodo}"
 
 
 def columnas(n: int, primera: float) -> str:
@@ -46,6 +46,12 @@ def columnas(n: int, primera: float) -> str:
 
 def fecha_larga(t: pd.Timestamp) -> str:
     return f"{t.day} de {MESES[t.month - 1]} de {t.year}"
+
+
+def periodo(corte: pd.Timestamp) -> str:
+    """Periodo de la campaña desde el 1 de diciembre de 2026 hasta la fecha de corte."""
+    mismo_mes = (corte.year, corte.month) == (DESDE.year, DESDE.month)
+    return f"del {DESDE.day if mismo_mes else fecha_larga(DESDE)} al {fecha_larga(corte)}"
 
 
 def cientifico(x: float) -> str:
@@ -96,11 +102,12 @@ def main(argv: list[str] | None = None) -> int:
     intermedias = AQUI / "salidas"
     intermedias.mkdir(exist_ok=True)
     corte_txt = fecha_larga(hasta)
-    fuente = FUENTE_CAMPANA.format(corte=corte_txt)
+    fuente = FUENTE_CAMPANA.format(periodo=periodo(hasta))
     # El componente A se cierra el 22/12 (Capítulo II); las visitas de enero usan el equipo fijo como referencia
     hasta_a = cargar.corte_componente_a(hasta)
-    corte_a_txt = fecha_larga(hasta_a)
-    fuente_a = FUENTE_CAMPANA.format(corte=corte_a_txt)
+    ultimo_a = cargar.ultimo_dia_linea_base(hasta)
+    corte_a_txt = fecha_larga(ultimo_a)
+    fuente_a = FUENTE_CAMPANA.format(periodo=periodo(ultimo_a))
 
     # --- Carga y exclusiones -------------------------------------------------
     codigos = cargar.cargar_codigos(args.codigos)
@@ -321,25 +328,35 @@ def main(argv: list[str] | None = None) -> int:
     por_visita = validas.merge(y_vis[["visita", "ipdv_ms"]], on="visita", how="left").reset_index(drop=True)
     por_visita["carga_sga_ms"] = correlacion.carga_sga(por_visita, web_w)
     corr = correlacion.spearman_holm(por_visita)
+    corr_lugar = correlacion.centrada_por_lugar(por_visita)
+    mcs_por_lugar = correlacion.dentro_de_cada_lugar(por_visita, "mcs", "goodput_bajada").set_index("punto")
     n_corr = int(corr["n"].max()) if len(corr) else 0
 
     def p_txt(p: float) -> str:
         return "--" if math.isnan(p) else ("$<$0,001" if p < 0.001 else num(p, 3))
 
+    def rho_txt(rho: float) -> str:
+        return "--" if math.isnan(rho) else num(rho, 2).replace("-", "$-$")
+
+    def holm_txt(r) -> str:
+        return f"\\textbf{{{p_txt(r.p_holm)}}}" if r.significativa else p_txt(r.p_holm)
+
     t_corr = tabla_latex(
         pd.DataFrame([[correlacion.FISICAS[r.fisica], correlacion.DESEMPENO[r.desempeno],
-                       num(r.rho, 2).replace("-", "$-$"), p_txt(r.p), p_txt(r.p_holm),
-                       "Sí" if r.significativa else "No"] for r in corr.itertuples()]),
-        ["Indicador", "Parámetro de desempeño", "$\\rho$", "$p$", "$p$ (Holm)", "Significativa"],
-        f"Correlación de Spearman entre los indicadores del adaptador y el desempeño de las visitas válidas, "
-        f"hasta el {corte_txt} (preliminar).", "tab:correlacion", fuente,
-        f"{n_corr} visitas válidas. El valor $p$ se ajusta por el procedimiento de Holm sobre los diez pares, y la "
-        f"correlación se declara significativa si el ajustado es menor que 0,05. Con {n_corr} visitas, solo es "
+                       rho_txt(r.rho), p_txt(r.p), holm_txt(r), rho_txt(c.rho), p_txt(c.p), holm_txt(c)]
+                      for r, c in zip(corr.itertuples(), corr_lugar.itertuples())]),
+        ["Indicador", "Parámetro de desempeño", "$\\rho$", "$p$", "$p$ (Holm)", "$\\rho_c$", "$p_c$",
+         "$p_c$ (Holm)"],
+        f"Correlación de Spearman entre los indicadores del adaptador y el desempeño de las visitas válidas, sin "
+        f"ajustar y centrada por lugar, hasta el {corte_txt} (exploratoria).", "tab:correlacion", fuente,
+        f"{n_corr} visitas válidas. $\\rho_c$ se calcula sobre las desviaciones de cada visita respecto de la mediana "
+        f"de su lugar, y $p_c$, por permutación dentro de cada lugar. Los valores $p$ se ajustan por el procedimiento "
+        f"de Holm sobre los diez pares; en negrita, los ajustados menores que 0,05. Con {n_corr} visitas, solo es "
         f"detectable, con una potencia del 80~\\%, un coeficiente de {num(correlacion.rho_detectable(n_corr), 2)} "
         "o más. El RTT, la IPDV y la pérdida se miden hacia la puerta de enlace de la red inalámbrica; el tiempo de "
         "carga es la mediana de los intentos al SGA por su dirección interna."
         + (" «--»: sin variación entre visitas." if corr["rho"].isna().any() else ""),
-        alineacion="|l|>{\\raggedright\\arraybackslash}X|c|c|c|c|")
+        alineacion="|l|>{\\raggedright\\arraybackslash}X|c|c|c|c|c|c|")
 
     def motivo_corto(r):
         if r.valida:
@@ -503,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
     pico = atipicos.assign(dia=atipicos["minuto"].dt.strftime("%d/%m")).groupby("dia").size()
     cifras = {
         "FechaCorte": corte_txt, "FechaCorteCorta": hasta.strftime("%d/%m/%Y"),
+        "FechaCorteCable": corte_a_txt, "FechaCorteCableCorta": ultimo_a.strftime("%d/%m/%Y"),
         "DiasHabiles": str(len(res_ses)), "DiasConDatos": str(dias_con_datos),
         "SesionesProgramadas": str(int(tot.programadas)), "SesionesEjecutadas": str(int(tot.ejecutadas)),
         "SesionesPct": num(100 * tot.ejecutadas / tot.programadas, 0),
@@ -637,6 +655,20 @@ def main(argv: list[str] | None = None) -> int:
                    "CoberturaTardePct": num(100 * m_dia.loc["tarde", "horas_validas"]
                                             / m_dia.loc["tarde", "horas_programadas"], 0)})
     mayor = corr.loc[corr["rho"].abs().idxmax()] if corr["rho"].notna().any() else None
+    par = corr.set_index(["fisica", "desempeno"])
+    par_l = corr_lugar.set_index(["fisica", "desempeno"])
+    mg, rg, mi, mc = ("mcs", "goodput_bajada"), ("rssi", "goodput_bajada"), ("mcs", "ipdv_ms"), ("mcs", "carga_sga_ms")
+    cifras.update({
+        "CorrMcsGoodput": rho_txt(par.loc[mg, "rho"]), "CorrMcsGoodputPHolm": num(par.loc[mg, "p_holm"], 2),
+        "CorrMcsGoodputLugar": rho_txt(par_l.loc[mg, "rho"]),
+        "CorrMcsGoodputLugarPHolm": num(par_l.loc[mg, "p_holm"], 2),
+        "CorrRssiGoodputLugar": rho_txt(par_l.loc[rg, "rho"]),
+        "CorrMcsIpdvLugar": rho_txt(par_l.loc[mi, "rho"]), "CorrMcsCargaLugar": rho_txt(par_l.loc[mc, "rho"]),
+        "CorrSignificativasLugar": str(int(corr_lugar["significativa"].sum())),
+        "CorrMinPHolmLugar": num(corr_lugar["p_holm"].min(), 2),
+        "CorrMcsGoodputBiblioteca": rho_txt(mcs_por_lugar["rho"].get("P1", float("nan"))),
+        "CorrVisitasBiblioteca": str(int(mcs_por_lugar["n"].get("P1", 0))),
+    })
     cifras.update({
         "CorrN": str(n_corr), "CorrDetectable": num(correlacion.rho_detectable(n_corr), 2) if n_corr > 3 else "--",
         "CorrSignificativas": str(int(corr["significativa"].sum())),
@@ -692,6 +724,7 @@ def main(argv: list[str] | None = None) -> int:
     cob_vis.to_csv(intermedias / "cobertura_visitas.csv")
     ctl.to_csv(intermedias / "control.csv", index=False)
     corr.to_csv(intermedias / "correlacion.csv", index=False)
+    corr_lugar.to_csv(intermedias / "correlacion_por_lugar.csv", index=False)
     ruta.to_csv(intermedias / "rutas.csv", index=False)
     ev_ruta.to_csv(intermedias / "rutas_perdida.csv", index=False)
     por_visita.to_csv(intermedias / "correlacion_visitas.csv", index=False)

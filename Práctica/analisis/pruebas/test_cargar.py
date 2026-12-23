@@ -184,6 +184,12 @@ def test_el_componente_a_se_cierra_el_22_de_diciembre():
     assert corte.date() == pd.Timestamp("2026-12-22").date() and corte.hour == 23
 
 
+def test_la_linea_base_termina_el_ultimo_dia_con_clases():
+    assert cargar.ultimo_dia_linea_base(ts("2026-12-16T19:30:00-05:00")).strftime("%d/%m") == "16/12"
+    for corte in ("2026-12-18T19:30:00-05:00", "2026-12-22T19:30:00-05:00", "2027-01-07T19:30:00-05:00"):
+        assert cargar.ultimo_dia_linea_base(ts(corte)).strftime("%d/%m/%Y") == "18/12/2026"
+
+
 def test_cargar_mtr_convierte_la_hora_y_la_perdida(tmp_path):
     (tmp_path / "mtr_saltos.csv").write_text(
         "sesion_id,hora,destino,salto,host,perdida_pct,enviados,ultimo_ms,media_ms,mejor_ms,peor_ms,desv_ms\n"

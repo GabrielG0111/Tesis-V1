@@ -166,6 +166,10 @@ cd "Práctica/analisis"
 .venv/bin/python analizar.py --hasta 2026-12-19
 ```
 
+**Añadido el 23/12/2026 (octava revisión, A1).** La correlación es exploratoria y se calcula también sin las diferencias entre lugares: cada valor menos la mediana de su lugar, Spearman sobre esas desviaciones y valor *p* por permutación dentro de cada lugar (10 000, semilla 20261223), con Holm sobre los diez pares (`correlacion.centrada_por_lugar`). Se fijó con los resultados de diciembre ya conocidos, pero antes de las visitas de enero, a las que se aplica sin cambios.
+
+**Recálculo de una sola orden (octava revisión, M2).** `recalcular.sh` ejecuta las pruebas, `analizar.py`, `disecar.py`, `cifras_presentacion.py`, la entrega al Tema 2 (solo con `--entrega N`, sin sobrescribir una versión existente), la compilación de la tesis, el PDF de la presentación y la revisión de privacidad. No hace commit ni push.
+
 ## Orden de entrega
 
 El tutor revisa el avance la noche del 11/12 y no especificó qué espera, así que la primera fase prioriza el texto del capítulo con datos reales. La campaña termina el 22/12.
